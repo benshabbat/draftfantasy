@@ -38,21 +38,28 @@ export function Scoreline({ duel }: { duel: Duel }) {
 
 function TeamHead({ side, tone }: { side: Side; tone: Tone }) {
   const players = useLive((d) => d.players);
-  const subs = side.projected - side.score;
   const order = { done: 0, live: 1, pre: 2, none: 0 } as const;
   const phases = effectiveXI(side.slots).map((s) => players[s.id]?.phase ?? "none").sort((x, y) => order[x] - order[y]);
-  const left = side.playing || side.toPlay
-    ? [side.playing && `${side.playing} במשחק`, side.toPlay && `${side.toPlay} עוד לא התחילו`].filter(Boolean).join(", ")
-    : "כולם סיימו";
   return (
     <div className="team-head" data-side={tone}>
       <h2><bdi>{side.manager}</bdi></h2>
       <p><bdi>{side.team}</bdi></p>
       {/* 11 מקטעים, אחד לכל שחקן: סיים, משחק, עוד לא התחיל */}
       <div className="progress" aria-hidden>{phases.map((p, i) => <i key={i} data-phase={p === "none" ? "done" : p} />)}</div>
-      <p className="left">{left}{subs !== 0 && <>, כולל <bdi>{signed(subs)}</bdi> מהספסל</>}</p>
     </div>
   );
+}
+
+/** שלטי ה-LED בצד המגרש: כמה שחקנים נשארו לכל צד */
+export function Boards({ duel }: { duel: Duel }) {
+  const line = (side: Side) => {
+    const subs = side.projected - side.score;
+    const left = side.playing || side.toPlay
+      ? [side.playing && `${side.playing} במשחק`, side.toPlay && `${side.toPlay} עוד לא התחילו`].filter(Boolean).join(", ")
+      : "כולם סיימו";
+    return <>{left}{subs !== 0 && <>, כולל <bdi>{signed(subs)}</bdi> מהספסל</>}</>;
+  };
+  return <div className="boards"><span data-side="mine">{line(duel.a)}</span><span data-side="rival">{line(duel.b)}</span></div>;
 }
 
 /** התוצאה הקטנה בכותרת העליונה */

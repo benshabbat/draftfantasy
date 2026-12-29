@@ -14,8 +14,8 @@ export function FixtureStrip() {
     <div className="strip" role="group" aria-label="משחקי המחזור">
       {fixtures.map((f) => (
         <Link key={f.id} href={{ pathname: "/matches", hash: `m${f.id}` }} data-phase={f.phase}>
-          <span><bdi>{f.home}</bdi><b className="num">{f.homeScore ?? ""}</b></span>
-          <span><bdi>{f.away}</bdi><b className="num">{f.awayScore ?? ""}</b></span>
+          <span><Shirt team={f.home} type={3} /><bdi>{f.home}</bdi><b className="num">{f.homeScore ?? ""}</b></span>
+          <span><Shirt team={f.away} type={3} /><bdi>{f.away}</bdi><b className="num">{f.awayScore ?? ""}</b></span>
           <small>{f.phase === "live" ? <bdi>{f.minute}′</bdi> : f.phase === "done" ? "סיום" : fmtTime(f.kickoff)}</small>
         </Link>
       ))}

@@ -4,21 +4,26 @@ import { effectiveXI } from "@/lib/autosub";
 import type { Duel, Pos, Side } from "@/lib/types";
 import { useLive } from "@/stores/league-provider";
 import { PlayerChip } from "./PlayerChip";
-import { Scoreline } from "./Score";
+import { Boards, Scoreline } from "./Score";
+import { Stands } from "./Stands";
 
 const LINES: Pos[] = [1, 2, 3, 4];
 type Tone = "mine" | "rival";
 
 export function DuelPitch({ duel }: { duel: Duel }) {
   return (
-    <section className="duel" data-neutral={!duel.a.isMe || undefined} aria-label={`${duel.a.manager} נגד ${duel.b.manager}`}>
-      <Scoreline key={duel.id} duel={duel} />
+    <section className="arena" data-neutral={!duel.a.isMe || undefined} aria-label={`${duel.a.manager} נגד ${duel.b.manager}`}>
+      <div className="stands">
+        <Stands key={duel.id} mine={duel.a.projected} rival={duel.b.projected} />
+        <Scoreline key={`s${duel.id}`} duel={duel} />
+      </div>
+      <Boards duel={duel} />
       {duel.a.slots.length + duel.b.slots.length === 0 ? (
-        <p className="empty">ההרכבים ייחשפו אחרי הנעילה.</p>
+        <p className="empty arena-empty">ההרכבים ייחשפו אחרי הנעילה.</p>
       ) : (
         <>
           <div className="pitch">
-            <Markings />
+            <div className="turf"><Markings /></div>
             <Half side={duel.a} tone="mine" />
             <Half side={duel.b} tone="rival" />
           </div>
