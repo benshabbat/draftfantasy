@@ -3,33 +3,36 @@
 import { fmtTime } from "@/lib/format";
 import type { PlayerLive, Slot } from "@/lib/types";
 import { useLeague, usePlayer } from "@/stores/league-provider";
+import { Shirt } from "./Shirt";
 
 export function PlayerChip({ slot, side }: { slot: Slot; side: "mine" | "rival" }) {
-  const player = usePlayer(slot.id);
+  const p = usePlayer(slot.id);
   const openPlayer = useLeague((s) => s.openPlayer);
-  if (!player) return null;
+  if (!p) return null;
 
-  const unused = player.phase === "live" && player.minutes === 0;
-  const waiting = player.phase === "pre";
-  const off = player.phase === "live" && player.minutes > 0 && !player.onPitch;
+  const waiting = p.phase === "pre" || p.phase === "none";
+  const unused = p.phase === "live" && p.minutes === 0;
+  const off = p.phase === "live" && p.minutes > 0 && !p.onPitch;
   const flag = slot.sub === "out" ? "יוצא" : slot.sub === "in" ? (slot.pending ? "אמור להיכנס" : "נכנס") : unused ? "לא על הדשא" : off ? "הוחלף" : null;
 
   return (
     <button
-      className="chip" data-side={side} data-phase={player.phase} data-sub={slot.sub ?? undefined}
-      data-unused={unused || undefined} onClick={() => openPlayer(player.id)}
-      aria-label={`${player.name}, ${waiting ? "עוד לא שיחק" : `${player.points} נקודות`}${flag ? `, ${flag}` : ""}`}
+      className="chip" data-side={side} data-phase={p.phase} data-dim={waiting || unused || slot.sub === "out" || undefined}
+      onClick={() => openPlayer(p.id)}
+      aria-label={`${p.name}, ${waiting ? "עוד לא שיחק" : `${p.points} נקודות`}${flag ? `, ${flag}` : ""}`}
     >
-      <span className="disc">
+      <span className="chip-shirt">
+        <Shirt team={p.team} type={p.type} />
         {/* key גורם למספר לקפוץ כשהניקוד משתנה */}
-        <b key={player.points}>{waiting ? "–" : player.points}</b>
-        <Pips player={player} />
+        {!waiting && <b key={p.points}>{p.points}</b>}
+        <Pips player={p} />
       </span>
-      <span className="chip-name" dir="ltr">{player.name}</span>
-      <span className="chip-meta">
-        {flag ?? (waiting && player.kickoff
-          ? <><bdi>{player.opponent}</bdi> {fmtTime(player.kickoff)}</>
-          : player.phase === "live" ? <bdi>{player.minutes}′</bdi> : player.phase === "none" ? "לא משחק" : "סיים")}
+      <span className="plate">
+        <strong dir="ltr">{p.name}</strong>
+        <small>
+          {flag ?? (p.phase === "pre" && p.kickoff ? <><bdi>{p.opponent}</bdi> {fmtTime(p.kickoff)}</>
+            : p.phase === "live" ? <bdi>{p.minutes}′</bdi> : p.phase === "none" ? "לא משחק" : "סיים")}
+        </small>
       </span>
     </button>
   );

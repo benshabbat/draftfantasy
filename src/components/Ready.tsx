@@ -22,5 +22,5 @@ export function Ready({ children }: { children: ReactNode }) {
 }
 
 export function Loading() {
-  return <div className="blank" aria-busy><div className="pitch ghost-pitch" /><p>טוען את הליגה</p></div>;
+  return <div className="skeleton" role="status" aria-label="טוען את הליגה"><i /><i /><div /></div>;
 }

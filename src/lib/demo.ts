@@ -69,6 +69,12 @@ export function demoBundle(elapsed = sinceFirstVisit()): RawBundle {
           { id: 19, deadline_time: "2027-01-01T18:30:00Z", waivers_time: "2026-12-31T18:30:00Z", finished: false },
         ],
       },
+      fixtures: Object.fromEntries(
+        Object.entries(D.UPCOMING).map(([gw, list]) => [
+          gw,
+          rows(list, "~").map((r) => ({ id: Number(r[0]), team_h: Number(r[1]), team_a: Number(r[2]), kickoff_time: r[3]! })),
+        ]),
+      ),
     },
     league: {
       league: { id: 179546, name: "Farmers league + Playoff" },

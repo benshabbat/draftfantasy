@@ -3,7 +3,7 @@ import { DEMO, ENTRY_ID, FPL_API, LEAGUE_ID } from "./config";
 import { compose } from "./compose";
 import { demoBundle } from "./demo";
 import type {
-  LiveState, RawBootstrap, RawBundle, RawGame, RawLeague, RawLive, RawOwnership, RawPicks, RawTransaction,
+  LiveState, PlayerLive, RawBootstrap, RawBundle, RawGame, RawLeague, RawLive, RawOwnership, RawPicks, RawTransaction,
 } from "./types";
 
 const SEC = 1000;
@@ -58,9 +58,17 @@ async function loadBundle(): Promise<RawBundle> {
   return { game, bootstrap, league, live, ownership, transactions: tx.transactions, picks: Object.fromEntries(picks) };
 }
 
-export async function getLiveState(): Promise<LiveState> {
+/** extra: שחקנים שצריך להוסיף גם אם הם לא בליגה, למשל כאלה שבמעקב */
+export async function getLiveState(extra: number[] = []): Promise<LiveState> {
   const raw = DEMO ? demoBundle() : await loadBundle();
-  return compose(raw, { entryId: ENTRY_ID, now: new Date().toISOString(), demo: DEMO });
+  return compose(raw, { entryId: ENTRY_ID, now: new Date().toISOString(), demo: DEMO, extra });
+}
+
+/** כל שחקני הליגה האנגלית, לחיפוש. בלי מי שעזב. */
+export async function getAllPlayers(): Promise<PlayerLive[]> {
+  const raw = DEMO ? demoBundle() : await loadBundle();
+  const extra = raw.bootstrap.elements.filter((e) => e.status !== "u").map((e) => e.id);
+  return Object.values(compose(raw, { entryId: ENTRY_ID, now: new Date().toISOString(), extra }).players);
 }
 
 export async function getNameIndex(): Promise<Pick<RawBundle, "bootstrap" | "ownership">> {

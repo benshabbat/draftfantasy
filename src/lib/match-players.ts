@@ -1,3 +1,4 @@
+import { fold } from "./text";
 import type { RawElement } from "./types";
 
 /** שמות משפחה שהם גם מילים או שמות פרטיים נפוצים: מזהים אותם רק עם השם המלא. */
@@ -9,7 +10,6 @@ const AMBIGUOUS = new Set([
   "larsson", "larsen", "diop", "diouf", "fofana", "miley", "gabriel", "rayan", "enzo", "kevin", "carvalho", "timber",
 ]);
 
-const fold = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ø/gi, "o").replace(/ı/g, "i").replace(/ß/g, "ss").toLowerCase();
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const word = (s: string) => new RegExp(`(?<![\\p{L}\\p{N}])${esc(s)}(?![\\p{L}\\p{N}])`, "u");
 

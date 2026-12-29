@@ -2,7 +2,7 @@ import { devtools } from "zustand/middleware";
 import { createStore } from "zustand/vanilla";
 import { diff, type Change } from "@/lib/changes";
 import { share } from "@/lib/share";
-import type { LiveState, NewsState } from "@/lib/types";
+import type { LiveState, NewsState, PlayerLive } from "@/lib/types";
 import { settingsStore } from "./settings-store";
 
 /* ---------- נתונים חיים ---------- */
@@ -24,18 +24,32 @@ interface NewsSlice {
   refreshNews: () => Promise<void>;
 }
 
+/* ---------- חיפוש ---------- */
+interface SearchSlice {
+  searchOpen: boolean;
+  /** כל שחקני הליגה האנגלית. נטענים רק כשפותחים את החיפוש. */
+  pool: Record<number, PlayerLive> | null;
+  poolError: boolean;
+  openSearch: () => void;
+  closeSearch: () => void;
+  loadPool: () => Promise<void>;
+}
+
 /* ---------- מצב המסך ---------- */
 interface UiSlice {
   playerId: number | null;
   duelId: string | null;
   newsQuery: string;
+  /** התוצאה הגדולה על המסך, אז אין צורך בקטנה שבכותרת */
+  scoreVisible: boolean;
+  setScoreVisible: (v: boolean) => void;
   openPlayer: (id: number) => void;
   closePlayer: () => void;
   selectDuel: (id: string) => void;
   setNewsQuery: (q: string) => void;
 }
 
-export type LeagueStore = LiveSlice & NewsSlice & UiSlice;
+export type LeagueStore = LiveSlice & NewsSlice & SearchSlice & UiSlice;
 export type LeagueStoreApi = ReturnType<typeof createLeagueStore>;
 
 async function getJson<T>(url: string): Promise<T> {
@@ -58,10 +72,10 @@ export function createLeagueStore(initial: LiveState | null) {
           if (get().refreshing) return;
           set({ refreshing: true }, false, "live/start");
           try {
-            const fresh = await getJson<LiveState>("/api/live");
+            const { watch } = settingsStore.getState();
+            const fresh = await getJson<LiveState>(watch.length ? `/api/live?watch=${watch.join(",")}` : "/api/live");
             const { data: prev, changes, toasts } = get();
             const news = prev ? diff(prev, fresh) : [];
-            const { watch } = settingsStore.getState();
             const loud = news.filter((c) => c.tone !== "free" || watch.includes(c.playerId));
             set(
               {
@@ -93,10 +107,29 @@ export function createLeagueStore(initial: LiveState | null) {
           }
         },
 
+        searchOpen: false,
+        pool: null,
+        poolError: false,
+        openSearch: () => {
+          set({ searchOpen: true, playerId: null }, false, "search/open");
+          void get().loadPool();
+        },
+        closeSearch: () => set({ searchOpen: false }, false, "search/close"),
+        loadPool: async () => {
+          try {
+            const list = await getJson<PlayerLive[]>("/api/players");
+            set({ pool: Object.fromEntries(list.map((p) => [p.id, p])), poolError: false }, false, "search/pool");
+          } catch {
+            set({ poolError: true }, false, "search/failed");
+          }
+        },
+
         playerId: null,
         duelId: null,
         newsQuery: "",
-        openPlayer: (playerId) => set({ playerId }, false, "ui/openPlayer"),
+        scoreVisible: false,
+        setScoreVisible: (scoreVisible) => { if (get().scoreVisible !== scoreVisible) set({ scoreVisible }, false, "ui/scoreVisible"); },
+        openPlayer: (playerId) => set({ playerId, searchOpen: false }, false, "ui/openPlayer"),
         closePlayer: () => set({ playerId: null }, false, "ui/closePlayer"),
         selectDuel: (duelId) => set({ duelId }, false, "ui/selectDuel"),
         setNewsQuery: (newsQuery) => set({ newsQuery }, false, "ui/newsQuery"),

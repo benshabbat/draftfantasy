@@ -29,5 +29,7 @@ export function useLive<T>(selector: (d: LiveState) => T): T {
   });
 }
 
-export const usePlayer = (id: number) => useLive((d) => d.players[id]);
+/** שחקן מהליגה, ואם הוא לא שם אז ממאגר החיפוש */
+export const usePlayer = (id: number | null) =>
+  useLeague((s) => (id === null ? undefined : s.data?.players[id] ?? s.pool?.[id]));
 export const useMyDuel = () => useLive((d) => d.duels.find((x) => x.a.isMe));

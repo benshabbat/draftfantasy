@@ -1,6 +1,7 @@
 "use client";
 
 import { fmtAgo } from "@/lib/format";
+import { matchRank } from "@/lib/text";
 import type { NewsItem } from "@/lib/types";
 import { useLeague } from "@/stores/league-provider";
 import { useSettings, type NewsFilter } from "@/stores/settings-store";
@@ -29,7 +30,7 @@ export function NewsBoard() {
 
   const text = q.trim().toLowerCase();
   const list = news.items.filter((i) => {
-    if (text && !i.title.toLowerCase().includes(text) && !i.players.some((p) => p.name.toLowerCase().includes(text))) return false;
+    if (text && !i.title.toLowerCase().includes(text) && !i.players.some((p) => matchRank({ name: p.name, fullName: "" }, text) !== null)) return false;
     if (filter === "all") return true;
     return i.players.some((p) => {
       if (filter === "watch") return watch.includes(p.id);
@@ -42,10 +43,10 @@ export function NewsBoard() {
   return (
     <>
       <div className="news-tools">
-        <div role="group" aria-label="סינון">
+        <div className="segmented" role="group" aria-label="סינון">
           {FILTERS.map((f) => <button key={f.id} aria-pressed={filter === f.id} onClick={() => setFilter(f.id)}>{f.label}</button>)}
         </div>
-        <input type="search" dir="auto" placeholder="חיפוש שחקן או קבוצה באנגלית" aria-label="חיפוש בחדשות" value={q} onChange={(e) => setQ(e.target.value)} />
+        <input type="search" dir="auto" placeholder="סינון לפי שחקן או קבוצה" aria-label="חיפוש בחדשות" value={q} onChange={(e) => setQ(e.target.value)} />
       </div>
       {news.failed.length > 0 && <p className="warn">לא הצלחנו לטעון עכשיו: {news.failed.join(", ")}.</p>}
       {list.length ? <Items list={list} /> : (

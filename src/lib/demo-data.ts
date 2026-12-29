@@ -221,3 +221,10 @@ export const NEWS: [string, string, string, string, string][] = [
   ["sky", "Sky Sports", "'Not enough for the level of Spurs' - De Zerbi on Marmoush and attacking issues", "https://www.skysports.com/football/news/12691/13627527/spurs-boss-roberto-de-zerbi-says-omar-marmoush-has-not-delivered-at-required-level-with-attacking-issues-in-focus", "2026-12-27T07:03:00Z"],
   ["sky", "Sky Sports", "Every Premier League club's January transfer plans revealed", "https://www.skysports.com/football/news/12691/13626605/premier-league-transfer-news-what-every-club-plans-to-do-in-2027-january-window", "2026-12-22T13:51:00Z"],
 ];
+
+/** id|בית|חוץ|שעה */
+export const UPCOMING: Record<string, string> = {
+  19: "186|13|9|2027-01-01T20:00:00Z~184|5|16|2027-01-02T12:30:00Z~181|1|12|2027-01-02T15:00:00Z~183|4|8|2027-01-02T15:00:00Z~187|14|7|2027-01-02T15:00:00Z~189|18|10|2027-01-02T15:00:00Z~190|20|11|2027-01-02T15:00:00Z~182|3|2|2027-01-02T17:30:00Z~185|6|17|2027-01-03T14:00:00Z~188|15|19|2027-01-03T16:30:00Z",
+  20: "191|1|4|2027-01-05T19:30:00Z~192|5|3|2027-01-05T19:30:00Z~194|9|2|2027-01-05T19:30:00Z~199|18|11|2027-01-05T19:30:00Z~200|20|14|2027-01-05T20:15:00Z~193|8|6|2027-01-06T19:30:00Z~195|10|19|2027-01-06T19:30:00Z~196|12|7|2027-01-06T19:30:00Z~197|13|15|2027-01-06T20:15:00Z~198|16|17|2027-01-07T20:00:00Z",
+  21: "205|7|9|2027-01-16T12:30:00Z~204|6|20|2027-01-16T15:00:00Z~206|11|1|2027-01-16T15:00:00Z~207|14|8|2027-01-16T15:00:00Z~208|15|18|2027-01-16T15:00:00Z~209|17|10|2027-01-16T15:00:00Z~201|2|16|2027-01-16T17:30:00Z~202|3|12|2027-01-17T14:00:00Z~210|19|13|2027-01-17T16:30:00Z~203|4|5|2027-01-18T20:00:00Z",
+};

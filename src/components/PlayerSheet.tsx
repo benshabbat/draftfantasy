@@ -4,14 +4,17 @@ import { useEffect, useRef } from "react";
 import { fmtTime, POS_NAME, signed, STAT_NAME, STATUS_NAME } from "@/lib/format";
 import { pendingFor } from "@/lib/pending";
 import type { PlayerLive } from "@/lib/types";
-import { useLeague } from "@/stores/league-provider";
+import { useLeague, usePlayer } from "@/stores/league-provider";
 import { useSettings } from "@/stores/settings-store";
+import { Icon } from "./icons";
+import { Shirt } from "./Shirt";
 
+/** מגירה מהצד במחשב, גיליון מלמטה בטלפון */
 export function PlayerSheet() {
-  const player = useLeague((s) => (s.playerId === null ? null : s.data?.players[s.playerId] ?? null));
+  const player = usePlayer(useLeague((s) => s.playerId));
   const close = useLeague((s) => s.closePlayer);
   const ref = useRef<HTMLDialogElement>(null);
-  const open = player !== null;
+  const open = player !== undefined;
 
   useEffect(() => {
     const d = ref.current;
@@ -28,50 +31,72 @@ export function PlayerSheet() {
 
 function Details({ p }: { p: PlayerLive }) {
   const owner = useLeague((s) => (p.ownerId ? s.data?.managers[p.ownerId] : undefined));
+  const upcoming = useLeague((s) => s.data?.upcoming[p.teamId]);
   const close = useLeague((s) => s.closePlayer);
   const watched = useSettings((s) => s.watch.includes(p.id));
   const toggleWatch = useSettings((s) => s.toggleWatch);
   const pending = pendingFor(p);
+  const played = p.phase !== "pre" && p.phase !== "none";
 
   return (
     <div>
+      <div className="sheet-tools">
+        <button className="icon-btn" onClick={close} aria-label="סגירה" autoFocus><Icon name="close" /></button>
+        <button className="watch-btn" aria-pressed={watched} onClick={() => toggleWatch(p.id)}><Icon name="star" filled={watched} />{watched ? "במעקב" : "מעקב"}</button>
+      </div>
       <header>
+        <Shirt team={p.team} type={p.type} />
         <div>
           <h2><bdi>{p.name}</bdi></h2>
-          <p>{POS_NAME[p.type]} ב-<bdi>{p.team}</bdi>, {owner ? (owner.isMe ? "אצלך" : `אצל ${owner.manager}`) : p.locked ? "פנוי, נעול עד ה-waiver" : "פנוי"}</p>
+          <p>{POS_NAME[p.type]}, <bdi>{p.team}</bdi></p>
         </div>
-        <b>{p.phase === "pre" ? "–" : p.points}</b>
+        <span className="owner" data-tone={owner ? (owner.isMe ? "mine" : "league") : "free"}>{owner ? (owner.isMe ? "שלי" : <>של <bdi>{owner.manager}</bdi></>) : p.locked ? "פנוי, נעול עד ה-waiver" : "פנוי"}</span>
       </header>
+
+      {STATUS_NAME[p.status] && <p className="sheet-news"><strong>{STATUS_NAME[p.status]}</strong>{p.news && <bdi dir="ltr">{p.news}</bdi>}</p>}
+
+      <dl className="facts">
+        <div><dt>במחזור</dt><dd className="num">{played ? p.points : "–"}</dd></div>
+        <div><dt>העונה</dt><dd className="num">{p.total}</dd></div>
+        <div><dt>כושר</dt><dd className="num">{p.form.toFixed(1)}</dd></div>
+      </dl>
+
       {p.opponent && (
-        <p className="sheet-match">
-          נגד <bdi>{p.opponent}</bdi> {p.home ? "בבית" : "בחוץ"}{p.phase === "pre" && p.kickoff ? `, ב-${fmtTime(p.kickoff)}` : ""}
-        </p>
+        <section>
+          <h3>{p.home ? "בבית" : "בחוץ"} נגד <bdi>{p.opponent}</bdi>{p.phase === "pre" && p.kickoff ? `, ב-${fmtTime(p.kickoff)}` : ""}</h3>
+          {p.breakdown.length > 0 && (
+            <dl className="lines" aria-label="ממה מורכב הניקוד">
+              {p.breakdown.map((l) => (
+                <div key={l.stat}>
+                  <dt>{l.stat === "bonus" && p.phase === "live" ? "בונוס זמני" : STAT_NAME[l.stat] ?? l.stat}{l.stat !== "bonus" && l.stat !== "clean_sheets" && <small> {l.value}</small>}</dt>
+                  <dd dir="ltr" data-down={l.points < 0 || undefined}>{signed(l.points)}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+          {played && p.minutes === 0 && <p className="empty">{p.phase === "live" ? "עוד לא עלה לדשא." : "לא שיחק."}</p>}
+        </section>
       )}
-      {p.breakdown.length > 0 && (
-        <dl aria-label="ממה מורכב הניקוד">
-          {p.breakdown.map((l) => (
-            <div key={l.stat}>
-              <dt>{l.stat === "bonus" && p.phase === "live" ? "בונוס זמני" : STAT_NAME[l.stat] ?? l.stat}{l.stat !== "bonus" && l.stat !== "clean_sheets" && <small> {l.value}</small>}</dt>
-              <dd dir="ltr">{signed(l.points)}</dd>
-            </div>
-          ))}
-        </dl>
-      )}
-      {p.phase !== "pre" && p.minutes === 0 && <p>{p.phase === "live" ? "עוד לא עלה לדשא." : "לא שיחק."}</p>}
+
       {pending.length > 0 && (
-        <>
+        <section>
           <h3>מה עוד יכול להשתנות</h3>
-          <ul className="sheet-pending">
-            {pending.map((x) => <li key={x.kind}><b dir="ltr" data-down={x.points < 0 || undefined}>{signed(x.points)}</b> {x.text}</li>)}
-          </ul>
-        </>
+          <dl className="lines">
+            {pending.map((x) => <div key={x.kind}><dt>{x.text}</dt><dd dir="ltr" data-down={x.points < 0 || undefined}>{signed(x.points)}</dd></div>)}
+          </dl>
+        </section>
       )}
-      <p className="sheet-season">העונה: {p.total} נקודות, כושר {p.form.toFixed(1)}</p>
-      {STATUS_NAME[p.status] && <p className="sheet-news">{STATUS_NAME[p.status]}{p.news && <bdi dir="ltr">{p.news}</bdi>}</p>}
-      <footer>
-        <button className="solid" aria-pressed={watched} onClick={() => toggleWatch(p.id)}>{watched ? "הפסקת מעקב" : "מעקב"}</button>
-        <button className="ghost" onClick={close} autoFocus>סגירה</button>
-      </footer>
+
+      {upcoming && upcoming.length > 0 && (
+        <section>
+          <h3>המשחקים הבאים</h3>
+          <ol className="upcoming">
+            {upcoming.slice(0, 3).map((u) => (
+              <li key={`${u.gw}${u.opponent}`}><small>מחזור {u.gw}</small><Shirt team={u.opponent} type={3} /><strong><bdi>{u.opponent}</bdi></strong><span>{u.home ? "בבית" : "בחוץ"}</span></li>
+            ))}
+          </ol>
+        </section>
+      )}
     </div>
   );
 }

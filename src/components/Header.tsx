@@ -2,16 +2,18 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, ViewTransition } from "react";
 import { fmtClock } from "@/lib/format";
 import { useLeague } from "@/stores/league-provider";
 import { settingsStore, useSettings } from "@/stores/settings-store";
+import { Icon } from "./icons";
+import { MiniScore } from "./Score";
 
 const NAV = [
-  { href: "/", label: "העימות שלי" },
-  { href: "/matches", label: "משחקים" },
-  { href: "/rivals", label: "יריבים" },
-  { href: "/news", label: "מעברים" },
+  { href: "/", label: "העימות", icon: "duel" },
+  { href: "/matches", label: "משחקים", icon: "matches" },
+  { href: "/rivals", label: "יריבים", icon: "rivals" },
+  { href: "/news", label: "מעברים", icon: "news" },
 ] as const;
 
 export function Header() {
@@ -19,23 +21,36 @@ export function Header() {
   const name = useLeague((s) => s.data?.leagueName);
   const gw = useLeague((s) => s.data?.gw);
   const demo = useLeague((s) => s.data?.demo ?? false);
+  const openSearch = useLeague((s) => s.openSearch);
 
   return (
-    <header className="top">
-      <div className="top-id">
-        <strong><bdi>{name ?? "FPL Draft"}</bdi></strong>
-        {gw && <span>מחזור {gw}</span>}
-      </div>
-      <nav aria-label="ראשי">
-        {NAV.map((n) => (
-          <Link key={n.href} href={n.href} aria-current={path === n.href ? "page" : undefined}>{n.label}</Link>
-        ))}
-      </nav>
-      <div className="top-status"><NotifyButton /><Status /></div>
+    <>
+      <header className="top">
+        <div className="top-in">
+          <div className="top-id">
+            <strong><bdi>{name ?? "FPL Draft"}</bdi></strong>
+            {gw && <small>מחזור {gw}</small>}
+          </div>
+          <MiniScore />
+          <nav aria-label="ראשי">
+            {NAV.map((n) => (
+              <Link key={n.href} href={n.href} aria-current={path === n.href ? "page" : undefined}>
+                {path === n.href && <ViewTransition name="nav-pill" share="nav-pill" default="none"><i className="nav-pill" /></ViewTransition>}
+                <Icon name={n.icon} /><span>{n.label}</span>
+              </Link>
+            ))}
+          </nav>
+          <div className="top-tools">
+            <button className="search-btn" onClick={openSearch}><Icon name="search" /><span>חיפוש שחקן</span><kbd dir="ltr">Ctrl K</kbd></button>
+            <NotifyButton />
+            <Status />
+          </div>
+        </div>
+      </header>
       {demo && (
         <p className="demo-note">מצב הדגמה: צילום מצב מ-29.12, ואחרי חצי דקה נוסף שער מומצא של Cherki. להפעלה אמיתית: <code dir="ltr">npm run dev</code></p>
       )}
-    </header>
+    </>
   );
 }
 
@@ -46,30 +61,28 @@ function Status() {
   const refreshing = useLeague((s) => s.refreshing);
   const refresh = useLeague((s) => s.refresh);
   return (
-    <button className="status" onClick={() => void refresh()} disabled={refreshing} title="רענון עכשיו"
+    <button className="status" onClick={() => void refresh()} disabled={refreshing} title={at ? `עודכן ב-${fmtClock(at)}. לחיצה מרעננת.` : "רענון"}
       data-state={error ? "error" : live ? "live" : "idle"}>
-      <i aria-hidden />
-      {error ? "אין חיבור, מנסה שוב" : at ? <>{live ? "לייב" : "אין משחקים כרגע"}<time>{fmtClock(at)}</time></> : "טוען"}
+      <i aria-hidden />{error ? "אין חיבור" : !at ? "טוען" : live ? "לייב" : "אין משחקים"}
     </button>
   );
 }
 
 function NotifyButton() {
   const on = useSettings((s) => s.notify);
-  const [supported, setSupported] = useState(false);
-  const [blocked, setBlocked] = useState(false);
+  const [available, setAvailable] = useState(false);
   useEffect(() => {
-    setSupported(typeof Notification !== "undefined");
-    setBlocked(typeof Notification !== "undefined" && Notification.permission === "denied");
+    setAvailable(typeof Notification !== "undefined" && Notification.permission !== "denied");
   }, []);
-  if (!supported || blocked) return null;
+  if (!available) return null;
 
   const toggle = async () => {
     const { setNotify } = settingsStore.getState();
     if (on) return setNotify(false);
     const perm = await Notification.requestPermission();
-    setBlocked(perm === "denied");
+    setAvailable(perm !== "denied");
     setNotify(perm === "granted");
   };
-  return <button className="ghost" aria-pressed={on} onClick={() => void toggle()}>{on ? "כיבוי התראות" : "הפעלת התראות על שערים"}</button>;
+  const label = on ? "כיבוי התראות" : "הפעלת התראות על שערים";
+  return <button className="icon-btn" aria-pressed={on} aria-label={label} title={label} onClick={() => void toggle()}><Icon name="bell" filled={on} /></button>;
 }

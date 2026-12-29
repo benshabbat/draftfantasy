@@ -1,14 +1,15 @@
 import type { Metadata, Viewport } from "next";
 import { connection } from "next/server";
-import { Suspense, type ReactNode } from "react";
-import "@fontsource/karantina/400.css";
-import "@fontsource/karantina/700.css";
-import "@fontsource-variable/assistant/index.css";
+import { Suspense, ViewTransition, type ReactNode } from "react";
+import "@fontsource/ibm-plex-sans-hebrew/400.css";
+import "@fontsource/ibm-plex-sans-hebrew/500.css";
+import "@fontsource/ibm-plex-sans-hebrew/700.css";
 import "./globals.css";
 import { Header } from "@/components/Header";
 import { LeagueEffects } from "@/components/LeagueEffects";
 import { PlayerSheet } from "@/components/PlayerSheet";
 import { Loading } from "@/components/Ready";
+import { Search } from "@/components/Search";
 import { Toasts } from "@/components/Toasts";
 import { getLiveState } from "@/lib/fpl";
 import { LeagueStoreProvider } from "@/stores/league-provider";
@@ -17,7 +18,7 @@ export const metadata: Metadata = {
   title: "מרכז המשחקים של הליגה",
   description: "לייב, יריבים וחדשות מעברים לליגת FPL Draft",
 };
-export const viewport: Viewport = { themeColor: "#12323b", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#0f2a32", width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
@@ -42,8 +43,9 @@ async function League({ children }: { children: ReactNode }) {
     <LeagueStoreProvider initial={initial}>
       <LeagueEffects />
       <Header />
-      <main>{children}</main>
+      <main><ViewTransition>{children}</ViewTransition></main>
       <PlayerSheet />
+      <Search />
       <Toasts />
     </LeagueStoreProvider>
   );

@@ -2,27 +2,27 @@
 
 import { useEffect } from "react";
 import type { Change } from "@/lib/changes";
-import { useLeague } from "@/stores/league-provider";
+import { useLeague, usePlayer } from "@/stores/league-provider";
+import { Shirt } from "./Shirt";
 
 export function Toasts() {
   const toasts = useLeague((s) => s.toasts);
-  const dismiss = useLeague((s) => s.dismissToast);
-  return (
-    <div className="toasts" role="status" aria-live="polite">
-      {toasts.map((t) => <Toast key={t.id} change={t} onDone={dismiss} />)}
-    </div>
-  );
+  return <div className="toasts" role="status" aria-live="polite">{toasts.map((t) => <Toast key={t.id} change={t} />)}</div>;
 }
 
-function Toast({ change: c, onDone }: { change: Change; onDone: (id: string) => void }) {
+function Toast({ change: c }: { change: Change }) {
+  const p = usePlayer(c.playerId);
+  const dismiss = useLeague((s) => s.dismissToast);
+  const openPlayer = useLeague((s) => s.openPlayer);
   useEffect(() => {
-    const t = setTimeout(() => onDone(c.id), 9000);
+    const t = setTimeout(() => dismiss(c.id), 9000);
     return () => clearTimeout(t);
-  }, [c.id, onDone]);
+  }, [c.id, dismiss]);
   return (
-    <button className="toast" data-tone={c.tone} onClick={() => onDone(c.id)}>
-      <strong>{c.text}</strong>
-      <span>{c.detail}, {c.points} נקודות במחזור</span>
+    <button className="toast" data-tone={c.tone} onClick={() => { dismiss(c.id); openPlayer(c.playerId); }}>
+      {p && <Shirt team={p.team} type={p.type} />}
+      <span><strong>{c.text}</strong><small>{c.detail}</small></span>
+      <b className="num">{c.points}</b>
     </button>
   );
 }

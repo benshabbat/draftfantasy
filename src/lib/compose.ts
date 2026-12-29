@@ -17,7 +17,7 @@ const phaseOf = (f: RawFixture): Exclude<Phase, "none"> =>
   f.finished || f.finished_provisional ? "done" : f.started ? "live" : "pre";
 
 /** מרכיב מכל התשובות הגולמיות מצב אחד שהמסך יכול להציג. פונקציה טהורה, בלי רשת. */
-export function compose(raw: RawBundle, opts: { entryId: number; now: string; demo?: boolean }): LiveState {
+export function compose(raw: RawBundle, opts: { entryId: number; now: string; demo?: boolean; extra?: number[] }): LiveState {
   const { bootstrap, league, live, ownership, picks } = raw;
   const gw = raw.game.current_event ?? raw.game.next_event ?? 1;
 
@@ -190,9 +190,19 @@ export function compose(raw: RawBundle, opts: { entryId: number; now: string; de
     ? league.matches.find((m) => m.event === nextId && (m.league_entry_1 === mine.id || m.league_entry_2 === mine.id))
     : undefined;
 
+  const upcoming: LiveState["upcoming"] = {};
+  for (const [event, list] of Object.entries(bootstrap.fixtures ?? {}).sort(([a], [b]) => Number(a) - Number(b))) {
+    for (const f of list) {
+      for (const [team, opponent, home] of [[f.team_h, f.team_a, true], [f.team_a, f.team_h, false]] as const) {
+        (upcoming[team] ??= []).push({ gw: Number(event), opponent: short(opponent), home, kickoff: f.kickoff_time });
+      }
+    }
+  }
+
   const shown = new Set<number>([
     ...ownedIds,
     ...freeAgents,
+    ...(opts.extra ?? []).filter((id) => elements.has(id)),
     ...duels.flatMap((d) => [...d.a.slots, ...d.b.slots].map((s) => s.id)),
     ...fixtures.flatMap((f) => f.events.map((e) => e.playerId)),
   ]);
@@ -215,6 +225,7 @@ export function compose(raw: RawBundle, opts: { entryId: number; now: string; de
     table: buildTable(league.league_entries.map((e) => e.id), league.standings, duels, nameOf, (id) => entries.get(id)?.entry_name ?? "", mine?.id ?? null),
     moves,
     freeAgents,
+    upcoming,
     next: nextId
       ? {
           gw: nextId,

@@ -1,90 +1,75 @@
 "use client";
 
-import { fmtAgo, fmtDay, fmtTime } from "@/lib/format";
-import type { Duel } from "@/lib/types";
+import { effectiveXI } from "@/lib/autosub";
+import { fmtAgo, fmtDay, fmtTime, signed } from "@/lib/format";
+import { pendingFor } from "@/lib/pending";
+import type { Duel, Side } from "@/lib/types";
 import { useLeague, useLive, useMyDuel } from "@/stores/league-provider";
 import { useSettings } from "@/stores/settings-store";
+import { PlayerRow } from "./PlayerRow";
 
 export function DuelList({ duels, selected, onSelect }: { duels: Duel[]; selected?: string; onSelect?: (id: string) => void }) {
-  const row = (d: Duel) => {
-    const lead = Math.sign(d.a.projected - d.b.projected);
-    const body = (
-      <>
-        <span className="n" data-lead={lead > 0 || undefined}>{d.a.manager}</span>
-        <span className="s"><b data-lead={lead > 0 || undefined}>{d.a.projected}</b><i>:</i><b data-lead={lead < 0 || undefined}>{d.b.projected}</b></span>
-        <span className="n" data-lead={lead < 0 || undefined}>{d.b.manager}</span>
-        <small>נשארו לשחק <bdi>{d.a.toPlay}</bdi> מול <bdi>{d.b.toPlay}</bdi></small>
-      </>
-    );
-    return (
-      <li key={d.id}>
-        {onSelect ? <button aria-pressed={selected === d.id} onClick={() => onSelect(d.id)}>{body}</button> : <div>{body}</div>}
-      </li>
-    );
-  };
-  return <ul className="duels">{duels.map(row)}</ul>;
-}
-
-export function TopScorers() {
-  const openPlayer = useLeague((s) => s.openPlayer);
-  const players = useLive((d) => d.players);
-  const managers = useLive((d) => d.managers);
-  const top = Object.values(players)
-    .filter((p) => p.points > 2 && p.phase !== "pre")
-    .sort((a, b) => b.points - a.points)
-    .slice(0, 8);
-  if (!top.length) return <p className="empty">אף שחקן עוד לא עבר 2 נקודות במחזור הזה.</p>;
   return (
-    <ul className="rank">
-      {top.map((p) => {
-        const o = p.ownerId ? managers[p.ownerId] : null;
-        return (
-          <li key={p.id}>
-            <button onClick={() => openPlayer(p.id)} data-mine={o?.isMe || undefined}>
-              <b>{p.points}</b><bdi>{p.name}</bdi>
-              <small>{o ? (o.isMe ? "שלי" : o.manager) : p.locked ? "פנוי, נעול" : "פנוי"}</small>
-            </button>
-          </li>
+    <ul className="duels">
+      {duels.map((d) => {
+        const lead = Math.sign(d.a.projected - d.b.projected);
+        const line = (s: Side, win: boolean) => (
+          <span className="duel-line" data-lead={win || undefined} data-me={s.isMe || undefined}>
+            <bdi>{s.manager}</bdi>{s.toPlay > 0 && <small>נשארו {s.toPlay}</small>}<b className="num">{s.projected}</b>
+          </span>
         );
+        const body = <>{line(d.a, lead > 0)}{line(d.b, lead < 0)}</>;
+        return <li key={d.id}>{onSelect ? <button aria-pressed={selected === d.id} onClick={() => onSelect(d.id)}>{body}</button> : <div>{body}</div>}</li>;
       })}
     </ul>
   );
 }
 
-export function Changes() {
-  const changes = useLeague((s) => s.changes);
-  if (!changes.length) return <SoFar />;
-  return (
-    <ol className="feed">
-      {changes.slice(0, 10).map((c) => (
-        <li key={`${c.id}${c.at}`} data-tone={c.tone}><time>{fmtTime(c.at)}</time><span>{c.text}<small>{c.detail}</small></span></li>
+/** מה עוד יכול להזיז את התוצאה בלי שער או בישול */
+export function Stakes({ duel }: { duel: Duel }) {
+  const players = useLive((d) => d.players);
+  const list = (side: Side) =>
+    effectiveXI(side.slots)
+      .flatMap((s) => { const p = players[s.id]; return p ? pendingFor(p).filter((x) => x.kind !== "full").map((x) => ({ ...x, id: p.id })) : []; })
+      .sort((a, b) => b.points - a.points);
+  const sides = [{ side: duel.a, tone: "mine" }, { side: duel.b, tone: "rival" }].map((x) => ({ ...x, items: list(x.side) }));
+  if (sides.every((s) => !s.items.length)) return <p className="empty">בזמן משחקים יופיעו כאן שער נקי, פעולות הגנה ובונוס שעוד יכולים להשתנות.</p>;
+  return sides.filter((s) => s.items.length).map(({ side, tone, items }) => (
+    <section key={tone} className="stake" data-side={tone}>
+      <h3>{side.isMe ? "אצלי" : <>אצל <bdi>{side.manager}</bdi></>}</h3>
+      {items.map((i) => (
+        <PlayerRow key={`${i.id}${i.kind}`} id={i.id} note={i.text} end={<span dir="ltr" data-down={i.points < 0 || undefined}>{signed(i.points)}</span>} />
       ))}
-    </ol>
-  );
+    </section>
+  ));
 }
 
-/** לפני שקרה משהו חדש: מי כבר כבש או בישל, קודם אצלי, אחר כך אצל היריב. */
-function SoFar() {
+export function TopScorers() {
+  const players = useLive((d) => d.players);
+  const top = Object.values(players).filter((p) => p.points > 2 && p.phase !== "pre").sort((a, b) => b.points - a.points).slice(0, 8);
+  if (!top.length) return <p className="empty">אף שחקן עוד לא עבר 2 נקודות במחזור הזה.</p>;
+  return top.map((p) => <PlayerRow key={p.id} id={p.id} />);
+}
+
+export function Changes() {
+  const changes = useLeague((s) => s.changes);
   const players = useLive((d) => d.players);
   const managers = useLive((d) => d.managers);
   const rival = useMyDuel()?.b.entryId;
+  if (changes.length) {
+    return changes.slice(0, 12).map((c) => <PlayerRow key={`${c.id}${c.at}`} id={c.playerId} note={<>{c.text.split(":")[0]}, {c.detail}, {fmtTime(c.at)}</>} />);
+  }
+  // לפני שקרה משהו חדש: מי כבר כבש או בישל, קודם אצלי, אחר כך אצל היריב
+  const rank = (owner: number) => (managers[owner]?.isMe ? 0 : owner === rival ? 1 : 2);
   const rows = Object.values(players)
     .filter((p) => p.ownerId !== null && p.goals + p.assists > 0)
-    .map((p) => ({ p, owner: managers[p.ownerId!], tone: managers[p.ownerId!]?.isMe ? "mine" : p.ownerId === rival ? "rival" : "league" }))
-    .sort((a, b) => ["mine", "rival", "league"].indexOf(a.tone) - ["mine", "rival", "league"].indexOf(b.tone) || b.p.points - a.p.points);
-  return (
-    <>
-      <p className="sofar">{rows.length ? "מי כבר תרם שער או בישול. עדכונים חדשים יופיעו כאן." : "שערים ובישולים יופיעו כאן ברגע שהם קורים."}</p>
-      <ul className="feed">
-        {rows.slice(0, 7).map(({ p, owner, tone }) => (
-          <li key={p.id} data-tone={tone}>
-            <time><bdi>{p.minutes}′</bdi></time>
-            <span><bdi>{p.name}</bdi><small>{[p.goals && (p.goals > 1 ? `${p.goals} שערים` : "שער"), p.assists && (p.assists > 1 ? `${p.assists} בישולים` : "בישול")].filter(Boolean).join(" ו")}, {owner?.isMe ? "שלך" : owner?.manager}</small></span>
-          </li>
-        ))}
-      </ul>
-    </>
-  );
+    .sort((a, b) => rank(a.ownerId!) - rank(b.ownerId!) || b.points - a.points);
+  if (!rows.length) return <p className="empty">שערים ובישולים יופיעו כאן ברגע שהם קורים.</p>;
+  return rows.slice(0, 8).map((p) => {
+    const did = [p.goals && (p.goals > 1 ? `${p.goals} שערים` : "שער"), p.assists && (p.assists > 1 ? `${p.assists} בישולים` : "בישול")].filter(Boolean).join(" ו");
+    const o = managers[p.ownerId!];
+    return <PlayerRow key={p.id} id={p.id} note={<>{did}, {o?.isMe ? "שלי" : <bdi>{o?.manager}</bdi>}</>} />;
+  });
 }
 
 export function LeagueTable() {
@@ -92,11 +77,11 @@ export function LeagueTable() {
   return (
     <div className="scroll-x">
       <table className="table">
-        <thead><tr><th scope="col">מקום</th><th scope="col">מנג&apos;ר</th><th scope="col">נצ&apos;</th><th scope="col">תיקו</th><th scope="col">הפ&apos;</th><th scope="col">בעד</th><th scope="col">נק&apos;</th></tr></thead>
+        <thead><tr><th scope="col"><span className="sr">מקום</span></th><th scope="col">מנג&apos;ר</th><th scope="col" title="ניצחון, תיקו, הפסד">נ-ת-ה</th><th scope="col">בעד</th><th scope="col">נק&apos;</th></tr></thead>
         <tbody>
           {table.map((r, i) => (
             <tr key={r.leagueEntryId} data-me={r.isMe || undefined}>
-              <td>{i + 1}</td><th scope="row"><bdi>{r.manager}</bdi></th><td>{r.won}</td><td>{r.drawn}</td><td>{r.lost}</td><td>{r.pointsFor}</td><td><b>{r.total}</b></td>
+              <td>{i + 1}</td><th scope="row"><bdi>{r.manager}</bdi></th><td>{r.won}-{r.drawn}-{r.lost}</td><td>{r.pointsFor}</td><td><b className="num">{r.total}</b></td>
             </tr>
           ))}
         </tbody>
@@ -110,11 +95,10 @@ export function Moves() {
   if (!moves.length) return <p className="empty">עוד לא היו חילופים בליגה.</p>;
   return (
     <ul className="moves">
-      {moves.slice(0, 12).map((m) => (
+      {moves.slice(0, 14).map((m) => (
         <li key={m.id} data-me={m.isMe || undefined}>
-          <strong>{m.manager}</strong>
-          <span>לקח את <bdi>{m.inName}</bdi> במקום <bdi>{m.outName}</bdi></span>
-          <small suppressHydrationWarning>{m.kind === "waiver" ? "waiver" : "שחקן פנוי"}, {fmtAgo(m.at)}</small>
+          <span><strong><bdi>{m.manager}</bdi></strong><small>{m.kind === "waiver" ? "waiver" : "שחקן פנוי"}, {fmtAgo(m.at)}</small></span>
+          <p><bdi className="in">{m.inName}</bdi> במקום <bdi className="out">{m.outName}</bdi></p>
         </li>
       ))}
     </ul>
@@ -133,27 +117,19 @@ export function NextUp() {
   );
 }
 
-/** שחקנים שסומנו בכוכב בחלון השחקן */
+/** שחקנים שסומנו בכוכב בכרטיס השחקן */
 export function Watching() {
   const watch = useSettings((s) => s.watch);
   const players = useLive((d) => d.players);
-  const managers = useLive((d) => d.managers);
-  const openPlayer = useLeague((s) => s.openPlayer);
-  const list = watch.flatMap((id) => players[id] ?? []);
-  if (!list.length) return <p className="empty">לחיצה על שחקן ואז על ״מעקב״ תוסיף אותו לכאן, גם אם הוא פנוי או של יריב.</p>;
-  return (
-    <ul className="rank">
-      {list.map((p) => {
-        const o = p.ownerId ? managers[p.ownerId] : null;
-        return (
-          <li key={p.id}>
-            <button onClick={() => openPlayer(p.id)} data-mine={o?.isMe || undefined}>
-              <b>{p.phase === "pre" ? "–" : p.points}</b><bdi>{p.name}</bdi>
-              <small>{o ? (o.isMe ? "שלי" : o.manager) : p.locked ? "פנוי, נעול" : "פנוי"}</small>
-            </button>
-          </li>
-        );
-      })}
-    </ul>
-  );
+  const openSearch = useLeague((s) => s.openSearch);
+  const list = watch.filter((id) => players[id]);
+  if (!list.length) {
+    return (
+      <div className="empty">
+        <p>שחקנים שתסמן בכוכב יופיעו כאן, גם אם הם פנויים או של יריב.</p>
+        <button className="ghost" onClick={openSearch}>חיפוש שחקן</button>
+      </div>
+    );
+  }
+  return list.map((id) => <PlayerRow key={id} id={id} />);
 }

@@ -18,8 +18,12 @@ export function LeagueEffects() {
   });
 
   useEffect(() => {
-    void settingsStore.persist.rehydrate();
-  }, []);
+    // אם יש שחקנים במעקב שלא הגיעו מהשרת, מביאים אותם מיד
+    void Promise.resolve(settingsStore.persist.rehydrate()).then(() => {
+      const { data, refresh } = store.getState();
+      if (data && settingsStore.getState().watch.some((id) => !data.players[id])) void refresh();
+    });
+  }, [store]);
 
   // בזמן משחקים מתעדכנים כל 20 שניות, אחרת כל שתי דקות. טאב מוסתר ממשיך רק אם ביקשו התראות.
   useEffect(() => {

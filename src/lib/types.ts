@@ -125,6 +125,8 @@ export interface Move {
   at: string;
 }
 
+export interface Upcoming { gw: number; opponent: string; home: boolean; kickoff: string | null }
+
 export interface LiveState {
   demo: boolean;
   updatedAt: string;
@@ -139,6 +141,8 @@ export interface LiveState {
   table: TableRow[];
   moves: Move[];
   freeAgents: number[];
+  /** המשחקים הבאים של כל קבוצה, לפי מספר קבוצה */
+  upcoming: Record<number, Upcoming[]>;
   next: { gw: number; waivers: string | null; deadline: string | null; opponent: string | null } | null;
 }
 
@@ -178,6 +182,8 @@ export interface RawBootstrap {
   elements: RawElement[];
   teams: RawTeam[];
   events: { current: number | null; next: number | null; data: RawEvent[] };
+  /** רק מחזורים עתידיים, לפי מספר מחזור */
+  fixtures?: Record<string, { id: number; team_h: number; team_a: number; kickoff_time: string | null }[]>;
 }
 export interface RawGame { current_event: number | null; next_event: number | null }
 export interface RawStats {
