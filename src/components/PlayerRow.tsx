@@ -2,7 +2,7 @@
 
 import { usePlayer, useLeague } from "@/stores/league-provider";
 import type { ReactNode } from "react";
-import { Shirt } from "./Shirt";
+import { PlayerIcon } from "./PlayerIcon";
 
 /** שורת שחקן אחידה לכל הרשימות: חולצה, שם, של מי, ומשהו בקצה. */
 export function PlayerRow({ id, note, end }: { id: number; note?: ReactNode; end?: ReactNode }) {
@@ -12,7 +12,7 @@ export function PlayerRow({ id, note, end }: { id: number; note?: ReactNode; end
   if (!p) return null;
   return (
     <button className="row" data-mine={owner?.isMe || undefined} onClick={() => openPlayer(id)}>
-      <Shirt team={p.team} type={p.type} />
+      <PlayerIcon player={p} />
       <span className="row-text">
         <strong><bdi>{p.name}</bdi></strong>
         <small>{note ?? (owner ? (owner.isMe ? "שלי" : <bdi>{owner.manager}</bdi>) : p.locked ? "פנוי, נעול" : "פנוי")}</small>

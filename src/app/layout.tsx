@@ -11,7 +11,9 @@ import { PlayerSheet } from "@/components/PlayerSheet";
 import { Loading } from "@/components/Ready";
 import { Search } from "@/components/Search";
 import { Toasts } from "@/components/Toasts";
+import { ShirtDefs } from "@/components/Shirt";
 import { getLiveState } from "@/lib/fpl";
+import { getPhotos } from "@/lib/photos";
 import { LeagueStoreProvider } from "@/stores/league-provider";
 
 export const metadata: Metadata = {
@@ -35,12 +37,16 @@ export default function RootLayout({ children }: { children: ReactNode }) {
 /** הנתונים הראשונים מגיעים מהשרת יחד עם הדף, ומשם ה-store בדפדפן ממשיך לרענן. */
 async function League({ children }: { children: ReactNode }) {
   await connection();
-  const initial = await getLiveState().catch((err: unknown) => {
-    console.error("[live]", err);
-    return null;
-  });
+  const [initial, photos] = await Promise.all([
+    getLiveState().catch((err: unknown) => {
+      console.error("[live]", err);
+      return null;
+    }),
+    getPhotos(),
+  ]);
   return (
-    <LeagueStoreProvider initial={initial}>
+    <LeagueStoreProvider initial={initial} photos={photos}>
+      <ShirtDefs />
       <LeagueEffects />
       <Header />
       <main><ViewTransition>{children}</ViewTransition></main>

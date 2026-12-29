@@ -7,8 +7,8 @@ import { createLeagueStore, type LeagueStore, type LeagueStoreApi } from "./leag
 
 const StoreContext = createContext<LeagueStoreApi | null>(null);
 
-export function LeagueStoreProvider({ initial, children }: { initial: LiveState | null; children: ReactNode }) {
-  const [store] = useState(() => createLeagueStore(initial));
+export function LeagueStoreProvider({ initial, photos, children }: { initial: LiveState | null; photos: Record<string, string>; children: ReactNode }) {
+  const [store] = useState(() => createLeagueStore(initial, photos));
   return <StoreContext value={store}>{children}</StoreContext>;
 }
 

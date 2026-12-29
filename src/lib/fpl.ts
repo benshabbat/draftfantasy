@@ -2,8 +2,9 @@ import "server-only";
 import { DEMO, ENTRY_ID, FPL_API, LEAGUE_ID } from "./config";
 import { compose } from "./compose";
 import { demoBundle } from "./demo";
+import { buildMarket } from "./market";
 import type {
-  LiveState, PlayerLive, RawBootstrap, RawBundle, RawGame, RawLeague, RawLive, RawOwnership, RawPicks, RawTransaction,
+  LiveState, Market, PlayerLive, RawBootstrap, RawBundle, RawGame, RawLeague, RawLive, RawOwnership, RawPicks, RawTransaction,
 } from "./types";
 
 const SEC = 1000;
@@ -69,6 +70,15 @@ export async function getAllPlayers(): Promise<PlayerLive[]> {
   const raw = DEMO ? demoBundle() : await loadBundle();
   const extra = raw.bootstrap.elements.filter((e) => e.status !== "u").map((e) => e.id);
   return Object.values(compose(raw, { entryId: ENTRY_ID, now: new Date().toISOString(), extra }).players);
+}
+
+/** המלצות, יחד עם פרטי השחקנים שמופיעים בהן */
+export async function getMarket(): Promise<{ market: Market; players: PlayerLive[] }> {
+  const raw = DEMO ? demoBundle() : await loadBundle();
+  const market = buildMarket(raw, ENTRY_ID);
+  const ids = new Set([...market.recommended, ...market.mine].map((r) => r.id).concat(market.newcomers));
+  const state = compose(raw, { entryId: ENTRY_ID, now: new Date().toISOString(), extra: [...ids] });
+  return { market, players: [...ids].flatMap((id) => state.players[id] ?? []) };
 }
 
 export async function getNameIndex(): Promise<Pick<RawBundle, "bootstrap" | "ownership">> {

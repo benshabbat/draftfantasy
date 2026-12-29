@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import type { Change } from "@/lib/changes";
 import { useLeague, usePlayer } from "@/stores/league-provider";
-import { Shirt } from "./Shirt";
+import { PlayerIcon } from "./PlayerIcon";
 
 export function Toasts() {
   const toasts = useLeague((s) => s.toasts);
@@ -20,7 +20,7 @@ function Toast({ change: c }: { change: Change }) {
   }, [c.id, dismiss]);
   return (
     <button className="toast" data-tone={c.tone} onClick={() => { dismiss(c.id); openPlayer(c.playerId); }}>
-      {p && <Shirt team={p.team} type={p.type} />}
+      {p && <PlayerIcon player={p} />}
       <span><strong>{c.text}</strong><small>{c.detail}</small></span>
       <b className="num">{c.points}</b>
     </button>

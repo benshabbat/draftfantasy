@@ -18,6 +18,7 @@ export function demoBundle(elapsed = sinceFirstVisit()): RawBundle {
   const elements = rows(`${D.ELEMENTS}\n${D.EXTRA.replaceAll("~", "\n")}`, "\n").map((r) => ({
     id: Number(r[0]), web_name: r[1]!, first_name: D.FIRST_NAMES[Number(r[0])] ?? "", second_name: r[1]!.replace(/^[A-Z]\./, ""),
     team: Number(r[2]), element_type: Number(r[3]), status: r[4]!, news: "", form: r[5]!, total_points: Number(r[6]),
+    minutes: D.MINUTES[Number(r[0])]?.[0], starts: D.MINUTES[Number(r[0])]?.[1],
   }));
   const teamOf = new Map(elements.map((e) => [String(e.id), e.team]));
 
@@ -69,6 +70,7 @@ export function demoBundle(elapsed = sinceFirstVisit()): RawBundle {
           { id: 19, deadline_time: "2027-01-01T18:30:00Z", waivers_time: "2026-12-31T18:30:00Z", finished: false },
         ],
       },
+      strength: D.STRENGTH,
       fixtures: Object.fromEntries(
         Object.entries(D.UPCOMING).map(([gw, list]) => [
           gw,

@@ -119,13 +119,19 @@ export interface Move {
   id: number;
   manager: string;
   isMe: boolean;
+  outId: number;
   outName: string;
+  inId: number;
   inName: string;
   kind: "waiver" | "free";
   at: string;
 }
 
-export interface Upcoming { gw: number; opponent: string; home: boolean; kickoff: string | null }
+export interface Upcoming {
+  gw: number; opponent: string; home: boolean; kickoff: string | null;
+  /** כמה המשחק נוח: חיובי נוח, שלילי קשה. בנפרד לשוער והגנה ולקישור והתקפה. */
+  easeDef: number; easeAtk: number;
+}
 
 export interface LiveState {
   demo: boolean;
@@ -144,6 +150,23 @@ export interface LiveState {
   /** המשחקים הבאים של כל קבוצה, לפי מספר קבוצה */
   upcoming: Record<number, Upcoming[]>;
   next: { gw: number; waivers: string | null; deadline: string | null; opponent: string | null } | null;
+}
+
+export interface Recommendation {
+  id: number;
+  type: Pos;
+  score: number;
+  pros: string[];
+  cons: string[];
+}
+
+export interface Market {
+  /** פנויים לפי עמדה, הטוב ראשון */
+  recommended: Recommendation[];
+  /** הציון של השחקנים שלי, כדי להציע את מי להחליף */
+  mine: { id: number; type: Pos; score: number }[];
+  /** נוספו ל-FPL מאז שחלון ההעברות נפתח */
+  newcomers: number[];
 }
 
 export interface NewsItem {
@@ -175,13 +198,20 @@ export interface RawElement {
   news: string;
   form: string;
   total_points: number;
+  minutes?: number;
+  starts?: number;
+  /** מתי השחקן נוסף למשחק */
+  added?: string;
 }
+export interface Strength { attack: Record<number, number>; defence: Record<number, number> }
 export interface RawTeam { id: number; name: string; short_name: string }
 export interface RawEvent { id: number; deadline_time: string; waivers_time: string; finished: boolean }
 export interface RawBootstrap {
   elements: RawElement[];
   teams: RawTeam[];
   events: { current: number | null; next: number | null; data: RawEvent[] };
+  /** רק בהדגמה, שבה אין את כל שחקני הליגה לחישוב */
+  strength?: Strength;
   /** רק מחזורים עתידיים, לפי מספר מחזור */
   fixtures?: Record<string, { id: number; team_h: number; team_a: number; kickoff_time: string | null }[]>;
 }

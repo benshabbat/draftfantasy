@@ -7,21 +7,28 @@ export type NewsFilter = "all" | "mine" | "league" | "free" | "watch";
 interface Settings {
   /** שחקנים שסימנתי למעקב */
   watch: number[];
+  /** שחקנים שלי שלא להציע להחליף */
+  keep: number[];
   notify: boolean;
   newsFilter: NewsFilter;
   toggleWatch: (id: number) => void;
+  toggleKeep: (id: number) => void;
   setNotify: (on: boolean) => void;
   setNewsFilter: (f: NewsFilter) => void;
 }
+
+const toggle = (list: number[], id: number) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
 
 /** העדפות שנשמרות בדפדפן. נטענות רק אחרי ה-hydration (ראו LeagueEffects), כדי שהשרת והדפדפן יציירו אותו דבר. */
 export const settingsStore = createStore<Settings>()(
   persist(
     (set) => ({
       watch: [],
+      keep: [78], // Kroupi: נשאר, גם כשהמספרים אומרים אחרת
       notify: false,
       newsFilter: "all",
-      toggleWatch: (id) => set((s) => ({ watch: s.watch.includes(id) ? s.watch.filter((x) => x !== id) : [...s.watch, id] })),
+      toggleWatch: (id) => set((s) => ({ watch: toggle(s.watch, id) })),
+      toggleKeep: (id) => set((s) => ({ keep: toggle(s.keep, id) })),
       setNotify: (notify) => set({ notify }),
       setNewsFilter: (newsFilter) => set({ newsFilter }),
     }),
@@ -30,7 +37,7 @@ export const settingsStore = createStore<Settings>()(
       version: 1,
       storage: createJSONStorage(() => localStorage),
       skipHydration: true,
-      partialize: ({ watch, notify, newsFilter }) => ({ watch, notify, newsFilter }),
+      partialize: ({ watch, keep, notify, newsFilter }) => ({ watch, keep, notify, newsFilter }),
     },
   ),
 );

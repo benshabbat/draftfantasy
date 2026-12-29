@@ -2,7 +2,7 @@ import { devtools } from "zustand/middleware";
 import { createStore } from "zustand/vanilla";
 import { diff, type Change } from "@/lib/changes";
 import { share } from "@/lib/share";
-import type { LiveState, NewsState, PlayerLive } from "@/lib/types";
+import type { LiveState, Market, NewsState, PlayerLive } from "@/lib/types";
 import { settingsStore } from "./settings-store";
 
 /* ---------- נתונים חיים ---------- */
@@ -35,6 +35,15 @@ interface SearchSlice {
   loadPool: () => Promise<void>;
 }
 
+/* ---------- שוק ---------- */
+interface MarketSlice {
+  market: Market | null;
+  marketError: boolean;
+  loadMarket: () => Promise<void>;
+  /** תמונות שהמשתמש שם ב-public/players: שם קובץ מקופל או מספר שחקן, אל הכתובת */
+  photos: Record<string, string>;
+}
+
 /* ---------- מצב המסך ---------- */
 interface UiSlice {
   playerId: number | null;
@@ -49,7 +58,7 @@ interface UiSlice {
   setNewsQuery: (q: string) => void;
 }
 
-export type LeagueStore = LiveSlice & NewsSlice & SearchSlice & UiSlice;
+export type LeagueStore = LiveSlice & NewsSlice & SearchSlice & MarketSlice & UiSlice;
 export type LeagueStoreApi = ReturnType<typeof createLeagueStore>;
 
 async function getJson<T>(url: string): Promise<T> {
@@ -59,7 +68,7 @@ async function getJson<T>(url: string): Promise<T> {
 }
 
 /** store לכל בקשה, ולא משתנה גלובלי, כדי שנתונים לא יזלגו בין גולשים בשרת. */
-export function createLeagueStore(initial: LiveState | null) {
+export function createLeagueStore(initial: LiveState | null, photos: Record<string, string> = {}) {
   return createStore<LeagueStore>()(
     devtools(
       (set, get) => ({
@@ -121,6 +130,18 @@ export function createLeagueStore(initial: LiveState | null) {
             set({ pool: Object.fromEntries(list.map((p) => [p.id, p])), poolError: false }, false, "search/pool");
           } catch {
             set({ poolError: true }, false, "search/failed");
+          }
+        },
+
+        market: null,
+        marketError: false,
+        photos,
+        loadMarket: async () => {
+          try {
+            const { market, players } = await getJson<{ market: Market; players: PlayerLive[] }>("/api/market");
+            set((s) => ({ market, marketError: false, pool: { ...s.pool, ...Object.fromEntries(players.map((p) => [p.id, p])) } }), false, "market/done");
+          } catch {
+            set({ marketError: true }, false, "market/failed");
           }
         },
 

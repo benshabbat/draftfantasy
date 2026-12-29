@@ -3,7 +3,7 @@
 import { fmtTime } from "@/lib/format";
 import type { PlayerLive, Slot } from "@/lib/types";
 import { useLeague, usePlayer } from "@/stores/league-provider";
-import { Shirt } from "./Shirt";
+import { PlayerIcon } from "./PlayerIcon";
 
 export function PlayerChip({ slot, side }: { slot: Slot; side: "mine" | "rival" }) {
   const p = usePlayer(slot.id);
@@ -22,7 +22,7 @@ export function PlayerChip({ slot, side }: { slot: Slot; side: "mine" | "rival" 
       aria-label={`${p.name}, ${waiting ? "עוד לא שיחק" : `${p.points} נקודות`}${flag ? `, ${flag}` : ""}`}
     >
       <span className="chip-shirt">
-        <Shirt team={p.team} type={p.type} />
+        <PlayerIcon player={p} />
         {/* key גורם למספר לקפוץ כשהניקוד משתנה */}
         {!waiting && <b key={p.points}>{p.points}</b>}
         <Pips player={p} />

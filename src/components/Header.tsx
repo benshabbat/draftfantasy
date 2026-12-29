@@ -13,7 +13,8 @@ const NAV = [
   { href: "/", label: "העימות", icon: "duel" },
   { href: "/matches", label: "משחקים", icon: "matches" },
   { href: "/rivals", label: "יריבים", icon: "rivals" },
-  { href: "/news", label: "מעברים", icon: "news" },
+  { href: "/market", label: "שוק", icon: "market" },
+  { href: "/news", label: "חדשות", icon: "news" },
 ] as const;
 
 export function Header() {

@@ -7,6 +7,8 @@ import type { PlayerLive } from "@/lib/types";
 import { useLeague, usePlayer } from "@/stores/league-provider";
 import { useSettings } from "@/stores/settings-store";
 import { Icon } from "./icons";
+import { easeLevel } from "@/lib/strength";
+import { PlayerIcon } from "./PlayerIcon";
 import { Shirt } from "./Shirt";
 
 /** מגירה מהצד במחשב, גיליון מלמטה בטלפון */
@@ -35,6 +37,8 @@ function Details({ p }: { p: PlayerLive }) {
   const close = useLeague((s) => s.closePlayer);
   const watched = useSettings((s) => s.watch.includes(p.id));
   const toggleWatch = useSettings((s) => s.toggleWatch);
+  const kept = useSettings((s) => s.keep.includes(p.id));
+  const toggleKeep = useSettings((s) => s.toggleKeep);
   const pending = pendingFor(p);
   const played = p.phase !== "pre" && p.phase !== "none";
 
@@ -45,7 +49,7 @@ function Details({ p }: { p: PlayerLive }) {
         <button className="watch-btn" aria-pressed={watched} onClick={() => toggleWatch(p.id)}><Icon name="star" filled={watched} />{watched ? "במעקב" : "מעקב"}</button>
       </div>
       <header>
-        <Shirt team={p.team} type={p.type} />
+        <PlayerIcon player={p} />
         <div>
           <h2><bdi>{p.name}</bdi></h2>
           <p>{POS_NAME[p.type]}, <bdi>{p.team}</bdi></p>
@@ -92,10 +96,13 @@ function Details({ p }: { p: PlayerLive }) {
           <h3>המשחקים הבאים</h3>
           <ol className="upcoming">
             {upcoming.slice(0, 3).map((u) => (
-              <li key={`${u.gw}${u.opponent}`}><small>מחזור {u.gw}</small><Shirt team={u.opponent} type={3} /><strong><bdi>{u.opponent}</bdi></strong><span>{u.home ? "בבית" : "בחוץ"}</span></li>
+              <li key={`${u.gw}${u.opponent}`} data-ease={easeLevel(p.type <= 2 ? u.easeDef : u.easeAtk)}><small>מחזור {u.gw}</small><Shirt team={u.opponent} type={3} /><strong><bdi>{u.opponent}</bdi></strong><span>{u.home ? "בבית" : "בחוץ"}</span></li>
             ))}
           </ol>
         </section>
+      )}
+      {owner?.isMe && (
+        <label className="keep"><input type="checkbox" checked={kept} onChange={() => toggleKeep(p.id)} />לא להציע להחליף אותו בעמוד השוק</label>
       )}
     </div>
   );

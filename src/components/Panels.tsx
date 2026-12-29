@@ -6,6 +6,7 @@ import { pendingFor } from "@/lib/pending";
 import type { Duel, Side } from "@/lib/types";
 import { useLeague, useLive, useMyDuel } from "@/stores/league-provider";
 import { useSettings } from "@/stores/settings-store";
+import { PlayerName } from "./PlayerIcon";
 import { PlayerRow } from "./PlayerRow";
 
 export function DuelList({ duels, selected, onSelect }: { duels: Duel[]; selected?: string; onSelect?: (id: string) => void }) {
@@ -98,7 +99,7 @@ export function Moves() {
       {moves.slice(0, 14).map((m) => (
         <li key={m.id} data-me={m.isMe || undefined}>
           <span><strong><bdi>{m.manager}</bdi></strong><small>{m.kind === "waiver" ? "waiver" : "שחקן פנוי"}, {fmtAgo(m.at)}</small></span>
-          <p><bdi className="in">{m.inName}</bdi> במקום <bdi className="out">{m.outName}</bdi></p>
+          <p><b className="in"><PlayerName id={m.inId} name={m.inName} /></b> במקום <PlayerName id={m.outId} name={m.outName} /></p>
         </li>
       ))}
     </ul>

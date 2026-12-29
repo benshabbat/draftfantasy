@@ -2,6 +2,7 @@
 
 import { fmtAgo } from "@/lib/format";
 import { matchRank } from "@/lib/text";
+import { PlayerName } from "./PlayerIcon";
 import type { NewsItem } from "@/lib/types";
 import { useLeague } from "@/stores/league-provider";
 import { useSettings, type NewsFilter } from "@/stores/settings-store";
@@ -72,7 +73,7 @@ function Items({ list, compact }: { list: NewsItem[]; compact?: boolean }) {
             <span>{i.source}{i.at && <>, <time dateTime={i.at}>{fmtAgo(i.at)}</time></>}</span>
             {i.players.map((p) => {
               const o = p.ownerId === null ? null : managers?.[p.ownerId];
-              return <em key={p.id} data-tone={o?.isMe ? "mine" : o ? "league" : "free"}><bdi>{p.name}</bdi> {o ? (o.isMe ? "שלי" : o.manager) : "פנוי"}</em>;
+              return <em key={p.id} data-tone={o?.isMe ? "mine" : o ? "league" : "free"}><PlayerName id={p.id} name={p.name} /> {o ? (o.isMe ? "שלי" : o.manager) : "פנוי"}</em>;
             })}
           </p>
         </li>

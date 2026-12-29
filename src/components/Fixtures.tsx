@@ -5,6 +5,7 @@ import { useState } from "react";
 import { dayKey, fmtDay, fmtTime } from "@/lib/format";
 import type { Fixture, MatchEvent } from "@/lib/types";
 import { useLeague, useLive, useMyDuel, usePlayer } from "@/stores/league-provider";
+import { PlayerIcon, PlayerName } from "./PlayerIcon";
 import { Shirt } from "./Shirt";
 
 export function FixtureStrip() {
@@ -96,7 +97,7 @@ function OwnedTag({ id, tone }: { id: number; tone: "mine" | "rival" | "league" 
   if (!p) return null;
   return (
     <button data-tone={tone} data-off={(p.phase !== "pre" && p.minutes === 0) || undefined} onClick={() => openPlayer(id)}>
-      <bdi>{p.name}</bdi>{tone === "league" && <small><bdi>{owner?.manager}</bdi></small>}{p.phase !== "pre" && <b className="num">{p.points}</b>}
+      <PlayerIcon player={p} /><bdi>{p.name}</bdi>{tone === "league" && <small><bdi>{owner?.manager}</bdi></small>}{p.phase !== "pre" && <b className="num">{p.points}</b>}
     </button>
   );
 }
@@ -107,7 +108,7 @@ function Events({ list }: { list: MatchEvent[] }) {
   return (
     <ul>
       {list.map((e, i) => (
-        <li key={i}><bdi>{e.name}</bdi>{e.count > 1 && ` ×${e.count}`}{EVENT_TEXT[e.kind] && ` (${EVENT_TEXT[e.kind]})`}</li>
+        <li key={i}><PlayerName id={e.playerId} name={e.name} />{e.count > 1 && ` ×${e.count}`}{EVENT_TEXT[e.kind] && ` (${EVENT_TEXT[e.kind]})`}</li>
       ))}
     </ul>
   );

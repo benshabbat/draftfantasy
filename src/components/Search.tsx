@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { matchRank, searchPlayers } from "@/lib/text";
 import { useLeague } from "@/stores/league-provider";
 import { Icon } from "./icons";
-import { Shirt } from "./Shirt";
+import { PlayerIcon } from "./PlayerIcon";
 
 export function Search() {
   const open = useLeague((s) => s.searchOpen);
@@ -93,7 +93,7 @@ function Palette() {
           const o = p.ownerId ? managers[p.ownerId] : null;
           return (
             <li key={p.id} id={`hit-${i}`} role="option" aria-selected={i === active} onClick={() => openPlayer(p.id)} onPointerMove={() => setAt(i)}>
-              <Shirt team={p.team} type={p.type} /><strong><bdi>{p.name}</bdi></strong><small><bdi>{p.team}</bdi>, {p.total} נק&apos; העונה</small>
+              <PlayerIcon player={p} /><strong><bdi>{p.name}</bdi></strong><small><bdi>{p.team}</bdi>, {p.total} נק&apos; העונה</small>
               <span data-tone={o ? (o.isMe ? "mine" : "league") : "free"}>{o ? (o.isMe ? "שלי" : <bdi>{o.manager}</bdi>) : p.locked ? "פנוי, נעול" : "פנוי"}</span>
             </li>
           );
