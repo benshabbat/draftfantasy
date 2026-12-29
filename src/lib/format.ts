@@ -22,7 +22,7 @@ export function fmtAgo(iso: string, now = Date.now()): string {
 export const POS_NAME = { 1: "שוער", 2: "מגן", 3: "קשר", 4: "חלוץ" } as const;
 
 export const STATUS_NAME: Record<string, string> = {
-  d: "בספק", i: "פצוע", s: "מושעה", u: "לא בליגה", n: "לא יכול לשחק",
+  d: "בספק", i: "פצוע", s: "מושעה", u: "לא בליגה", n: "לא יכול לשחק במשחק הקרוב",
 };
 
 export const STAT_NAME: Record<string, string> = {

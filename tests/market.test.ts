@@ -28,6 +28,11 @@ describe("המלצות", () => {
     expect(name(replacementFor(rec, market.mine, [78]))).not.toBe("Kroupi.Jr");
     expect(name(replacementFor(rec, market.mine, []))).toBe("Kroupi.Jr");
   });
+  it("מושאל שלא יכול לשחק נגד הקבוצה שלו נשאר ברשימה, עם אזהרה", () => {
+    const b = structuredClone(raw);
+    b.bootstrap.elements.find((e) => e.id === 401)!.status = "n";
+    expect(buildMarket(b, 716077).recommended.find((r) => r.id === 401)!.cons).toContain("לא משחק במחזור הבא");
+  });
   it("פצוע לא מומלץ", () => {
     const b = structuredClone(raw);
     b.bootstrap.elements.find((e) => e.id === 401)!.status = "i";
