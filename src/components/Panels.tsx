@@ -1,10 +1,11 @@
 "use client";
 
 import { fmtAgo, fmtDay, fmtTime } from "@/lib/format";
-import type { Duel, LiveState } from "@/lib/types";
-import { useLive } from "./LiveProvider";
+import type { Duel } from "@/lib/types";
+import { useLeague, useLive, useMyDuel } from "@/stores/league-provider";
+import { useSettings } from "@/stores/settings-store";
 
-export function DuelList({ state, selected, onSelect }: { state: LiveState; selected?: string; onSelect?: (id: string) => void }) {
+export function DuelList({ duels, selected, onSelect }: { duels: Duel[]; selected?: string; onSelect?: (id: string) => void }) {
   const row = (d: Duel) => {
     const lead = Math.sign(d.a.projected - d.b.projected);
     const body = (
@@ -21,12 +22,14 @@ export function DuelList({ state, selected, onSelect }: { state: LiveState; sele
       </li>
     );
   };
-  return <ul className="duels">{state.duels.map(row)}</ul>;
+  return <ul className="duels">{duels.map(row)}</ul>;
 }
 
-export function TopScorers({ state }: { state: LiveState }) {
-  const { openPlayer } = useLive();
-  const top = Object.values(state.players)
+export function TopScorers() {
+  const openPlayer = useLeague((s) => s.openPlayer);
+  const players = useLive((d) => d.players);
+  const managers = useLive((d) => d.managers);
+  const top = Object.values(players)
     .filter((p) => p.points > 2 && p.phase !== "pre")
     .sort((a, b) => b.points - a.points)
     .slice(0, 8);
@@ -34,7 +37,7 @@ export function TopScorers({ state }: { state: LiveState }) {
   return (
     <ul className="rank">
       {top.map((p) => {
-        const o = p.ownerId ? state.managers[p.ownerId] : null;
+        const o = p.ownerId ? managers[p.ownerId] : null;
         return (
           <li key={p.id}>
             <button onClick={() => openPlayer(p.id)} data-mine={o?.isMe || undefined}>
@@ -48,9 +51,9 @@ export function TopScorers({ state }: { state: LiveState }) {
   );
 }
 
-export function Changes({ state }: { state: LiveState }) {
-  const { changes } = useLive();
-  if (!changes.length) return <SoFar state={state} />;
+export function Changes() {
+  const changes = useLeague((s) => s.changes);
+  if (!changes.length) return <SoFar />;
   return (
     <ol className="feed">
       {changes.slice(0, 10).map((c) => (
@@ -61,11 +64,13 @@ export function Changes({ state }: { state: LiveState }) {
 }
 
 /** לפני שקרה משהו חדש: מי כבר כבש או בישל, קודם אצלי, אחר כך אצל היריב. */
-function SoFar({ state }: { state: LiveState }) {
-  const rival = state.duels.find((d) => d.a.isMe)?.b.entryId;
-  const rows = Object.values(state.players)
+function SoFar() {
+  const players = useLive((d) => d.players);
+  const managers = useLive((d) => d.managers);
+  const rival = useMyDuel()?.b.entryId;
+  const rows = Object.values(players)
     .filter((p) => p.ownerId !== null && p.goals + p.assists > 0)
-    .map((p) => ({ p, owner: state.managers[p.ownerId!], tone: state.managers[p.ownerId!]?.isMe ? "mine" : p.ownerId === rival ? "rival" : "league" }))
+    .map((p) => ({ p, owner: managers[p.ownerId!], tone: managers[p.ownerId!]?.isMe ? "mine" : p.ownerId === rival ? "rival" : "league" }))
     .sort((a, b) => ["mine", "rival", "league"].indexOf(a.tone) - ["mine", "rival", "league"].indexOf(b.tone) || b.p.points - a.p.points);
   return (
     <>
@@ -82,13 +87,14 @@ function SoFar({ state }: { state: LiveState }) {
   );
 }
 
-export function LeagueTable({ state }: { state: LiveState }) {
+export function LeagueTable() {
+  const table = useLive((d) => d.table);
   return (
     <div className="scroll-x">
       <table className="table">
         <thead><tr><th scope="col">מקום</th><th scope="col">מנג&apos;ר</th><th scope="col">נצ&apos;</th><th scope="col">תיקו</th><th scope="col">הפ&apos;</th><th scope="col">בעד</th><th scope="col">נק&apos;</th></tr></thead>
         <tbody>
-          {state.table.map((r, i) => (
+          {table.map((r, i) => (
             <tr key={r.leagueEntryId} data-me={r.isMe || undefined}>
               <td>{i + 1}</td><th scope="row"><bdi>{r.manager}</bdi></th><td>{r.won}</td><td>{r.drawn}</td><td>{r.lost}</td><td>{r.pointsFor}</td><td><b>{r.total}</b></td>
             </tr>
@@ -99,11 +105,12 @@ export function LeagueTable({ state }: { state: LiveState }) {
   );
 }
 
-export function Moves({ state }: { state: LiveState }) {
-  if (!state.moves.length) return <p className="empty">עוד לא היו חילופים בליגה.</p>;
+export function Moves() {
+  const moves = useLive((d) => d.moves);
+  if (!moves.length) return <p className="empty">עוד לא היו חילופים בליגה.</p>;
   return (
     <ul className="moves">
-      {state.moves.slice(0, 12).map((m) => (
+      {moves.slice(0, 12).map((m) => (
         <li key={m.id} data-me={m.isMe || undefined}>
           <strong>{m.manager}</strong>
           <span>לקח את <bdi>{m.inName}</bdi> במקום <bdi>{m.outName}</bdi></span>
@@ -114,8 +121,8 @@ export function Moves({ state }: { state: LiveState }) {
   );
 }
 
-export function NextUp({ state }: { state: LiveState }) {
-  const n = state.next;
+export function NextUp() {
+  const n = useLive((d) => d.next);
   if (!n) return null;
   return (
     <dl className="next">
@@ -123,5 +130,30 @@ export function NextUp({ state }: { state: LiveState }) {
       {n.deadline && <div><dt>נעילת הרכב, מחזור {n.gw}</dt><dd>{fmtDay(n.deadline)}, {fmtTime(n.deadline)}</dd></div>}
       {n.opponent && <div><dt>היריב הבא</dt><dd><bdi>{n.opponent}</bdi></dd></div>}
     </dl>
+  );
+}
+
+/** שחקנים שסומנו בכוכב בחלון השחקן */
+export function Watching() {
+  const watch = useSettings((s) => s.watch);
+  const players = useLive((d) => d.players);
+  const managers = useLive((d) => d.managers);
+  const openPlayer = useLeague((s) => s.openPlayer);
+  const list = watch.flatMap((id) => players[id] ?? []);
+  if (!list.length) return <p className="empty">לחיצה על שחקן ואז על ״מעקב״ תוסיף אותו לכאן, גם אם הוא פנוי או של יריב.</p>;
+  return (
+    <ul className="rank">
+      {list.map((p) => {
+        const o = p.ownerId ? managers[p.ownerId] : null;
+        return (
+          <li key={p.id}>
+            <button onClick={() => openPlayer(p.id)} data-mine={o?.isMe || undefined}>
+              <b>{p.phase === "pre" ? "–" : p.points}</b><bdi>{p.name}</bdi>
+              <small>{o ? (o.isMe ? "שלי" : o.manager) : p.locked ? "פנוי, נעול" : "פנוי"}</small>
+            </button>
+          </li>
+        );
+      })}
+    </ul>
   );
 }

@@ -1,82 +1,81 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
 import { fmtAgo } from "@/lib/format";
-import type { NewsState } from "@/lib/types";
-import { useLive } from "./LiveProvider";
+import type { NewsItem } from "@/lib/types";
+import { useLeague } from "@/stores/league-provider";
+import { useSettings, type NewsFilter } from "@/stores/settings-store";
 
-export function useNews() {
-  const [news, setNews] = useState<NewsState | null>(null);
-  const [error, setError] = useState(false);
-  useEffect(() => {
-    let on = true;
-    const load = () =>
-      fetch("/api/news", { cache: "no-store" })
-        .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
-        .then((n: NewsState) => { if (on) { setNews(n); setError(false); } })
-        .catch(() => { if (on) setError(true); });
-    void load();
-    const t = setInterval(load, 5 * 60_000);
-    return () => { on = false; clearInterval(t); };
-  }, []);
-  return { news, error };
-}
-
-type Filter = "all" | "mine" | "league" | "free";
-const FILTERS: { id: Filter; label: string }[] = [
-  { id: "all", label: "הכול" }, { id: "mine", label: "השחקנים שלי" }, { id: "league", label: "של היריבים" }, { id: "free", label: "שחקנים פנויים" },
+const FILTERS: { id: NewsFilter; label: string }[] = [
+  { id: "all", label: "הכול" }, { id: "mine", label: "השחקנים שלי" }, { id: "league", label: "של היריבים" },
+  { id: "free", label: "שחקנים פנויים" }, { id: "watch", label: "במעקב" },
 ];
 
-export function NewsList({ limit }: { limit?: number }) {
-  const { news, error } = useNews();
-  const { state } = useLive();
-  const [filter, setFilter] = useState<Filter>("all");
-  const [q, setQ] = useState("");
+/** הכותרות האחרונות, בלי סינון, לדף הראשי */
+export function LatestNews({ limit }: { limit: number }) {
+  const items = useLeague((s) => s.news?.items);
+  if (!items) return <NewsPending />;
+  return items.length ? <Items list={items.slice(0, limit)} compact /> : <p className="empty">אין כרגע חדשות מעברים.</p>;
+}
 
-  const items = useMemo(() => {
-    const text = q.trim().toLowerCase();
-    return (news?.items ?? []).filter((i) => {
-      if (text && !i.title.toLowerCase().includes(text) && !i.players.some((p) => p.name.toLowerCase().includes(text))) return false;
-      if (filter === "all") return true;
-      return i.players.some((p) => {
-        const me = p.ownerId !== null && state?.managers[p.ownerId]?.isMe;
-        return filter === "mine" ? me : filter === "free" ? p.ownerId === null : p.ownerId !== null && !me;
-      });
+export function NewsBoard() {
+  const news = useLeague((s) => s.news);
+  const q = useLeague((s) => s.newsQuery);
+  const setQ = useLeague((s) => s.setNewsQuery);
+  const managers = useLeague((s) => s.data?.managers);
+  const filter = useSettings((s) => s.newsFilter);
+  const setFilter = useSettings((s) => s.setNewsFilter);
+  const watch = useSettings((s) => s.watch);
+  if (!news) return <NewsPending />;
+
+  const text = q.trim().toLowerCase();
+  const list = news.items.filter((i) => {
+    if (text && !i.title.toLowerCase().includes(text) && !i.players.some((p) => p.name.toLowerCase().includes(text))) return false;
+    if (filter === "all") return true;
+    return i.players.some((p) => {
+      if (filter === "watch") return watch.includes(p.id);
+      if (filter === "free") return p.ownerId === null;
+      const mine = p.ownerId !== null && !!managers?.[p.ownerId]?.isMe;
+      return filter === "mine" ? mine : p.ownerId !== null && !mine;
     });
-  }, [news, filter, q, state]);
-
-  if (!news) return <p className="empty">{error ? "החדשות לא נטענו. ננסה שוב בעוד כמה דקות." : "טוען חדשות"}</p>;
-  const list = limit ? items.slice(0, limit) : items;
+  });
 
   return (
     <>
-      {!limit && (
-        <div className="news-tools">
-          <div role="group" aria-label="סינון">
-            {FILTERS.map((f) => <button key={f.id} aria-pressed={filter === f.id} onClick={() => setFilter(f.id)}>{f.label}</button>)}
-          </div>
-          <input type="search" dir="auto" placeholder="חיפוש שחקן או קבוצה באנגלית" aria-label="חיפוש בחדשות" value={q} onChange={(e) => setQ(e.target.value)} />
+      <div className="news-tools">
+        <div role="group" aria-label="סינון">
+          {FILTERS.map((f) => <button key={f.id} aria-pressed={filter === f.id} onClick={() => setFilter(f.id)}>{f.label}</button>)}
         </div>
-      )}
-      {!limit && news.failed.length > 0 && <p className="warn">לא הצלחנו לטעון עכשיו: {news.failed.join(", ")}.</p>}
-      {list.length === 0 ? (
-        <p className="empty">{filter === "all" && !q ? "אין כרגע חדשות מעברים." : "אין כותרות שמתאימות לסינון. אפשר לחזור ל״הכול״."}</p>
-      ) : (
-        <ul className="news" data-compact={limit ? "" : undefined}>
-          {list.map((i) => (
-            <li key={i.id}>
-              <a href={i.url} target="_blank" rel="noreferrer" dir="ltr" lang="en">{i.title}</a>
-              <p>
-                <span>{i.source}{i.at && <>, <time dateTime={i.at} suppressHydrationWarning>{fmtAgo(i.at)}</time></>}</span>
-                {i.players.map((p) => {
-                  const o = p.ownerId === null ? null : state?.managers[p.ownerId];
-                  return <em key={p.id} data-tone={o?.isMe ? "mine" : o ? "league" : "free"}><bdi>{p.name}</bdi> {o ? (o.isMe ? "שלי" : o.manager) : "פנוי"}</em>;
-                })}
-              </p>
-            </li>
-          ))}
-        </ul>
+        <input type="search" dir="auto" placeholder="חיפוש שחקן או קבוצה באנגלית" aria-label="חיפוש בחדשות" value={q} onChange={(e) => setQ(e.target.value)} />
+      </div>
+      {news.failed.length > 0 && <p className="warn">לא הצלחנו לטעון עכשיו: {news.failed.join(", ")}.</p>}
+      {list.length ? <Items list={list} /> : (
+        <p className="empty">{filter === "all" && !text ? "אין כרגע חדשות מעברים." : "אין כותרות שמתאימות לסינון. אפשר לחזור ל״הכול״."}</p>
       )}
     </>
+  );
+}
+
+function NewsPending() {
+  const error = useLeague((s) => s.newsError);
+  return <p className="empty">{error ? "החדשות לא נטענו. ננסה שוב בעוד כמה דקות." : "טוען חדשות"}</p>;
+}
+
+function Items({ list, compact }: { list: NewsItem[]; compact?: boolean }) {
+  const managers = useLeague((s) => s.data?.managers);
+  return (
+    <ul className="news" data-compact={compact || undefined}>
+      {list.map((i) => (
+        <li key={i.id}>
+          <a href={i.url} target="_blank" rel="noreferrer" dir="ltr" lang="en">{i.title}</a>
+          <p>
+            <span>{i.source}{i.at && <>, <time dateTime={i.at}>{fmtAgo(i.at)}</time></>}</span>
+            {i.players.map((p) => {
+              const o = p.ownerId === null ? null : managers?.[p.ownerId];
+              return <em key={p.id} data-tone={o?.isMe ? "mine" : o ? "league" : "free"}><bdi>{p.name}</bdi> {o ? (o.isMe ? "שלי" : o.manager) : "פנוי"}</em>;
+            })}
+          </p>
+        </li>
+      ))}
+    </ul>
   );
 }

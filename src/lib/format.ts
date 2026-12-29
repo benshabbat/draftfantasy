@@ -24,3 +24,12 @@ export const POS_NAME = { 1: "שוער", 2: "מגן", 3: "קשר", 4: "חלוץ"
 export const STATUS_NAME: Record<string, string> = {
   d: "בספק", i: "פצוע", s: "מושעה", u: "לא בליגה", n: "לא יכול לשחק",
 };
+
+export const STAT_NAME: Record<string, string> = {
+  minutes: "דקות משחק", goals_scored: "שערים", assists: "בישולים", clean_sheets: "שער נקי", goals_conceded: "ספיגות", own_goals: "שער עצמי",
+  penalties_saved: "עצירת פנדל", penalties_missed: "החמצת פנדל", yellow_cards: "כרטיס צהוב", red_cards: "כרטיס אדום", saves: "הצלות",
+  bonus: "בונוס", defensive_contribution: "פעולות הגנה",
+};
+
+/** מספר עם סימן, במינוס אמיתי ולא במקף */
+export const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : "0");

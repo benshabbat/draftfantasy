@@ -1,8 +1,13 @@
 import type { NextConfig } from "next";
 
 const config: NextConfig = {
-  reactStrictMode: true,
   poweredByHeader: false,
+  /** שלד סטטי מיידי, והנתונים החיים מוזרמים לתוכו */
+  cacheComponents: true,
+  partialPrefetching: true,
+  /** ממואיזציה אוטומטית, אז אין useMemo ו-useCallback בקוד */
+  reactCompiler: true,
+  typedRoutes: true,
 };
 
 export default config;

@@ -1,8 +1,8 @@
+import { connection } from "next/server";
 import { getLiveState } from "@/lib/fpl";
 
-export const dynamic = "force-dynamic";
-
 export async function GET() {
+  await connection();
   try {
     return Response.json(await getLiveState(), { headers: { "cache-control": "no-store" } });
   } catch (err) {

@@ -128,9 +128,20 @@ main { max-width: 1240px; margin-inline: auto; padding: 0 1.25rem 4rem; }
 .bench .chip-name, .bench .chip-meta { text-shadow: none; }
 .bench .chip-meta { color: var(--mist); }
 
+.stakes { display: grid; grid-template-columns: 1fr 1fr; gap: .3rem 2rem; margin-top: 1.8rem; align-items: start; }
+.stakes h3 { grid-column: 1 / -1; font: 700 1.9rem/1 var(--display); padding-bottom: .5rem; border-bottom: 2px solid var(--rail); }
+.stakes ul { --c: var(--mine); }
+.stakes ul[data-side="rival"] { --c: var(--rival); }
+.stakes button { width: 100%; display: grid; grid-template-columns: 2.6rem auto 1fr; gap: .6rem; align-items: baseline; padding: .28rem 0; }
+.stakes button:hover strong { text-decoration: underline; text-underline-offset: 4px; }
+.stakes b { font: 700 1.6rem/1 var(--display); color: var(--c); text-align: right; }
+.stakes span { color: var(--mist); }
+b[data-down] { opacity: .75; }
+
 /* אזורים משניים */
 .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.4rem 2.6rem; align-items: start; }
 .grid.two { grid-template-columns: 1.25fr 1fr; }
+.stack { display: grid; gap: 2.4rem; }
 .grid .wide { grid-column: span 2; }
 .grid h2, .day h2 { font: 700 1.9rem/1 var(--display); padding-bottom: .5rem; border-bottom: 2px solid var(--rail); margin-bottom: .5rem; }
 .more { display: inline-block; margin-top: .7rem; font-weight: 600; text-underline-offset: 4px; }
@@ -240,14 +251,20 @@ main { max-width: 1240px; margin-inline: auto; padding: 0 1.25rem 4rem; }
 .sheet::backdrop { background: #06191fcc; }
 .sheet > div { padding: 1.4rem 1.5rem; }
 .sheet header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
-.sheet h2 { font: 700 2.4rem/1 var(--display); text-align: end; }
+.sheet h2 { font: 700 2.4rem/1 var(--display); }
 .sheet header p, .sheet-match, .sheet-season { color: var(--mist); }
 .sheet header > b { font: 700 4.6rem/.8 var(--display); }
 .sheet dl { margin: .9rem 0; border-top: 1px solid var(--rail); }
 .sheet dl div { display: flex; justify-content: space-between; padding: .3rem 0; border-bottom: 1px solid var(--rail); }
 .sheet dd { font-weight: 700; }
 .sheet-news { color: var(--rival); font-weight: 600; } .sheet-news bdi { display: block; font-weight: 400; text-align: start; }
-.sheet .ghost { margin-top: 1rem; }
+.sheet h3 { font-size: 1rem; }
+.sheet-pending { margin: .2rem 0 .8rem; }
+.sheet-pending b { display: inline-block; min-width: 1.6rem; }
+.sheet dt small { font-variant-numeric: tabular-nums; }
+.sheet footer { display: flex; gap: .6rem; margin-top: 1.1rem; }
+.sheet footer button { padding: .4rem 1.2rem; font-size: 1rem; }
+.sheet .solid[aria-pressed="true"] { background: var(--mine); color: var(--mine-ink); }
 
 /* הודעות קופצות */
 .toasts { position: fixed; z-index: 5; bottom: 1.2rem; inset-inline-start: 1.2rem; display: grid; gap: .5rem; width: min(21rem, calc(100vw - 2.4rem)); }
@@ -294,7 +311,7 @@ main { max-width: 1240px; margin-inline: auto; padding: 0 1.25rem 4rem; }
   .chip { flex: 0 1 5.6rem; min-width: 0; }
   .chip-name { font-size: .8rem; }
   .chip-meta { font-size: .72rem; }
-  .benches { grid-template-columns: minmax(0, 1fr); }
+  .benches, .stakes { grid-template-columns: minmax(0, 1fr); }
   .bench .chip { flex: 1 1 0; width: auto; }
   .bench[data-side="rival"] h3 { text-align: start; }
   .bench > div, .bench[data-side="rival"] > div { justify-content: space-between; }

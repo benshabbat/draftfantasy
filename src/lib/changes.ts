@@ -9,6 +9,7 @@ export interface Change {
   detail: string;
   tone: Tone;
   points: number;
+  playerId: number;
 }
 
 const WATCH: [keyof PlayerLive, string][] = [
@@ -38,6 +39,7 @@ export function diff(prev: LiveState, next: LiveState): Change[] {
         detail: owner ? (owner.isMe ? "שלך" : `של \u2068${owner.manager}\u2069`) : "פנוי",
         tone: owner?.isMe ? "mine" : p.ownerId === null ? "free" : p.ownerId === rival ? "rival" : "league",
         points: p.points,
+        playerId: p.id,
       });
     }
   }

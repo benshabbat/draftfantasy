@@ -1,12 +1,14 @@
 import * as D from "./demo-data";
-import type { NewsItem, RawBundle, RawFixture, RawFixtureStat, RawStats } from "./types";
+import { RULES } from "./rules";
+import type { NewsItem, Pos, RawBundle, RawExplain, RawFixture, RawFixtureStat, RawStats } from "./types";
 
 const rows = (s: string, sep: string | RegExp) => s.split(sep).map((r) => r.split("|"));
-const startedAt = Date.now();
+let startedAt: number | null = null;
+const sinceFirstVisit = () => Date.now() - (startedAt ??= Date.now());
 
 /** בונה מהצילום את אותו מבנה שמגיע מ-FPL. אחרי חצי דקה יש שער מומצא, כדי לראות איך נראית התראה. */
-export function demoBundle(elapsed = Date.now() - startedAt): RawBundle {
-  const stats: Record<string, { stats: Partial<RawStats> }> = {};
+export function demoBundle(elapsed = sinceFirstVisit()): RawBundle {
+  const stats: Record<string, { stats: Partial<RawStats>; explain?: RawExplain }> = {};
   for (const r of D.STATS.split(/\s+/)) {
     const [id, v] = r.split(":") as [string, string];
     const [minutes, goals_scored, assists, yellow_cards, bonus, saves, defensive_contribution, total_points] = v.split(",").map(Number);
@@ -40,6 +42,14 @@ export function demoBundle(elapsed = Date.now() - startedAt): RawBundle {
         Object.entries(stats).flatMap(([id, v]) => (teamOf.get(id) === team && v.stats[s] ? [{ element: Number(id), value: v.stats[s]! }] : []));
       return { s, h: pick(f.team_h), a: pick(f.team_a) };
     });
+  }
+
+  for (const e of elements) {
+    const live = stats[e.id];
+    const f = fixtures.find((x) => x.team_h === e.team || x.team_a === e.team);
+    if (!live || !f) continue;
+    live.stats.goals_conceded = (f.team_h === e.team ? f.team_a_score : f.team_h_score) ?? 0;
+    live.explain = [[explain(live.stats, e.element_type as Pos), f.id]];
   }
 
   const entries = rows(D.ENTRIES, "\n").map((r) => ({
@@ -77,6 +87,20 @@ export function demoBundle(elapsed = Date.now() - startedAt): RawBundle {
     })),
     picks: Object.fromEntries(entries.map((e) => [e.entry_id, { picks: e.squad.map((element, i) => ({ element, position: i + 1 })) }])),
   };
+}
+
+/** פירוט ניקוד לפי החוקים. באתר האמיתי הוא מגיע מוכן מ-FPL. */
+function explain(s: Partial<RawStats>, type: Pos): RawExplain[number][0] {
+  const lines: [string, number, number][] = [
+    ["minutes", s.minutes ?? 0, (s.minutes ?? 0) >= RULES.fullGame ? 2 : 1],
+    ["goals_scored", s.goals_scored ?? 0, (s.goals_scored ?? 0) * RULES.goal[type]],
+    ["assists", s.assists ?? 0, (s.assists ?? 0) * RULES.assist],
+    ["saves", s.saves ?? 0, Math.floor((s.saves ?? 0) / 3)],
+    ["goals_conceded", s.goals_conceded ?? 0, type <= 2 ? -Math.floor((s.goals_conceded ?? 0) / 2) : 0],
+    ["yellow_cards", s.yellow_cards ?? 0, -(s.yellow_cards ?? 0)],
+    ["bonus", s.bonus ?? 0, s.bonus ?? 0],
+  ];
+  return lines.filter(([, , pts]) => pts !== 0).map(([stat, value, points]) => ({ name: stat, stat, value, points }));
 }
 
 export const demoNews = (): Omit<NewsItem, "players">[] =>

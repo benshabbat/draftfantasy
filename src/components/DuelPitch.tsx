@@ -1,12 +1,15 @@
 "use client";
 
 import { effectiveXI } from "@/lib/autosub";
-import type { Duel, LiveState, Pos, Side } from "@/lib/types";
+import { signed } from "@/lib/format";
+import { pendingFor } from "@/lib/pending";
+import type { Duel, Pos, Side } from "@/lib/types";
+import { useLeague, useLive } from "@/stores/league-provider";
 import { PlayerChip } from "./PlayerChip";
 
 const LINES: Pos[] = [1, 2, 3, 4];
 
-export function DuelPitch({ duel, state }: { duel: Duel; state: LiveState }) {
+export function DuelPitch({ duel }: { duel: Duel }) {
   return (
     <section className="duel" data-neutral={!duel.a.isMe || undefined} aria-label={`${duel.a.manager} נגד ${duel.b.manager}`}>
       <Scoreline duel={duel} />
@@ -16,13 +19,14 @@ export function DuelPitch({ duel, state }: { duel: Duel; state: LiveState }) {
         <>
           <div className="pitch">
             <Markings />
-            <Half side={duel.a} tone="mine" state={state} />
-            <Half side={duel.b} tone="rival" state={state} />
+            <Half side={duel.a} tone="mine" />
+            <Half side={duel.b} tone="rival" />
           </div>
           <div className="benches">
-            <Bench side={duel.a} tone="mine" state={state} />
-            <Bench side={duel.b} tone="rival" state={state} />
+            <Bench side={duel.a} tone="mine" />
+            <Bench side={duel.b} tone="rival" />
           </div>
+          <Stakes duel={duel} />
         </>
       )}
     </section>
@@ -52,19 +56,20 @@ function TeamHead({ side, tone }: { side: Side; tone: "mine" | "rival" }) {
     <div className="team-head" data-side={tone}>
       <h2><bdi>{side.manager}</bdi></h2>
       <p><bdi>{side.team}</bdi></p>
-      <p className="left">{left}{subs !== 0 && <>, כולל <bdi>{subs > 0 ? "+" : ""}{subs}</bdi> מהספסל</>}</p>
+      <p className="left">{left}{subs !== 0 && <>, כולל <bdi>{signed(subs)}</bdi> מהספסל</>}</p>
     </div>
   );
 }
 
-function Half({ side, tone, state }: { side: Side; tone: "mine" | "rival"; state: LiveState }) {
+function Half({ side, tone }: { side: Side; tone: "mine" | "rival" }) {
+  const players = useLive((d) => d.players);
   const xi = effectiveXI(side.slots);
   return (
     <div className="half" data-side={tone}>
       {LINES.map((line) => (
         <div className="line" key={line}>
-          {xi.filter((s) => state.players[s.id]?.type === line).map((s) => (
-            <PlayerChip key={s.id} slot={s} player={state.players[s.id]!} side={tone} />
+          {xi.filter((s) => players[s.id]?.type === line).map((s) => (
+            <PlayerChip key={s.id} slot={s} side={tone} />
           ))}
         </div>
       ))}
@@ -72,16 +77,50 @@ function Half({ side, tone, state }: { side: Side; tone: "mine" | "rival"; state
   );
 }
 
-function Bench({ side, tone, state }: { side: Side; tone: "mine" | "rival"; state: LiveState }) {
+function Bench({ side, tone }: { side: Side; tone: "mine" | "rival" }) {
   const on = new Set(effectiveXI(side.slots).map((s) => s.id));
   const rest = side.slots.filter((s) => !on.has(s.id));
   return (
     <div className="bench" data-side={tone}>
       <h3>{tone === "mine" && side.isMe ? "הספסל שלי" : `הספסל של ${side.manager}`}</h3>
       <div>
-        {rest.map((s) => state.players[s.id] && <PlayerChip key={s.id} slot={s} player={state.players[s.id]!} side={tone} />)}
+        {rest.map((s) => <PlayerChip key={s.id} slot={s} side={tone} />)}
       </div>
     </div>
+  );
+}
+
+/** מה עוד יכול להזיז את התוצאה בלי שער או בישול. מופיע רק כשיש מה להראות. */
+function Stakes({ duel }: { duel: Duel }) {
+  const players = useLive((d) => d.players);
+  const list = (side: Side) =>
+    effectiveXI(side.slots)
+      .flatMap((s) => { const p = players[s.id]; return p ? pendingFor(p).filter((x) => x.kind !== "full").map((x) => ({ ...x, p })) : []; })
+      .sort((a, b) => b.points - a.points);
+  const [a, b] = [list(duel.a), list(duel.b)];
+  if (a.length + b.length === 0) return null;
+  return (
+    <div className="stakes">
+      <h3>מה עוד יכול להזיז את התוצאה</h3>
+      <StakeList items={a} tone="mine" />
+      <StakeList items={b} tone="rival" />
+    </div>
+  );
+}
+
+function StakeList({ items, tone }: { items: { p: { id: number; name: string }; kind: string; points: number; text: string }[]; tone: "mine" | "rival" }) {
+  const openPlayer = useLeague((s) => s.openPlayer);
+  if (!items.length) return <p className="empty">אין כרגע.</p>;
+  return (
+    <ul data-side={tone}>
+      {items.map((i) => (
+        <li key={`${i.p.id}${i.kind}`}>
+          <button onClick={() => openPlayer(i.p.id)}>
+            <b dir="ltr" data-down={i.points < 0 || undefined}>{signed(i.points)}</b><strong><bdi>{i.p.name}</bdi></strong><span>{i.text}</span>
+          </button>
+        </li>
+      ))}
+    </ul>
   );
 }
 

@@ -31,6 +31,13 @@ export function compose(raw: RawBundle, opts: { entryId: number; now: string; de
     fixtureByTeam.set(f.team_a, f);
   }
 
+  // ה-API משאיר minutes על אפס בזמן המשחק, אז לוקחים את השחקן עם הכי הרבה דקות.
+  const minutes = new Map(live.fixtures.map((f) => [f.id, f.minutes]));
+  for (const [id, v] of Object.entries(live.elements)) {
+    const f = fixtureByTeam.get(elements.get(Number(id))?.team ?? 0);
+    if (f) minutes.set(f.id, Math.max(minutes.get(f.id) ?? 0, v.stats.minutes ?? 0));
+  }
+
   const buildPlayer = (id: number): PlayerLive => {
     const e = elements.get(id);
     const s = live.elements[id]?.stats ?? {};
@@ -68,6 +75,10 @@ export function compose(raw: RawBundle, opts: { entryId: number; now: string; de
       penSaved: s.penalties_saved ?? 0,
       penMissed: s.penalties_missed ?? 0,
       defActions: s.defensive_contribution ?? 0,
+      conceded: s.goals_conceded ?? 0,
+      onPitch: !!f && phaseOf(f) === "live" && (s.minutes ?? 0) > 0 && (s.minutes ?? 0) >= (minutes.get(f.id) ?? 0) - 2,
+      breakdown: (live.elements[id]?.explain ?? []).flatMap(([lines]) =>
+        lines.filter((l) => l.points !== 0).map((l) => ({ stat: l.stat, value: l.value, points: l.points }))),
     };
   };
 
@@ -115,15 +126,6 @@ export function compose(raw: RawBundle, opts: { entryId: number; now: string; de
     .sort((x, y) => Number(y.a.isMe) - Number(x.a.isMe));
 
   const ownedIds = ownership.element_status.filter((o) => o.owner !== null).map((o) => o.element);
-  const minuteOf = (f: RawFixture) => {
-    // ה-API משאיר minutes על אפס בזמן המשחק, אז לוקחים את השחקן עם הכי הרבה דקות.
-    let max = f.minutes;
-    for (const [id, v] of Object.entries(live.elements)) {
-      const team = elements.get(Number(id))?.team;
-      if (team === f.team_h || team === f.team_a) max = Math.max(max, v.stats.minutes ?? 0);
-    }
-    return max;
-  };
 
   const fixtures: Fixture[] = live.fixtures
     .map((f): Fixture => {
@@ -147,7 +149,7 @@ export function compose(raw: RawBundle, opts: { entryId: number; now: string; de
         awayScore: f.team_a_score,
         kickoff: f.kickoff_time,
         phase: phaseOf(f),
-        minute: f.started ? minuteOf(f) : 0,
+        minute: f.started ? minutes.get(f.id) ?? 0 : 0,
         events,
         owned: ownedIds
           .filter((id) => player(id).fixtureId === f.id)

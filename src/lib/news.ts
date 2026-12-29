@@ -1,4 +1,5 @@
 import "server-only";
+import { cacheLife } from "next/cache";
 import { XMLParser } from "fast-xml-parser";
 import { DEMO, NEWS_SOURCES, type NewsSource } from "./config";
 import { demoNews } from "./demo";
@@ -6,7 +7,6 @@ import { getNameIndex } from "./fpl";
 import { createMatcher } from "./match-players";
 import type { NewsItem, NewsState } from "./types";
 
-const TTL = 5 * 60 * 1000;
 const TRANSFER_WORDS =
   /\b(transfers?|sign(s|ed|ing|ings)?|bids?|loan|release clause|january|medical|here we go|swoop|deal|offer(s|ed)?|enquir(y|ies)|target(s|ing)?|exit|leave|sell(ing)?|join(s|ing)?|move|window|romano|price tag|fee)\b/i;
 
@@ -33,7 +33,10 @@ const decode = (s: string) =>
     .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
     .replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
 
+/** כל מקור נשמר לבד. מקור שנכשל זורק שגיאה, ולכן לא נשמר ומנסים אותו שוב בפנייה הבאה. */
 async function load(src: NewsSource): Promise<Omit<NewsItem, "players">[]> {
+  "use cache";
+  cacheLife({ stale: 60, revalidate: 300, expire: 3600 });
   const res = await fetch(src.url, {
     cache: "no-store",
     headers: { accept: "application/rss+xml, application/xml, text/xml", "user-agent": "draftfantasy (personal league dashboard)" },
@@ -45,24 +48,13 @@ async function load(src: NewsSource): Promise<Omit<NewsItem, "players">[]> {
     .map((i) => ({ id: i.url, title: i.title, url: i.url, at: i.at, source: src.name, sourceId: src.id }));
 }
 
-let memo: { at: number; value: Promise<NewsState> } | null = null;
-
-export function getNews(): Promise<NewsState> {
-  if (memo && Date.now() - memo.at < TTL) return memo.value;
-  const value = build();
-  memo = { at: Date.now(), value };
-  // אם כל המקורות נפלו, לא שומרים את הכישלון חמש דקות
-  value.then((v) => { if (!v.items.length) memo = null; }, () => { memo = null; });
-  return value;
-}
-
-async function build(): Promise<NewsState> {
+export async function getNews(): Promise<NewsState> {
   const failed: string[] = [];
   let items: Omit<NewsItem, "players">[] = [];
   if (DEMO) {
     items = demoNews();
   } else {
-    const results = await Promise.allSettled(NEWS_SOURCES.map(load));
+    const results = await Promise.allSettled(NEWS_SOURCES.map((s) => load(s)));
     results.forEach((r, i) => {
       if (r.status === "fulfilled") items.push(...r.value);
       else failed.push(NEWS_SOURCES[i]!.name);

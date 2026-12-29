@@ -34,7 +34,14 @@ export interface PlayerLive {
   penSaved: number;
   penMissed: number;
   defActions: number;
+  conceded: number;
+  /** עדיין על הדשא, לפי הפער בין הדקות שלו לדקת המשחק */
+  onPitch: boolean;
+  /** ממה מורכב הניקוד, כמו ש-FPL מפרסמים */
+  breakdown: PointsLine[];
 }
+
+export interface PointsLine { stat: string; value: number; points: number }
 
 export type SubMark = "in" | "out" | null;
 
@@ -175,7 +182,7 @@ export interface RawBootstrap {
 export interface RawGame { current_event: number | null; next_event: number | null }
 export interface RawStats {
   minutes: number; goals_scored: number; assists: number; clean_sheets: number;
-  own_goals: number; penalties_saved: number; penalties_missed: number;
+  own_goals: number; goals_conceded: number; penalties_saved: number; penalties_missed: number;
   yellow_cards: number; red_cards: number; saves: number; bonus: number;
   defensive_contribution: number; total_points: number;
 }
@@ -185,7 +192,9 @@ export interface RawFixture {
   kickoff_time: string; minutes: number; team_h: number; team_a: number;
   team_h_score: number | null; team_a_score: number | null; stats?: RawFixtureStat[];
 }
-export interface RawLive { elements: Record<string, { stats: Partial<RawStats> }>; fixtures: RawFixture[] }
+/** [[שורות ניקוד, מספר משחק], ...] */
+export type RawExplain = [{ name: string; points: number; value: number; stat: string }[], number][];
+export interface RawLive { elements: Record<string, { stats: Partial<RawStats>; explain?: RawExplain }>; fixtures: RawFixture[] }
 export interface RawLeagueEntry { id: number; entry_id: number | null; entry_name: string; player_first_name: string; player_last_name: string }
 export interface RawMatch { event: number; finished: boolean; started: boolean; league_entry_1: number; league_entry_2: number }
 export interface RawStanding {

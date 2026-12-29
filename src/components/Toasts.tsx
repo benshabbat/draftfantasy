@@ -2,10 +2,11 @@
 
 import { useEffect } from "react";
 import type { Change } from "@/lib/changes";
-import { useLive } from "./LiveProvider";
+import { useLeague } from "@/stores/league-provider";
 
 export function Toasts() {
-  const { toasts, dismiss } = useLive();
+  const toasts = useLeague((s) => s.toasts);
+  const dismiss = useLeague((s) => s.dismissToast);
   return (
     <div className="toasts" role="status" aria-live="polite">
       {toasts.map((t) => <Toast key={t.id} change={t} onDone={dismiss} />)}

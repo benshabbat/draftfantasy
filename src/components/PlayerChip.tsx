@@ -2,13 +2,17 @@
 
 import { fmtTime } from "@/lib/format";
 import type { PlayerLive, Slot } from "@/lib/types";
-import { useLive } from "./LiveProvider";
+import { useLeague, usePlayer } from "@/stores/league-provider";
 
-export function PlayerChip({ player, slot, side }: { player: PlayerLive; slot: Slot; side: "mine" | "rival" }) {
-  const { openPlayer } = useLive();
+export function PlayerChip({ slot, side }: { slot: Slot; side: "mine" | "rival" }) {
+  const player = usePlayer(slot.id);
+  const openPlayer = useLeague((s) => s.openPlayer);
+  if (!player) return null;
+
   const unused = player.phase === "live" && player.minutes === 0;
   const waiting = player.phase === "pre";
-  const flag = slot.sub === "out" ? "יוצא" : slot.sub === "in" ? (slot.pending ? "אמור להיכנס" : "נכנס") : unused ? "לא על הדשא" : null;
+  const off = player.phase === "live" && player.minutes > 0 && !player.onPitch;
+  const flag = slot.sub === "out" ? "יוצא" : slot.sub === "in" ? (slot.pending ? "אמור להיכנס" : "נכנס") : unused ? "לא על הדשא" : off ? "הוחלף" : null;
 
   return (
     <button
@@ -31,7 +35,7 @@ export function PlayerChip({ player, slot, side }: { player: PlayerLive; slot: S
   );
 }
 
-export function Pips({ player: p }: { player: PlayerLive }) {
+function Pips({ player: p }: { player: PlayerLive }) {
   if (!p.goals && !p.assists && !p.yellow && !p.red && !p.ownGoals) return null;
   return (
     <span className="pips" aria-hidden>

@@ -1,8 +1,8 @@
+import { connection } from "next/server";
 import { getNews } from "@/lib/news";
 
-export const dynamic = "force-dynamic";
-
 export async function GET() {
+  await connection();
   try {
     return Response.json(await getNews(), { headers: { "cache-control": "no-store" } });
   } catch (err) {
