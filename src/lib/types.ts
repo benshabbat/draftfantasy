@@ -1,0 +1,210 @@
+export type Pos = 1 | 2 | 3 | 4;
+export type Phase = "pre" | "live" | "done" | "none";
+
+export interface PlayerLive {
+  id: number;
+  name: string;
+  fullName: string;
+  teamId: number;
+  team: string;
+  type: Pos;
+  /** a זמין, d בספק, i פצוע, s מושעה, u עזב, n לא כשיר */
+  status: string;
+  news: string;
+  form: number;
+  total: number;
+  ownerId: number | null;
+  /** שחקן בלי בעלים שנעול עד סבב ה-waiver הבא */
+  locked: boolean;
+  phase: Phase;
+  fixtureId: number | null;
+  opponent: string;
+  home: boolean;
+  kickoff: string | null;
+  minutes: number;
+  points: number;
+  goals: number;
+  assists: number;
+  cleanSheet: number;
+  bonus: number;
+  saves: number;
+  yellow: number;
+  red: number;
+  ownGoals: number;
+  penSaved: number;
+  penMissed: number;
+  defActions: number;
+}
+
+export type SubMark = "in" | "out" | null;
+
+export interface Slot {
+  id: number;
+  /** ההרכב כפי שנשמר */
+  starter: boolean;
+  bench: number | null;
+  /** מה צפוי לקרות אחרי החילופים האוטומטיים */
+  sub: SubMark;
+  /** המחליף עוד לא שיחק, אז החילוף לא ודאי */
+  pending: boolean;
+}
+
+export interface Side {
+  leagueEntryId: number;
+  entryId: number;
+  team: string;
+  manager: string;
+  isMe: boolean;
+  slots: Slot[];
+  /** סכום הנקודות של 11 הפותחים */
+  score: number;
+  /** כולל חילופים אוטומטיים צפויים */
+  projected: number;
+  playing: number;
+  toPlay: number;
+}
+
+export interface Duel {
+  id: string;
+  a: Side;
+  b: Side;
+  finished: boolean;
+}
+
+export interface MatchEvent {
+  kind: "goal" | "assist" | "own" | "yellow" | "red" | "penSaved" | "penMissed";
+  playerId: number;
+  name: string;
+  count: number;
+  side: "h" | "a";
+}
+
+export interface Fixture {
+  id: number;
+  home: string;
+  away: string;
+  homeName: string;
+  awayName: string;
+  homeScore: number | null;
+  awayScore: number | null;
+  kickoff: string;
+  phase: Exclude<Phase, "none">;
+  minute: number;
+  events: MatchEvent[];
+  /** שחקנים של הליגה שלנו שמשתתפים במשחק */
+  owned: number[];
+}
+
+export interface TableRow {
+  leagueEntryId: number;
+  manager: string;
+  team: string;
+  isMe: boolean;
+  won: number;
+  drawn: number;
+  lost: number;
+  pointsFor: number;
+  pointsAgainst: number;
+  total: number;
+}
+
+export interface Move {
+  id: number;
+  manager: string;
+  isMe: boolean;
+  outName: string;
+  inName: string;
+  kind: "waiver" | "free";
+  at: string;
+}
+
+export interface LiveState {
+  demo: boolean;
+  updatedAt: string;
+  live: boolean;
+  leagueName: string;
+  gw: number;
+  me: number | null;
+  players: Record<number, PlayerLive>;
+  managers: Record<number, { manager: string; team: string; isMe: boolean }>;
+  duels: Duel[];
+  fixtures: Fixture[];
+  table: TableRow[];
+  moves: Move[];
+  freeAgents: number[];
+  next: { gw: number; waivers: string | null; deadline: string | null; opponent: string | null } | null;
+}
+
+export interface NewsItem {
+  id: string;
+  title: string;
+  url: string;
+  source: string;
+  sourceId: string;
+  at: string | null;
+  players: { id: number; name: string; ownerId: number | null }[];
+}
+
+export interface NewsState {
+  items: NewsItem[];
+  failed: string[];
+  updatedAt: string;
+}
+
+/* ---------- צורת התשובות של FPL Draft (רק השדות שבשימוש) ---------- */
+
+export interface RawElement {
+  id: number;
+  web_name: string;
+  first_name: string;
+  second_name: string;
+  team: number;
+  element_type: number;
+  status: string;
+  news: string;
+  form: string;
+  total_points: number;
+}
+export interface RawTeam { id: number; name: string; short_name: string }
+export interface RawEvent { id: number; deadline_time: string; waivers_time: string; finished: boolean }
+export interface RawBootstrap {
+  elements: RawElement[];
+  teams: RawTeam[];
+  events: { current: number | null; next: number | null; data: RawEvent[] };
+}
+export interface RawGame { current_event: number | null; next_event: number | null }
+export interface RawStats {
+  minutes: number; goals_scored: number; assists: number; clean_sheets: number;
+  own_goals: number; penalties_saved: number; penalties_missed: number;
+  yellow_cards: number; red_cards: number; saves: number; bonus: number;
+  defensive_contribution: number; total_points: number;
+}
+export interface RawFixtureStat { s: string; h: { element: number; value: number }[]; a: { element: number; value: number }[] }
+export interface RawFixture {
+  id: number; started: boolean; finished: boolean; finished_provisional: boolean;
+  kickoff_time: string; minutes: number; team_h: number; team_a: number;
+  team_h_score: number | null; team_a_score: number | null; stats?: RawFixtureStat[];
+}
+export interface RawLive { elements: Record<string, { stats: Partial<RawStats> }>; fixtures: RawFixture[] }
+export interface RawLeagueEntry { id: number; entry_id: number | null; entry_name: string; player_first_name: string; player_last_name: string }
+export interface RawMatch { event: number; finished: boolean; started: boolean; league_entry_1: number; league_entry_2: number }
+export interface RawStanding {
+  league_entry: number; matches_won: number; matches_drawn: number; matches_lost: number;
+  points_for: number; points_against: number; total: number;
+}
+export interface RawLeague { league: { id: number; name: string }; league_entries: RawLeagueEntry[]; matches: RawMatch[]; standings: RawStanding[] }
+export interface RawOwnership { element_status: { element: number; owner: number | null; status: string }[] }
+export interface RawPick { element: number; position: number }
+export interface RawPicks { picks: RawPick[]; subs?: { element_in: number; element_out: number }[] }
+export interface RawTransaction { id: number; entry: number; element_in: number; element_out: number; kind: string; result: string; added: string }
+
+export interface RawBundle {
+  game: RawGame;
+  bootstrap: RawBootstrap;
+  league: RawLeague;
+  live: RawLive;
+  ownership: RawOwnership;
+  transactions: RawTransaction[];
+  /** לפי entry_id */
+  picks: Record<number, RawPicks>;
+}

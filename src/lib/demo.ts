@@ -1,0 +1,83 @@
+import * as D from "./demo-data";
+import type { NewsItem, RawBundle, RawFixture, RawFixtureStat, RawStats } from "./types";
+
+const rows = (s: string, sep: string | RegExp) => s.split(sep).map((r) => r.split("|"));
+const startedAt = Date.now();
+
+/** בונה מהצילום את אותו מבנה שמגיע מ-FPL. אחרי חצי דקה יש שער מומצא, כדי לראות איך נראית התראה. */
+export function demoBundle(elapsed = Date.now() - startedAt): RawBundle {
+  const stats: Record<string, { stats: Partial<RawStats> }> = {};
+  for (const r of D.STATS.split(/\s+/)) {
+    const [id, v] = r.split(":") as [string, string];
+    const [minutes, goals_scored, assists, yellow_cards, bonus, saves, defensive_contribution, total_points] = v.split(",").map(Number);
+    stats[id] = { stats: { minutes, goals_scored, assists, yellow_cards, bonus, saves, defensive_contribution, total_points } };
+  }
+
+  const elements = rows(`${D.ELEMENTS}\n${D.EXTRA.replaceAll("~", "\n")}`, "\n").map((r) => ({
+    id: Number(r[0]), web_name: r[1]!, first_name: D.FIRST_NAMES[Number(r[0])] ?? "", second_name: r[1]!.replace(/^[A-Z]\./, ""),
+    team: Number(r[2]), element_type: Number(r[3]), status: r[4]!, news: "", form: r[5]!, total_points: Number(r[6]),
+  }));
+  const teamOf = new Map(elements.map((e) => [String(e.id), e.team]));
+
+  const fixtures: RawFixture[] = rows(D.FIXTURES, "~").map((r) => {
+    const [id, h, a] = [Number(r[0]), Number(r[1]), Number(r[2])];
+    const started = r[4] !== "";
+    return {
+      id, team_h: h, team_a: a, kickoff_time: r[3]!, started, finished: false, finished_provisional: false, minutes: 0,
+      team_h_score: started ? Number(r[4]) : null, team_a_score: started ? Number(r[5]) : null, stats: [],
+    };
+  });
+
+  if (elapsed > 30_000) {
+    Object.assign(stats["399"]!.stats, { goals_scored: 1, bonus: 3, total_points: 9 });
+    Object.assign(stats["411"]!.stats, { assists: 1, bonus: 2, total_points: 6 });
+    fixtures.find((f) => f.id === 174)!.team_a_score = 1;
+  }
+
+  for (const f of fixtures.filter((x) => x.started)) {
+    f.stats = (["goals_scored", "assists", "yellow_cards"] as const).map((s): RawFixtureStat => {
+      const pick = (team: number) =>
+        Object.entries(stats).flatMap(([id, v]) => (teamOf.get(id) === team && v.stats[s] ? [{ element: Number(id), value: v.stats[s]! }] : []));
+      return { s, h: pick(f.team_h), a: pick(f.team_a) };
+    });
+  }
+
+  const entries = rows(D.ENTRIES, "\n").map((r) => ({
+    id: Number(r[0]), entry_id: Number(r[1]), entry_name: r[2]!, player_first_name: r[3]!, player_last_name: "", squad: r[4]!.split(",").map(Number),
+  }));
+  const owner = new Map(entries.flatMap((e) => e.squad.map((id) => [id, e.entry_id] as const)));
+
+  return {
+    game: { current_event: 18, next_event: 19 },
+    bootstrap: {
+      elements,
+      teams: rows(D.TEAMS, "~").map((r) => ({ id: Number(r[0]), name: r[1]!, short_name: r[2]! })),
+      events: {
+        current: 18, next: 19,
+        data: [
+          { id: 18, deadline_time: "2026-12-29T18:00:00Z", waivers_time: "2026-12-28T18:00:00Z", finished: false },
+          { id: 19, deadline_time: "2027-01-01T18:30:00Z", waivers_time: "2026-12-31T18:30:00Z", finished: false },
+        ],
+      },
+    },
+    league: {
+      league: { id: 179546, name: "Farmers league + Playoff" },
+      league_entries: entries.map(({ squad: _, ...e }) => e),
+      matches: rows(D.MATCHES, "~").map((r) => ({
+        event: Number(r[0]), league_entry_1: Number(r[1]), league_entry_2: Number(r[2]), finished: false, started: r[0] === "18",
+      })),
+      standings: [],
+    },
+    live: { elements: stats, fixtures },
+    ownership: {
+      element_status: elements.map((e) => ({ element: e.id, owner: owner.get(e.id) ?? null, status: D.LOCKED.includes(e.id) ? "l" : "a" })),
+    },
+    transactions: rows(D.MOVES, "~").map((r) => ({
+      id: Number(r[0]), entry: Number(r[1]), element_out: Number(r[2]), element_in: Number(r[3]), kind: r[4]!, result: "a", added: r[5]!,
+    })),
+    picks: Object.fromEntries(entries.map((e) => [e.entry_id, { picks: e.squad.map((element, i) => ({ element, position: i + 1 })) }])),
+  };
+}
+
+export const demoNews = (): Omit<NewsItem, "players">[] =>
+  D.NEWS.map(([sourceId, source, title, url, at]) => ({ id: url, sourceId, source, title, url, at }));

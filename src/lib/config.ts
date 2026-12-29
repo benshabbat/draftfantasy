@@ -1,0 +1,20 @@
+/** הגדרות הליגה. אפשר לשנות כאן או דרך משתני סביבה (ראו ‎.env.example). */
+export const LEAGUE_ID = Number(process.env.FPL_LEAGUE_ID ?? 179546);
+export const ENTRY_ID = Number(process.env.FPL_ENTRY_ID ?? 716077);
+export const DEMO = process.env.DEMO === "1";
+
+export const FPL_API = "https://draft.premierleague.com/api";
+
+export interface NewsSource {
+  id: string;
+  name: string;
+  url: string;
+  /** true = כל הפריטים הם על מעברים, אחרת מסננים לפי מילות מפתח */
+  transfersOnly: boolean;
+}
+
+export const NEWS_SOURCES: NewsSource[] = [
+  { id: "sky", name: "Sky Sports", url: "https://www.skysports.com/rss/12691", transfersOnly: true },
+  { id: "f365", name: "Football365", url: "https://www.football365.com/feed", transfersOnly: false },
+  { id: "caughtoffside", name: "CaughtOffside", url: "https://www.caughtoffside.com/feed/", transfersOnly: false },
+];

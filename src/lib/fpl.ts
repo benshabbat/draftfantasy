@@ -1,0 +1,70 @@
+import "server-only";
+import { DEMO, ENTRY_ID, FPL_API, LEAGUE_ID } from "./config";
+import { compose } from "./compose";
+import { demoBundle } from "./demo";
+import type {
+  LiveState, RawBootstrap, RawBundle, RawGame, RawLeague, RawLive, RawOwnership, RawPicks, RawTransaction,
+} from "./types";
+
+const SEC = 1000;
+
+/* מטמון קטן בזיכרון: כמה טאבים פתוחים לא יכפילו את הבקשות ל-FPL, ובקשות מקבילות מתאחדות לאחת. */
+const cache = new Map<string, { at: number; value: Promise<unknown> }>();
+
+function cached<T>(path: string, ttl: number): Promise<T> {
+  const hit = cache.get(path);
+  if (hit && Date.now() - hit.at < ttl) return hit.value as Promise<T>;
+  const value = fetchJson<T>(path);
+  cache.set(path, { at: Date.now(), value });
+  value.catch(() => {
+    if (cache.get(path)?.value === value) cache.delete(path);
+  });
+  return value;
+}
+
+async function fetchJson<T>(path: string): Promise<T> {
+  const res = await fetch(FPL_API + path, {
+    cache: "no-store",
+    headers: { accept: "application/json", "user-agent": "draftfantasy (personal league dashboard)" },
+    signal: AbortSignal.timeout(10 * SEC),
+  });
+  if (!res.ok) throw new Error(`FPL ${res.status} ${path}`);
+  return (await res.json()) as T;
+}
+
+export const getBootstrap = () => cached<RawBootstrap>("/bootstrap-static", 5 * 60 * SEC);
+export const getOwnership = () => cached<RawOwnership>(`/league/${LEAGUE_ID}/element-status`, 60 * SEC);
+
+async function loadBundle(): Promise<RawBundle> {
+  const [game, bootstrap, league, ownership, tx] = await Promise.all([
+    cached<RawGame>("/game", 30 * SEC),
+    getBootstrap(),
+    cached<RawLeague>(`/league/${LEAGUE_ID}/details`, 60 * SEC),
+    getOwnership(),
+    cached<{ transactions: RawTransaction[] }>(`/draft/league/${LEAGUE_ID}/transactions`, 60 * SEC),
+  ]);
+  const gw = game.current_event ?? game.next_event ?? 1;
+  const entryIds = league.league_entries.flatMap((e) => (e.entry_id === null ? [] : [e.entry_id]));
+  const [live, picks] = await Promise.all([
+    cached<RawLive>(`/event/${gw}/live`, 15 * SEC),
+    Promise.all(
+      entryIds.map(async (id) => {
+        // לפני הנעילה ההרכבים עוד לא ציבוריים, ואז פשוט אין סגל להציג.
+        const p = await cached<RawPicks>(`/entry/${id}/event/${gw}`, 5 * 60 * SEC).catch(() => ({ picks: [] }));
+        return [id, p] as const;
+      }),
+    ),
+  ]);
+  return { game, bootstrap, league, live, ownership, transactions: tx.transactions, picks: Object.fromEntries(picks) };
+}
+
+export async function getLiveState(): Promise<LiveState> {
+  const raw = DEMO ? demoBundle() : await loadBundle();
+  return compose(raw, { entryId: ENTRY_ID, now: new Date().toISOString(), demo: DEMO });
+}
+
+export async function getNameIndex(): Promise<Pick<RawBundle, "bootstrap" | "ownership">> {
+  if (DEMO) return demoBundle();
+  const [bootstrap, ownership] = await Promise.all([getBootstrap(), getOwnership()]);
+  return { bootstrap, ownership };
+}
