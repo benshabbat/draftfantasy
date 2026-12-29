@@ -1,6 +1,7 @@
 import { useStore } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { createStore } from "zustand/vanilla";
+import { DEFAULT_THEME, type ThemeId } from "@/lib/themes";
 
 export type NewsFilter = "all" | "mine" | "league" | "free" | "watch";
 
@@ -11,6 +12,10 @@ interface Settings {
   keep: number[];
   notify: boolean;
   newsFilter: NewsFilter;
+  theme: ThemeId;
+  /** ההעדפות כבר נקראו מהדפדפן */
+  loaded: boolean;
+  setTheme: (t: ThemeId) => void;
   toggleWatch: (id: number) => void;
   toggleKeep: (id: number) => void;
   setNotify: (on: boolean) => void;
@@ -27,6 +32,9 @@ export const settingsStore = createStore<Settings>()(
       keep: [78], // Kroupi: נשאר, גם כשהמספרים אומרים אחרת
       notify: false,
       newsFilter: "all",
+      theme: DEFAULT_THEME,
+      loaded: false,
+      setTheme: (theme) => set({ theme }),
       toggleWatch: (id) => set((s) => ({ watch: toggle(s.watch, id) })),
       toggleKeep: (id) => set((s) => ({ keep: toggle(s.keep, id) })),
       setNotify: (notify) => set({ notify }),
@@ -37,7 +45,8 @@ export const settingsStore = createStore<Settings>()(
       version: 1,
       storage: createJSONStorage(() => localStorage),
       skipHydration: true,
-      partialize: ({ watch, keep, notify, newsFilter }) => ({ watch, keep, notify, newsFilter }),
+      partialize: ({ watch, keep, notify, newsFilter, theme }) => ({ watch, keep, notify, newsFilter, theme }),
+      onRehydrateStorage: () => () => settingsStore.setState({ loaded: true }),
     },
   ),
 );

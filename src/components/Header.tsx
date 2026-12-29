@@ -7,6 +7,7 @@ import { fmtClock } from "@/lib/format";
 import { useLeague } from "@/stores/league-provider";
 import { settingsStore, useSettings } from "@/stores/settings-store";
 import { Icon } from "./icons";
+import { ThemePicker } from "./ThemePicker";
 import { MiniScore } from "./Score";
 
 const NAV = [
@@ -43,6 +44,7 @@ export function Header() {
           </nav>
           <div className="top-tools">
             <button className="search-btn" onClick={openSearch}><Icon name="search" /><span>חיפוש שחקן</span><kbd dir="ltr">Ctrl K</kbd></button>
+            <ThemePicker />
             <NotifyButton />
             <Status />
           </div>

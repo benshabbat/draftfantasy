@@ -13,6 +13,7 @@ import { Search } from "@/components/Search";
 import { Toasts } from "@/components/Toasts";
 import { ShirtDefs } from "@/components/Shirt";
 import { getLiveState } from "@/lib/fpl";
+import { DEFAULT_THEME, themeScript } from "@/lib/themes";
 import { getPhotos } from "@/lib/photos";
 import { LeagueStoreProvider } from "@/stores/league-provider";
 
@@ -20,11 +21,12 @@ export const metadata: Metadata = {
   title: "מרכז המשחקים של הליגה",
   description: "לייב, יריבים וחדשות מעברים לליגת FPL Draft",
 };
-export const viewport: Viewport = { themeColor: "#0f2a32", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#ffd02e", width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="he" dir="rtl" data-scroll-behavior="smooth">
+    <html lang="he" dir="rtl" data-scroll-behavior="smooth" data-theme={DEFAULT_THEME} suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: themeScript }} /></head>
       <body>
         <Suspense fallback={<main><Loading /></main>}>
           <League>{children}</League>
