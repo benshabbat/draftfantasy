@@ -11,6 +11,9 @@ const PATHS = {
   market: <path d="M4 9.5 5.5 4h13L20 9.5M4 9.5V20h16V9.5M4 9.5a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0M9.5 20v-5.5h5V20" />,
   clock: <><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></>,
   palette: <><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.3 0 1.9-.9 1.7-1.9-.3-1.4.5-2.6 2-2.6h1.8a3 3 0 0 0 3-3c0-5.2-3.9-9.5-8.5-9.5z" /><path d="M7.5 12h.01M9.5 8h.01M14.5 8h.01" strokeWidth="2.6" /></>,
+  corners: <path d="M7 21V3.5l10 4.2-10 4.2M3.5 21c.8-2.4 6.2-2.4 7 0" />,
+  freeKicks: <><circle cx="6.5" cy="17.5" r="3" /><path d="M11 15.5C13 8 17 5.5 20.5 5.5M16.5 3.5l4 2-2.6 3.6" /></>,
+  penalties: <><path d="M3.5 13V5h17v8" /><circle cx="12" cy="17.8" r="2.7" /></>,
   close: <path d="m6 6 12 12M18 6 6 18" />,
 } satisfies Record<string, ReactNode>;
 

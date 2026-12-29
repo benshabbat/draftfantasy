@@ -3,7 +3,11 @@ import { demoBundle } from "@/lib/demo";
 vi.mock("server-only", () => ({}));
 
 const b = demoBundle(0);
+for (const e of b.bootstrap.elements) e.code = 1000 + e.id;
 function reply(url: string): unknown {
+  if (url === "https://fantasy.premierleague.com/api/bootstrap-static/") {
+    return { elements: [{ code: 1399, penalties_order: null, corners_and_indirect_freekicks_order: 1, direct_freekicks_order: 1 }] };
+  }
   const path = url.split("/api")[1]!;
   if (path === "/game") return b.game;
   if (path === "/bootstrap-static") return b.bootstrap;
@@ -29,7 +33,17 @@ describe("טעינה מ-FPL", () => {
     const [a] = await Promise.all([getLiveState(), getLiveState()]);
     expect(a.demo).toBe(false);
     expect(a.duels[0]!.a.score).toBe(11);
-    expect(f).toHaveBeenCalledTimes(16); // 6 כלליות + 10 סגלים
+    expect(f).toHaveBeenCalledTimes(17); // 7 כלליות + 10 סגלים
+    expect(a.players[399]!.duties.map((d) => d.kind)).toEqual(["corners", "freeKicks"]);
+  });
+
+  it("בלי FPL הרגיל הכול עובד, רק בלי הבועטים", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.stubGlobal("fetch", vi.fn(async (u: string) => (u.includes("fantasy.") ? new Response("", { status: 503 }) : Response.json(reply(u)))));
+    const { getLiveState } = await import("@/lib/fpl");
+    const s = await getLiveState();
+    expect(s.duels[0]!.a.score).toBe(11);
+    expect(s.players[399]!.duties).toEqual([]);
   });
 
   it("תקלה לא נשמרת במטמון", async () => {

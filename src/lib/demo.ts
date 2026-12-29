@@ -93,6 +93,13 @@ export function demoBundle(elapsed = sinceFirstVisit()): RawBundle {
     transactions: rows(D.MOVES, "~").map((r) => ({
       id: Number(r[0]), entry: Number(r[1]), element_out: Number(r[2]), element_in: Number(r[3]), kind: r[4]!, result: "a", added: r[5]!,
     })),
+    setPieces: Object.fromEntries(
+      D.SET_PIECES.split(" ").map((r) => {
+        const [id, v] = r.split(":") as [string, string];
+        const [corners, freeKicks, penalties] = v.split(",").map((n) => Number(n) || undefined);
+        return [Number(id), { corners, freeKicks, penalties }];
+      }),
+    ),
     picks: Object.fromEntries(entries.map((e) => [e.entry_id, { picks: e.squad.map((element, i) => ({ element, position: i + 1 })) }])),
   };
 }

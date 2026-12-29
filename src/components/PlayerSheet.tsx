@@ -7,6 +7,7 @@ import type { PlayerLive } from "@/lib/types";
 import { useLeague, usePlayer } from "@/stores/league-provider";
 import { useSettings } from "@/stores/settings-store";
 import { Icon } from "./icons";
+import { DUTY_NAME } from "@/lib/set-pieces";
 import { easeLevel } from "@/lib/strength";
 import { PlayerIcon } from "./PlayerIcon";
 import { Shirt } from "./Shirt";
@@ -79,6 +80,17 @@ function Details({ p }: { p: PlayerLive }) {
             </dl>
           )}
           {played && p.minutes === 0 && <p className="empty">{p.phase === "live" ? "עוד לא עלה לדשא." : "לא שיחק."}</p>}
+        </section>
+      )}
+
+      {p.duties.length > 0 && (
+        <section>
+          <h3>כדורים נייחים</h3>
+          <ul className="duty-lines">
+            {p.duties.map((d) => (
+              <li key={d.kind}><Icon name={d.kind} />{DUTY_NAME[d.kind]}<span data-acting={d.acting || undefined}>{d.acting ? (d.order === 1 ? "הבועט הראשון" : "בועט כרגע, במקום פצוע או מושעה") : `מקום ${d.order} בתור`}</span></li>
+            ))}
+          </ul>
         </section>
       )}
 

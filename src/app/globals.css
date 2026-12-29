@@ -369,6 +369,38 @@ kbd { font-family: inherit; font-size: .78rem; opacity: .75; }
 .run small { font-size: .72rem; font-weight: 400; color: inherit; opacity: .85; }
 [data-ease="easy"] { background: var(--easy) !important; }
 [data-ease="hard"] { background: var(--hard) !important; }
+.view-switch { margin-bottom: 1.2rem; }
+.duties { display: inline-flex; gap: .3rem; }
+.duties > span { display: inline-flex; align-items: center; gap: .2rem; border-radius: 99px; padding: .05rem .55rem .05rem .45rem; font-size: .82rem; font-weight: 700; box-shadow: inset 0 0 0 1px var(--line-2); color: var(--mute); }
+.duties .icon { width: 1.05rem; height: 1.05rem; }
+.duties [data-acting] { background: var(--mine); color: var(--mine-ink); box-shadow: none; }
+.duty-lines li { display: flex; align-items: center; gap: .6rem; padding: .4rem 0; }
+.duty-lines li + li { border-top: 1px solid var(--line); }
+.duty-lines span { margin-inline-start: auto; color: var(--mute); font-size: .92rem; }
+.duty-lines [data-acting] { color: var(--live); font-weight: 700; }
+.legend { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1.2rem; color: var(--mute); font-size: .92rem; margin: .9rem 0; }
+.legend span { display: inline-flex; align-items: center; gap: .35rem; }
+.legend .icon { width: 1.1rem; height: 1.1rem; }
+.takers { background: var(--panel); border-radius: 18px; box-shadow: var(--lift); padding: .4rem 1rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 25rem), 1fr)); column-gap: 1.6rem; }
+.taker { display: grid; grid-template-columns: 2.2rem minmax(0, 1fr) auto; align-items: center; gap: .8rem; padding: .5rem; margin-inline: -.5rem; border-radius: 12px; transition: background .15s; }
+.taker:hover { background: var(--raise); }
+.taker .shirt { width: 2.2rem; }
+.taker > span:nth-of-type(1) { display: grid; line-height: 1.3; }
+.clubs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17.5rem), 1fr)); gap: .8rem; }
+.club { background: var(--panel); border-radius: 18px; box-shadow: var(--lift); padding: .9rem 1rem; }
+.club h3 { display: flex; align-items: center; gap: .6rem; font-size: 1rem; margin-bottom: .4rem; }
+.club dl > div { display: grid; grid-template-columns: 1.3rem minmax(0, 1fr); gap: .6rem; align-items: start; padding: .3rem 0; }
+.club dl > div + div { border-top: 1px solid var(--line); }
+.club dt { color: var(--mute); padding-top: .1rem; } .club dt .icon { width: 1.2rem; height: 1.2rem; display: block; }
+.club dd { display: flex; flex-wrap: wrap; gap: .1rem .9rem; }
+.club dd button { color: var(--mute); }
+.club dd button[data-acting] { color: var(--text); font-weight: 700; }
+.club dd button[data-out] > bdi { text-decoration: line-through; }
+.club dd button:hover { text-decoration: underline; text-underline-offset: 4px; }
+.club dd small { font-weight: 400; color: var(--mute); }
+.club dd [data-tone="free"] small { color: var(--live); font-weight: 700; } .club dd [data-tone="mine"] small { color: var(--mine); font-weight: 700; }
+.club dd [data-out] small { color: var(--down) !important; font-weight: 400 !important; }
+
 .swap { font-size: .9rem; color: var(--mute); }
 .swap .named { color: var(--text); font-weight: 500; }
 .how { margin-top: 1.4rem; color: var(--mute); font-size: .88rem; max-width: 60ch; }

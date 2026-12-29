@@ -39,7 +39,14 @@ export interface PlayerLive {
   onPitch: boolean;
   /** ממה מורכב הניקוד, כמו ש-FPL מפרסמים */
   breakdown: PointsLine[];
+  /** כדורים נייחים */
+  duties: Duty[];
 }
+
+export type DutyKind = "penalties" | "corners" | "freeKicks";
+export interface Duty { kind: DutyKind; order: number; /** הבועט בפועל כרגע */ acting: boolean }
+/** תור הבועטים של קבוצה, מספרי שחקנים לפי הסדר */
+export interface SetPieceTeam { teamId: number; team: string; name: string; penalties: number[]; corners: number[]; freeKicks: number[] }
 
 export interface PointsLine { stat: string; value: number; points: number }
 
@@ -167,6 +174,9 @@ export interface Market {
   mine: { id: number; type: Pos; score: number }[];
   /** נוספו ל-FPL מאז שחלון ההעברות נפתח */
   newcomers: number[];
+  setPieces: SetPieceTeam[];
+  /** פנויים שבועטים עכשיו או שניים בתור, הכי משתלם ראשון */
+  freeTakers: number[];
 }
 
 export interface NewsItem {
@@ -189,6 +199,8 @@ export interface NewsState {
 
 export interface RawElement {
   id: number;
+  /** מספר קבוע של השחקן, זהה ב-Draft וב-FPL הרגיל */
+  code?: number;
   web_name: string;
   first_name: string;
   second_name: string;
@@ -252,4 +264,14 @@ export interface RawBundle {
   transactions: RawTransaction[];
   /** לפי entry_id */
   picks: Record<number, RawPicks>;
+  /** לפי מספר שחקן. חסר אם FPL הרגיל לא ענה. */
+  setPieces?: Record<number, Partial<Record<DutyKind, number>>>;
+}
+
+/** השדות שלוקחים מ-FPL הרגיל, כי ב-Draft הם ריקים */
+export interface RawClassicElement {
+  code: number;
+  penalties_order: number | null;
+  corners_and_indirect_freekicks_order: number | null;
+  direct_freekicks_order: number | null;
 }

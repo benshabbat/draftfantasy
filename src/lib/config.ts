@@ -5,6 +5,9 @@ export const DEMO = process.env.DEMO === "1";
 
 export const FPL_API = "https://draft.premierleague.com/api";
 
+/** ה-FPL הרגיל. רק משם מגיעה רשימת הבועטים. */
+export const FPL_CLASSIC = "https://fantasy.premierleague.com/api/bootstrap-static/";
+
 export interface NewsSource {
   id: string;
   name: string;

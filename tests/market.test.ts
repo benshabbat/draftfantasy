@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { demoBundle } from "@/lib/demo";
 import { ARRIVALS } from "@/lib/january";
 import { buildMarket, replacementFor } from "@/lib/market";
+import { dutiesByPlayer } from "@/lib/set-pieces";
 import { easeLevel, easeOf, teamStrength } from "@/lib/strength";
 
 const raw = demoBundle(0);
@@ -38,6 +39,28 @@ describe("המלצות", () => {
     b.bootstrap.elements[1]!.added = "2026-12-27T10:00:00Z";
     expect(buildMarket(b, 716077).newcomers).toEqual([b.bootstrap.elements[0]!.id]);
   });
+});
+
+describe("כדורים נייחים", () => {
+  const duties = dutiesByPlayer(raw);
+  const kinds = (id: number) => (duties.get(id) ?? []).filter((d) => d.acting).map((d) => d.kind);
+  it("Garner ראשון בקרנות ובחופשיות, ושני בפנדלים", () => {
+    expect(duties.get(239)).toEqual([
+      { kind: "penalties", order: 2, acting: false }, { kind: "corners", order: 1, acting: true }, { kind: "freeKicks", order: 1, acting: true },
+    ]);
+  });
+  it("כש-Mateta פצוע, Nketiah בועט הפנדלים בפועל", () => {
+    expect(kinds(223)).toEqual([]);
+    expect(kinds(224)).toEqual(["penalties"]);
+  });
+  it("רשימת הפנויים: רק פנויים וכשירים, ו-Garner ביניהם", () => {
+    const names = market.freeTakers.map(name);
+    expect(names).toContain("Garner");
+    expect(names).toContain("Clarke");
+    expect(names).not.toContain("Xhaka");
+    expect(names).not.toContain("Cherki");
+  });
+  it("20 קבוצות בלוח", () => expect(market.setPieces).toHaveLength(20));
 });
 
 describe("קושי משחקים", () => {

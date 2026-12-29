@@ -1,4 +1,5 @@
 import { effectiveXI, projectSubs } from "./autosub";
+import { dutiesByPlayer } from "./set-pieces";
 import { easeOf, teamStrength } from "./strength";
 import type {
   Duel, Fixture, LiveState, MatchEvent, Move, Phase, PlayerLive, Pos, RawBundle, RawFixture, Side, TableRow,
@@ -39,6 +40,8 @@ export function compose(raw: RawBundle, opts: { entryId: number; now: string; de
     if (f) minutes.set(f.id, Math.max(minutes.get(f.id) ?? 0, v.stats.minutes ?? 0));
   }
 
+  const duties = dutiesByPlayer(raw);
+
   const buildPlayer = (id: number): PlayerLive => {
     const e = elements.get(id);
     const s = live.elements[id]?.stats ?? {};
@@ -78,6 +81,7 @@ export function compose(raw: RawBundle, opts: { entryId: number; now: string; de
       defActions: s.defensive_contribution ?? 0,
       conceded: s.goals_conceded ?? 0,
       onPitch: !!f && phaseOf(f) === "live" && (s.minutes ?? 0) > 0 && (s.minutes ?? 0) >= (minutes.get(f.id) ?? 0) - 2,
+      duties: duties.get(id) ?? [],
       breakdown: (live.elements[id]?.explain ?? []).flatMap(([lines]) =>
         lines.filter((l) => l.points !== 0).map((l) => ({ stat: l.stat, value: l.value, points: l.points }))),
     };

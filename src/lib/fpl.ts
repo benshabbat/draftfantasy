@@ -1,10 +1,10 @@
 import "server-only";
-import { DEMO, ENTRY_ID, FPL_API, LEAGUE_ID } from "./config";
+import { DEMO, ENTRY_ID, FPL_API, FPL_CLASSIC, LEAGUE_ID } from "./config";
 import { compose } from "./compose";
 import { demoBundle } from "./demo";
 import { buildMarket } from "./market";
 import type {
-  LiveState, Market, PlayerLive, RawBootstrap, RawBundle, RawGame, RawLeague, RawLive, RawOwnership, RawPicks, RawTransaction,
+  LiveState, Market, PlayerLive, RawBootstrap, RawBundle, RawClassicElement, RawGame, RawLeague, RawLive, RawOwnership, RawPicks, RawTransaction,
 } from "./types";
 
 const SEC = 1000;
@@ -23,11 +23,11 @@ function cached<T>(path: string, ttl: number): Promise<T> {
   return value;
 }
 
-async function fetchJson<T>(path: string): Promise<T> {
-  const res = await fetch(FPL_API + path, {
+async function fetchJson<T>(path: string, timeout = 10 * SEC): Promise<T> {
+  const res = await fetch(path.startsWith("https:") ? path : FPL_API + path, {
     cache: "no-store",
     headers: { accept: "application/json", "user-agent": "draftfantasy (personal league dashboard)" },
-    signal: AbortSignal.timeout(10 * SEC),
+    signal: AbortSignal.timeout(timeout),
   });
   if (!res.ok) throw new Error(`FPL ${res.status} ${path}`);
   return (await res.json()) as T;
@@ -36,13 +36,32 @@ async function fetchJson<T>(path: string): Promise<T> {
 export const getBootstrap = () => cached<RawBootstrap>("/bootstrap-static", 5 * 60 * SEC);
 export const getOwnership = () => cached<RawOwnership>(`/league/${LEAGUE_ID}/element-status`, 60 * SEC);
 
+/** רשימת הבועטים. תוספת בלבד: אם FPL הרגיל לא עונה, האתר ממשיך בלעדיה ומנסים שוב אחרי חמש דקות. */
+let takers: { until: number; value: Promise<RawClassicElement[]> } | null = null;
+function getTakers(): Promise<RawClassicElement[]> {
+  if (takers && Date.now() < takers.until) return takers.value;
+  const mine = {
+    until: Date.now() + 30 * 60 * SEC,
+    value: fetchJson<{ elements: RawClassicElement[] }>(FPL_CLASSIC, 5 * SEC)
+      .then((b) => b.elements.filter((e) => e.penalties_order || e.corners_and_indirect_freekicks_order || e.direct_freekicks_order))
+      .catch((err: unknown) => {
+        console.error("[set-pieces]", err);
+        mine.until = Date.now() + 5 * 60 * SEC;
+        return [];
+      }),
+  };
+  takers = mine;
+  return mine.value;
+}
+
 async function loadBundle(): Promise<RawBundle> {
-  const [game, bootstrap, league, ownership, tx] = await Promise.all([
+  const [game, bootstrap, league, ownership, tx, setPieces] = await Promise.all([
     cached<RawGame>("/game", 30 * SEC),
     getBootstrap(),
     cached<RawLeague>(`/league/${LEAGUE_ID}/details`, 60 * SEC),
     getOwnership(),
     cached<{ transactions: RawTransaction[] }>(`/draft/league/${LEAGUE_ID}/transactions`, 60 * SEC),
+    getTakers(),
   ]);
   const gw = game.current_event ?? game.next_event ?? 1;
   const entryIds = league.league_entries.flatMap((e) => (e.entry_id === null ? [] : [e.entry_id]));
@@ -56,7 +75,20 @@ async function loadBundle(): Promise<RawBundle> {
       }),
     ),
   ]);
-  return { game, bootstrap, league, live, ownership, transactions: tx.transactions, picks: Object.fromEntries(picks) };
+  const byCode = new Map(bootstrap.elements.map((e) => [e.code, e.id]));
+  return {
+    game, bootstrap, league, live, ownership, transactions: tx.transactions, picks: Object.fromEntries(picks),
+    setPieces: Object.fromEntries(
+      setPieces.flatMap((e) => {
+        const id = byCode.get(e.code);
+        return id === undefined ? [] : [[id, {
+          penalties: e.penalties_order ?? undefined,
+          corners: e.corners_and_indirect_freekicks_order ?? undefined,
+          freeKicks: e.direct_freekicks_order ?? undefined,
+        }] as const];
+      }),
+    ),
+  };
 }
 
 /** extra: שחקנים שצריך להוסיף גם אם הם לא בליגה, למשל כאלה שבמעקב */
@@ -76,7 +108,7 @@ export async function getAllPlayers(): Promise<PlayerLive[]> {
 export async function getMarket(): Promise<{ market: Market; players: PlayerLive[] }> {
   const raw = DEMO ? demoBundle() : await loadBundle();
   const market = buildMarket(raw, ENTRY_ID);
-  const ids = new Set([...market.recommended, ...market.mine].map((r) => r.id).concat(market.newcomers));
+  const ids = new Set([...market.recommended, ...market.mine].map((r) => r.id).concat(market.newcomers, market.freeTakers, market.setPieces.flatMap((t) => [...t.penalties, ...t.corners, ...t.freeKicks])));
   const state = compose(raw, { entryId: ENTRY_ID, now: new Date().toISOString(), extra: [...ids] });
   return { market, players: [...ids].flatMap((id) => state.players[id] ?? []) };
 }

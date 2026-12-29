@@ -1,4 +1,5 @@
 import { WINDOW } from "./january";
+import { dutiesByPlayer, dutyValue, setPieceTeams } from "./set-pieces";
 import { easeOf, teamStrength } from "./strength";
 import type { Market, Pos, RawBundle, RawElement, Recommendation } from "./types";
 
@@ -8,7 +9,7 @@ const PER_POSITION = 6;
 
 /**
  * ציון לשחקן: בעיקר הכושר של החודש האחרון, אחר כך הממוצע העונתי,
- * מתוקן לפי כמה הוא משחק ולפי שלושת המשחקים הבאים.
+ * ועוד קצת למי שבועט כדורים נייחים, לפי כמה הוא על הדשא. מתוקן לפי כמה הוא משחק ולפי שלושת המשחקים הבאים.
  */
 export function buildMarket(raw: RawBundle, entryId: number): Market {
   const { bootstrap, ownership } = raw;
@@ -24,6 +25,8 @@ export function buildMarket(raw: RawBundle, entryId: number): Market {
     }
   }
 
+  const duties = dutiesByPlayer(raw);
+
   const rate = (e: RawElement) => {
     const form = Number(e.form);
     const minutes = Math.min(1, (e.minutes ?? 0) / (games * 90));
@@ -33,7 +36,7 @@ export function buildMarket(raw: RawBundle, entryId: number): Market {
     });
     const ease = eases.length ? eases.reduce((a, b) => a + b, 0) / eases.length : 0;
     const available = e.status === "a" ? 1 : e.status === "d" ? 0.6 : 0;
-    const score = (0.55 * form + 0.45 * (e.total_points / games)) * (0.6 + 0.4 * minutes) * (1 + 0.4 * ease) * available;
+    const score = (0.55 * form + 0.45 * (e.total_points / games) + dutyValue(duties.get(e.id) ?? []) * minutes) * (0.6 + 0.4 * minutes) * (1 + 0.4 * ease) * available;
     return { score, form, minutes, ease, starts: (e.starts ?? 0) / games };
   };
 
@@ -60,6 +63,9 @@ export function buildMarket(raw: RawBundle, entryId: number): Market {
     mine: bootstrap.elements.filter((e) => owner.get(e.id) === entryId)
       .map((e) => ({ id: e.id, type: e.element_type as Pos, score: rate(e).score })),
     newcomers: active.filter((e) => (e.added ?? "") >= WINDOW.opens.slice(0, 10)).sort((a, b) => b.added!.localeCompare(a.added!)).map((e) => e.id),
+    setPieces: setPieceTeams(raw).map(({ acting: _, ...t }) => t),
+    freeTakers: active.filter((e) => isFree(e) && (e.status === "a" || e.status === "d") && dutyValue(duties.get(e.id) ?? []) > 0)
+      .map((e) => ({ id: e.id, score: rate(e).score })).sort((a, b) => b.score - a.score).map((x) => x.id),
   };
 }
 
