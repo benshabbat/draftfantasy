@@ -6,12 +6,14 @@ import { loadMatches } from "./espn";
 import { cached, fetchJson, SEC } from "./http";
 import { buildMarket } from "./market";
 import { RECENT_ROUNDS, roundOf } from "./role";
+import { buildRound } from "./round";
 import { readHistory, readSchedule } from "./season";
 import type {
-  Lineups, Stats, LiveState, Market, PlayerDetails, PlayerLive, RawBootstrap, RawBundle, RawClassicElement, RawGame, RawHistory, RawLeague, RawLive, RawOwnership, RawPicks, RawTransaction, RecentRound, Timelines,
+  Lineups, Stats, LiveState, Market, PlayerDetails, PlayerLive, RawBootstrap, RawBundle, RawClassicElement, RawGame, RawHistory, RawLeague, RawLive, RawOwnership, RawPicks, RawTransaction, RawNextFixture, RecentRound, Round, Timelines,
 } from "./types";
 
 export const getBootstrap = () => cached<RawBootstrap>("/bootstrap-static", 5 * 60 * SEC);
+const getLeague = () => cached<RawLeague>(`/league/${LEAGUE_ID}/details`, 60 * SEC);
 export const getOwnership = () => cached<RawOwnership>(`/league/${LEAGUE_ID}/element-status`, 60 * SEC);
 
 /** רשימת הבועטים. תוספת בלבד: אם FPL הרגיל לא עונה, האתר ממשיך בלעדיה ומנסים שוב אחרי חמש דקות. */
@@ -45,7 +47,7 @@ async function loadBundle(): Promise<RawBundle> {
   const [game, bootstrap, league, ownership, tx, setPieces] = await Promise.all([
     cached<RawGame>("/game", 30 * SEC),
     getBootstrap(),
-    cached<RawLeague>(`/league/${LEAGUE_ID}/details`, 60 * SEC),
+    getLeague(),
     getOwnership(),
     cached<{ transactions: RawTransaction[] }>(`/draft/league/${LEAGUE_ID}/transactions`, 60 * SEC),
     getTakers(),
@@ -114,6 +116,16 @@ export async function getTimelines(): Promise<{ timelines: Timelines; lineups: L
   const ids = [...new Set(Object.values(timelines).flat().flatMap((e) => [e.who.id, e.other?.id ?? null]))].filter((id) => id !== null);
   const { players } = stateOf(raw, ids);
   return { timelines, lineups, stats, players: ids.flatMap((id) => players[id] ?? []) };
+}
+
+/** המשחקים של מחזור עתידי. בהדגמה יש רק את שלושת המחזורים הקרובים. */
+export async function getRound(gw: number): Promise<Round> {
+  if (DEMO) {
+    const { bootstrap, league } = demoBundle();
+    return buildRound(gw, bootstrap.fixtures?.[gw] ?? [], bootstrap, league, ENTRY_ID);
+  }
+  const [list, bootstrap, league] = await Promise.all([cached<RawNextFixture[]>(`/event/${gw}/fixtures`, 10 * 60 * SEC), getBootstrap(), getLeague()]);
+  return buildRound(gw, list, bootstrap, league, ENTRY_ID);
 }
 
 /** כל המשחקים של שחקן העונה, ומה נשאר לו. בהדגמה יש היסטוריה רק לשחקן אחד. */

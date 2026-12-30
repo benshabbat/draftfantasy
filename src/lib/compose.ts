@@ -225,6 +225,7 @@ export function compose(raw: RawBundle, opts: { entryId: number; now: string; de
     live: fixtures.some((f) => f.phase === "live"),
     leagueName: league.league.name,
     gw,
+    lastGw: Math.max(gw, ...bootstrap.events.data.map((e) => e.id), ...Object.keys(bootstrap.fixtures ?? {}).map(Number)),
     me: mine?.id ?? null,
     players: Object.fromEntries([...shown].map((id) => [id, player(id)])),
     teamCodes: Object.fromEntries(bootstrap.teams.map((t) => [t.short_name, t.code])),

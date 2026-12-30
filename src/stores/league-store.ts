@@ -3,7 +3,7 @@ import { createStore } from "zustand/vanilla";
 import { diff, type Change } from "@/lib/changes";
 import { MAX_COMPARE } from "@/lib/compare";
 import { share } from "@/lib/share";
-import type { Lineups, LiveState, Market, NewsState, PlayerDetails, PlayerLive, Stats, Timelines } from "@/lib/types";
+import type { Lineups, LiveState, Market, NewsState, PlayerDetails, PlayerLive, Round, Stats, Timelines } from "@/lib/types";
 import { settingsStore } from "./settings-store";
 
 /* ---------- נתונים חיים ---------- */
@@ -21,6 +21,9 @@ interface LiveSlice {
   lineups: Lineups;
   stats: Stats;
   loadTimelines: () => Promise<void>;
+  /** מחזורים עתידיים שנפתחו. null: לא נטען */
+  rounds: Record<number, Round | null>;
+  loadRound: (gw: number) => Promise<void>;
   dismissToast: (id: string) => void;
 }
 
@@ -148,6 +151,12 @@ export function createLeagueStore(initial: LiveState | null, photos: Record<stri
         loadTimelines: async () => {
           const v = await getJson<{ timelines: Timelines; lineups: Lineups; stats: Stats; players: PlayerLive[] }>("/api/timeline").catch(() => null);
           if (v) set((s) => ({ timelines: share(s.timelines, v.timelines), lineups: share(s.lineups, v.lineups), stats: share(s.stats, v.stats), pool: { ...s.pool, ...byId(v.players) } }), false, "timeline/done");
+        },
+
+        rounds: {},
+        loadRound: async (gw) => {
+          const fresh = await getJson<Round>(`/api/round/${gw}`).catch(() => get().rounds[gw] ?? null);
+          set((s) => ({ rounds: { ...s.rounds, [gw]: fresh } }), false, "round/done");
         },
 
         news: null,

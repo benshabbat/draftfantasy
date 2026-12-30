@@ -428,6 +428,10 @@ kbd { font-family: inherit; font-size: .78rem; opacity: .75; }
 /* ---------- הרכבים ---------- */
 .narrow-only { display: none; }
 .matches-title { padding-top: .8rem; }
+.round-picker { display: flex; gap: .4rem; width: fit-content; margin-top: .8rem; }
+.round-picker button, .round-picker select { min-height: 2.6rem; padding: .35rem 1rem; border: 0; border-radius: 99px; background: var(--panel); color: var(--text); box-shadow: var(--lift); font: inherit; font-weight: 500; }
+.round-picker select { border-inline-end: .8rem solid transparent; font-weight: 700; cursor: pointer; } .round-picker button:hover:not(:disabled) { background: var(--raise); } .round-picker button:disabled { opacity: .45; cursor: default; }
+.round-facts { display: flex; flex-wrap: wrap; gap: .8rem 2.2rem; margin-top: 1.2rem; } .round-facts dt { color: var(--mute); font-size: .88rem; } .round-facts dd { margin: .1rem 0 0; font-weight: 700; }
 .pitchside { padding-top: .8rem; } .pitchside .strip { margin-bottom: 1rem; }
 .xi-hint { margin-top: .8rem; color: var(--mute); font-size: .9rem; }
 .match > .segmented { display: flex; margin-top: .9rem; box-shadow: none; background: var(--raise); }

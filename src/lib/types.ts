@@ -226,12 +226,25 @@ export interface Upcoming {
   easeDef: number; easeAtk: number;
 }
 
+/** מחזור שעוד לא התחיל. השחקנים של הליגה לא כאן, כי הסגלים כבר נמצאים בדפדפן. */
+export interface Round {
+  gw: number;
+  waivers: string | null;
+  deadline: string | null;
+  /** היריב שלי באותו מחזור */
+  opponentEntryId: number | null;
+  /** kickoff ריק: עוד לא נקבע מועד */
+  fixtures: (Pick<Fixture, "id" | "home" | "away" | "homeName" | "awayName"> & { kickoff: string | null })[];
+}
+
 export interface LiveState {
   demo: boolean;
   updatedAt: string;
   live: boolean;
   leagueName: string;
   gw: number;
+  /** המחזור האחרון שאפשר לראות את המשחקים שלו */
+  lastGw: number;
   me: number | null;
   players: Record<number, PlayerLive>;
   /** קיצור הקבוצה ב-FPL אל הקוד הקבוע של הסמל */
@@ -370,8 +383,9 @@ export interface RawBootstrap {
   /** רק בהדגמה, שבה אין את כל שחקני הליגה לחישוב */
   strength?: Strength;
   /** רק מחזורים עתידיים, לפי מספר מחזור */
-  fixtures?: Record<string, { id: number; team_h: number; team_a: number; kickoff_time: string | null }[]>;
+  fixtures?: Record<string, RawNextFixture[]>;
 }
+export interface RawNextFixture { id: number; team_h: number; team_a: number; kickoff_time: string | null }
 export interface RawGame { current_event: number | null; next_event: number | null }
 export interface RawStats {
   minutes: number; goals_scored: number; assists: number; clean_sheets: number;
