@@ -7,13 +7,14 @@ import { settingsStore } from "@/stores/settings-store";
 
 const LIVE_MS = 20_000;
 const IDLE_MS = 120_000;
+/** סמוך לבעיטה בודקים כמו בלייב, כדי לא לגלות באיחור שהמשחק התחיל */
+const NEAR_MS = 3 * 60_000;
 /** חדשות, המלצות ועדכונים על הסגלים */
 const SLOW_MS = 5 * 60_000;
 
 /** כל תופעות הלוואי במקום אחד: ריענון, כותרת הטאב והתראות. לא מצייר כלום. */
 export function LeagueEffects() {
   const store = useLeagueApi();
-  const live = useLeague((s) => s.data?.live ?? false);
   const title = useLeague((s) => {
     const d = s.data?.duels.find((x) => x.a.isMe);
     return d ? `${d.a.projected}:${d.b.projected} מול ${d.b.manager}` : null;
@@ -27,17 +28,25 @@ export function LeagueEffects() {
     });
   }, [store]);
 
-  // בזמן משחקים מתעדכנים כל 20 שניות, אחרת כל שתי דקות. טאב מוסתר ממשיך רק אם ביקשו התראות.
+  // בזמן משחקים מתעדכנים כל 20 שניות, וגם סמוך לבעיטה, אחרת כל שתי דקות. טאב מוסתר ממשיך רק אם ביקשו התראות.
   useEffect(() => {
     const wanted = () => document.visibilityState === "visible" || settingsStore.getState().notify;
     const tick = () => { if (wanted()) { void store.getState().refresh(); void store.getState().loadTimelines(); } };
     const onShow = () => { if (document.visibilityState === "visible") tick(); };
     if (!store.getState().data) tick();
     else void store.getState().loadTimelines();
-    const t = setInterval(tick, live ? LIVE_MS : IDLE_MS);
+    let last = Date.now();
+    const t = setInterval(() => {
+      const { data } = store.getState();
+      const now = Date.now();
+      const soon = data?.live || data?.fixtures.some((f) => f.phase === "pre" && Date.parse(f.kickoff) - now < NEAR_MS);
+      if (now - last < (soon ? LIVE_MS : IDLE_MS) - 1000) return;
+      last = now;
+      tick();
+    }, LIVE_MS);
     document.addEventListener("visibilitychange", onShow);
     return () => { clearInterval(t); document.removeEventListener("visibilitychange", onShow); };
-  }, [store, live]);
+  }, [store]);
 
   useEffect(() => {
     const load = () => { const s = store.getState(); void s.refreshNews(); void s.loadMarket(); };

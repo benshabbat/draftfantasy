@@ -45,6 +45,24 @@ describe("league store", () => {
     expect(store.getState().error).toBe(false);
   });
 
+  it("בקשה שנתקעה לא עוצרת את העדכונים, והתשובה המאוחרת שלה לא דורסת חדשה", async () => {
+    vi.useFakeTimers({ now: 0, toFake: ["Date"] });
+    const store = createLeagueStore(snap());
+    let late = (_: Response) => {};
+    vi.stubGlobal("fetch", vi.fn(() => new Promise<Response>((done) => { late = done; })));
+    const stuck = store.getState().refresh();
+    respond(snap(60_000));
+    await store.getState().refresh();
+    expect(fetch).not.toHaveBeenCalled();
+    vi.setSystemTime(13_000);
+    await store.getState().refresh();
+    late(Response.json(snap()));
+    await stuck;
+    expect(store.getState().data!.duels[0]!.a.score).toBe(19);
+    expect(store.getState()).toMatchObject({ error: false, refreshing: false });
+    vi.useRealTimers();
+  });
+
   it("שחקן פנוי מקפיץ הודעה רק אם הוא במעקב", async () => {
     const next = snap();
     next.players[401]!.goals = 2;

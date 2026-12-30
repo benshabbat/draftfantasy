@@ -75,8 +75,11 @@ interface UiSlice {
 export type LeagueStore = LiveSlice & NewsSlice & SearchSlice & MarketSlice & UiSlice;
 export type LeagueStoreApi = ReturnType<typeof createLeagueStore>;
 
+/** אחרי כמה זמן מוותרים על בקשה. בלי זה, בקשה שנתקעה כשהטלפון ננעל עוצרת את כל העדכונים. */
+const GIVE_UP_MS = 12_000;
+
 async function getJson<T>(url: string): Promise<T> {
-  const res = await fetch(url, { cache: "no-store" });
+  const res = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(GIVE_UP_MS) });
   if (!res.ok) throw new Error(`${url} ${res.status}`);
   return (await res.json()) as T;
 }
@@ -88,6 +91,9 @@ export function createLeagueStore(initial: LiveState | null, photos: Record<stri
   return createStore<LeagueStore>()(
     devtools(
       (set, get) => {
+        /** מתי יצאה הבקשה האחרונה לנתונים החיים. תשובה של בקשה ישנה יותר לא נחשבת. */
+        let sentAt = 0;
+        let sent = 0;
         /** טעינה ברקע. בתקלה הנתונים האחרונים נשארים, ורק הדגל נדלק. */
         const load = async <T,>(url: string, flag: "newsError" | "poolError" | "marketError", done: (v: T, s: LeagueStore) => Partial<LeagueStore>) => {
           try {
@@ -104,11 +110,15 @@ export function createLeagueStore(initial: LiveState | null, photos: Record<stri
         changes: [],
         toasts: [],
         refresh: async () => {
-          if (get().refreshing) return;
+          // הטיימר של הוויתור עוצר כשהטלפון ישן, אז בודקים גם לפי השעון
+          if (get().refreshing && Date.now() - sentAt < GIVE_UP_MS) return;
+          sentAt = Date.now();
+          const turn = ++sent;
           set({ refreshing: true }, false, "live/start");
           try {
             const { watch } = settingsStore.getState();
             const fresh = await getJson<LiveState>(watch.length ? `/api/live?watch=${watch.join(",")}` : "/api/live");
+            if (turn !== sent) return;
             const { data: prev, changes, toasts } = get();
             const news = prev ? diff(prev, fresh) : [];
             const loud = news.filter((c) => c.tone !== "free" || watch.includes(c.playerId));
@@ -124,6 +134,7 @@ export function createLeagueStore(initial: LiveState | null, photos: Record<stri
               "live/done",
             );
           } catch {
+            if (turn !== sent) return;
             // הנתונים האחרונים נשארים על המסך
             set({ error: true, refreshing: false }, false, "live/failed");
           }
