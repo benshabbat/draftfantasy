@@ -409,7 +409,7 @@ kbd { font-family: inherit; font-size: .78rem; opacity: .75; }
 .starts [data-on="start"] { background: var(--live); box-shadow: none; }
 .starts [data-on="sub"] { background: linear-gradient(0deg, var(--live) 50%, transparent 50%); box-shadow: inset 0 0 0 1.5px var(--live); }
 .standing .role { font-size: 1.15rem; } .standing p { color: var(--mute); font-size: .93rem; }
-.standing ol { direction: ltr; display: grid; grid-template-columns: repeat(5, 1fr); gap: .35rem; margin-top: .6rem; }
+.standing ol { direction: ltr; display: grid; grid-template-columns: repeat(5, 1fr); gap: .35rem; margin-block: .6rem .9rem; }
 .standing li { display: grid; justify-items: center; padding: .4rem .1rem; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--line-2); line-height: 1.25; }
 .standing li[data-on="start"] { background: color-mix(in srgb, var(--live) 16%, transparent); box-shadow: none; }
 .standing li b { font-size: 1.25rem; } .standing li small { font-size: .74rem; color: var(--mute); }
