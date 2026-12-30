@@ -1,0 +1,43 @@
+name: Refresh player photos
+
+on:
+  schedule:
+    - cron: "17 */4 * * *"
+  workflow_dispatch:
+
+concurrency: player-photos
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: player-photos
+          path: index
+      - name: Test identity matching
+        run: python3 -m unittest discover -s scripts -p 'test_*.py'
+      - id: date
+        run: echo "day=$(date -u +%F)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ${{ runner.temp }}/bridges.csv.gz
+          key: reep-bridges-${{ steps.date.outputs.day }}
+      - name: Match current FPL players to ESPN and FotMob
+        run: python3 scripts/update_photos.py index/photos.json "$RUNNER_TEMP/bridges.csv.gz"
+      - name: Publish only changed IDs to the data branch
+        working-directory: index
+        run: |
+          if git diff --quiet -- photos.json; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- photos.json
+          git commit -m 'Refresh player photo IDs'
+          git push origin HEAD:player-photos

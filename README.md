@@ -46,7 +46,11 @@ npm run demo    # הדגמה עם צילום מצב מ-29.12, בלי צורך ב
 
 הדפדפן טוען תמונות וסמלים ישירות מ-`resources.premierleague.com` לפי הקוד הקבוע (`code`) של השחקן או הקבוצה ב-FPL Draft. סמלי המועדונים מחוץ לליגה מגיעים מ-ESPN, שמשמש גם כגיבוי לסמלי הפרמייר ליג. כדי להוסיף מועדון לרשימת המעברים, הוסיפו את השם שלו ואת מספר המועדון ב-ESPN למפה `ESPN_IDS` בקובץ `src/lib/crests.ts`.
 
-כשאין תמונת שחקן ב-FPL, האתר מנסה תמונה מאומתת מ-ESPN ואחריה מ-FotMob או ממקור נוסף, לפי הזמינות. הדפדפן מנסה כל מקור רק אם הקודם נכשל. המיפוי ידני לפי הקוד הקבוע ב-`src/lib/player-photos.ts`. לשחקן חדש אפשר להוסיף שם את המספר שלו ב-ESPN או ב-FotMob לאחר אימות הזהות. למועמדים שעדיין לא נוספו ל-FPL המזהים נשמרים בשדה `photos` של הרשומה ב-`TRANSFERS`.
+כשאין תמונה לשחקן חדש ב-FPL, האתר מחפש אותה אוטומטית ב-ESPN ואחר כך ב-FotMob. אם אין התאמה או שקובץ התמונה חסר, מוצגת חולצת הקבוצה. ההתאמות שכבר נבדקו ב-`src/lib/player-photos.ts` נשארות בעדיפות לפני הרשימה האוטומטית. למועמדים שעדיין לא נוספו ל-FPL המזהים נשמרים בשדה `photos` ברשימת `TRANSFERS`.
+
+הפעולה [Refresh player photos](https://github.com/benshabbat/draftfantasy/actions/workflows/player-photos.yml) מתוזמנת כל ארבע שעות. היא מזהה שחקנים בסגלי ESPN לפי מועדון, שם ותאריך לידה כשישנו. עבור FotMob היא מחברת את הקוד הקבוע של FPL למזהה Transfermarkt דרך [FPL-ID-Map](https://github.com/ChrisMusson/FPL-ID-Map) ולמזהה FotMob דרך [Reep](https://reep.football/downloads/). ייתכן עיכוב אם אחד המקורות עוד לא הוסיף את השחקן.
+
+הפעולה מעדכנת רק את [קובץ המזהים](https://github.com/benshabbat/draftfantasy/blob/player-photos/photos.json) בענף `player-photos`, בלי לפרוס מחדש את האתר. הדפדפן מוריד אותו רק כשצריך גיבוי ומשתמש באותו עותק לכל השחקנים במשך חצי שעה. אפשר להפעיל את העדכון ידנית ב-GitHub Actions או לבדוק מקומית עם `python scripts/update_photos.py photos.json` (Python 3.10 ומעלה).
 
 תמונת הגיבוי של בן רובינסון נשמרת באתר. [הצילום של Timmy96 ב-Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Ben_Robinson_22112026_%285%29.jpg) פורסם ברישיון [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
 
