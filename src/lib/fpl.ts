@@ -1,14 +1,14 @@
 import "server-only";
 import { DEMO, ENTRY_ID, FPL_CLASSIC, LEAGUE_ID } from "./config";
 import { compose } from "./compose";
-import { demoBundle, demoHistory, demoTimelines } from "./demo";
-import { loadTimelines } from "./espn";
+import { demoBundle, demoHistory, demoLineups, demoTimelines } from "./demo";
+import { loadMatches } from "./espn";
 import { cached, fetchJson, SEC } from "./http";
 import { buildMarket } from "./market";
 import { RECENT_ROUNDS, roundOf } from "./role";
 import { readHistory, readSchedule } from "./season";
 import type {
-  LiveState, Market, PlayerDetails, PlayerLive, RawBootstrap, RawBundle, RawClassicElement, RawGame, RawHistory, RawLeague, RawLive, RawOwnership, RawPicks, RawTransaction, RecentRound, Timelines,
+  Lineups, LiveState, Market, PlayerDetails, PlayerLive, RawBootstrap, RawBundle, RawClassicElement, RawGame, RawHistory, RawLeague, RawLive, RawOwnership, RawPicks, RawTransaction, RecentRound, Timelines,
 } from "./types";
 
 export const getBootstrap = () => cached<RawBootstrap>("/bootstrap-static", 5 * 60 * SEC);
@@ -107,13 +107,13 @@ export async function getMarket(): Promise<{ market: Market; players: PlayerLive
   return { market, players: ids.flatMap((id) => players[id] ?? []) };
 }
 
-/** מה קרה בכל משחק במחזור: שערים, בישולים, כרטיסים וחילופים, עם פרטי השחקנים */
-export async function getTimelines(): Promise<{ timelines: Timelines; players: PlayerLive[] }> {
+/** מה קרה בכל משחק במחזור: שערים, בישולים, כרטיסים וחילופים, עם פרטי השחקנים. וההרכבים, בלי פרטים, כי הם נטענים רק כשפותחים הרכב. */
+export async function getTimelines(): Promise<{ timelines: Timelines; lineups: Lineups; players: PlayerLive[] }> {
   const raw = await bundle();
-  const timelines = DEMO ? demoTimelines(raw) : await loadTimelines(raw);
+  const { timelines, lineups } = DEMO ? { timelines: demoTimelines(raw), lineups: demoLineups(raw) } : await loadMatches(raw);
   const ids = [...new Set(Object.values(timelines).flat().flatMap((e) => [e.who.id, e.other?.id ?? null]))].filter((id) => id !== null);
   const { players } = stateOf(raw, ids);
-  return { timelines, players: ids.flatMap((id) => players[id] ?? []) };
+  return { timelines, lineups, players: ids.flatMap((id) => players[id] ?? []) };
 }
 
 /** כל המשחקים של שחקן העונה, ומה נשאר לו. בהדגמה יש היסטוריה רק לשחקן אחד. */

@@ -128,6 +128,21 @@ export interface TimelineEvent {
 /** לפי מספר המשחק */
 export type Timelines = Record<number, TimelineEvent[]>;
 
+/** id הוא null כשלא הצלחנו לזהות את השחקן ב-FPL */
+export interface LineupPlayer { id: number | null; name: string; shirt: string }
+export interface LineupSide {
+  /** למשל 4-2-3-1 */
+  formation: string | null;
+  /** השוער ראשון. בכל שורה משמאל לימין, מנקודת המבט של הקבוצה. */
+  rows: LineupPlayer[][];
+  bench: LineupPlayer[];
+}
+export interface MatchLineup { h: LineupSide; a: LineupSide }
+/** לפי מספר המשחק. חסר עד שההרכבים מתפרסמים. */
+export type Lineups = Record<number, MatchLineup>;
+/** start: פותח. bench: על הספסל. out: לא בסגל למשחק. */
+export type XiRole = "start" | "bench" | "out";
+
 export interface Fixture {
   id: number;
   home: string;

@@ -3,6 +3,7 @@ import { demoBundle, demoTimelines } from "@/lib/demo";
 vi.mock("server-only", () => ({}));
 
 const raw = demoBundle(0);
+const NOW = Date.parse("2026-12-29T20:20:00Z");
 const board = { events: [{ id: "77", competitions: [{ competitors: [{ homeAway: "home", team: { id: "306" } }, { homeAway: "away", team: { id: "357" } }] }] }] };
 const goal = {
   id: "1", type: { type: "goal" }, clock: { value: 4800, displayValue: "80'" }, team: { id: "357" }, wallclock: "2026-12-29T21:09:00Z",
@@ -17,16 +18,24 @@ describe("טעינה מ-ESPN", () => {
   it("מוצא את המשחק לפי היום והקבוצות, ומשחק שלא נמצא פשוט חסר", async () => {
     const f = vi.fn(async (u: string) => Response.json(u.includes("scoreboard") ? board : { keyEvents: [goal] }));
     vi.stubGlobal("fetch", f);
-    const { loadTimelines } = await import("@/lib/espn");
-    const [t] = await Promise.all([loadTimelines(raw), loadTimelines(raw)]);
+    const { loadMatches } = await import("@/lib/espn");
+    const [{ timelines: t }] = await Promise.all([loadMatches(raw, NOW), loadMatches(raw, NOW)]);
     expect(Object.keys(t)).toEqual(["176"]);
     expect(t[176]![0]).toMatchObject({ minute: "80", side: "a", who: { id: 335 }, other: { id: 339 }, at: "2026-12-29T21:09:00Z" });
     expect(f.mock.calls.map(([u]) => u.split("eng.1")[1])).toEqual(["/scoreboard?dates=20261229", "/summary?event=77"]);
   });
   it("כש-ESPN לא עונה אין אירועים, ושום דבר לא נופל", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response("", { status: 500 })));
-    const { loadTimelines } = await import("@/lib/espn");
-    expect(await loadTimelines(raw)).toEqual({});
+    const { loadMatches } = await import("@/lib/espn");
+    expect(await loadMatches(raw, NOW)).toEqual({ timelines: {}, lineups: {} });
+  });
+  it("מחפש הרכבים רק ב-90 הדקות שלפני הבעיטה", async () => {
+    const f = vi.fn(async (_: string) => Response.json({ events: [] }));
+    vi.stubGlobal("fetch", f);
+    const { loadMatches } = await import("@/lib/espn");
+    const days = async (now: string) => { f.mockClear(); await loadMatches(raw, Date.parse(now)); return f.mock.calls.map(([u]) => u.split("dates=")[1]); };
+    expect(await days("2026-12-30T17:59:00Z")).toEqual(["20261229"]);
+    expect(await days("2026-12-30T18:00:00Z")).toEqual(["20261230"]);
   });
   it("בהדגמה השערים תמיד מסתדרים עם התוצאה, גם אחרי השער המומצא", () => {
     for (const b of [raw, demoBundle(40_000)]) {

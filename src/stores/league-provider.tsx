@@ -3,7 +3,8 @@
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { useStore } from "zustand";
 import { toneOf, type FilterContext } from "@/lib/ownership";
-import type { LiveState } from "@/lib/types";
+import { xiRole } from "@/lib/match-lineup";
+import type { LiveState, PlayerLive } from "@/lib/types";
 import { useSettings } from "./settings-store";
 import { createLeagueStore, type LeagueStore, type LeagueStoreApi } from "./league-store";
 
@@ -34,6 +35,9 @@ export function useLive<T>(selector: (d: LiveState) => T): T {
 /** שחקן מהליגה, ואם הוא לא שם אז ממאגר החיפוש */
 export const usePlayer = (id: number | null) =>
   useLeague((s) => (id === null ? undefined : s.data?.players[id] ?? s.pool?.[id]));
+/** האם הוא פותח היום. רק בין פרסום ההרכבים לבעיטה, אחר כך הדקות מספרות את זה. */
+export const useXiRole = (p: PlayerLive | undefined) =>
+  useLeague((s) => (p?.phase === "pre" && p.fixtureId !== null ? xiRole(s.lineups[p.fixtureId]?.[p.home ? "h" : "a"], p.id) : null));
 export const useMyDuel = () => useLive((d) => d.duels.find((x) => x.a.isMe));
 
 /** מי מחזיק בשחקן, ובאיזה צבע להציג את זה */

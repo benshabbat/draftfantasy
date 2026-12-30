@@ -1,8 +1,8 @@
 "use client";
 
-import { fmtTime, POS_NAME } from "@/lib/format";
+import { fmtTime, POS_NAME, XI_NAME } from "@/lib/format";
 import type { PlayerLive, Slot } from "@/lib/types";
-import { useLeague, usePlayer } from "@/stores/league-provider";
+import { useLeague, usePlayer, useXiRole } from "@/stores/league-provider";
 import { Crest } from "./Crest";
 import { PlayerIcon } from "./PlayerIcon";
 import { PosTag } from "./PosTag";
@@ -11,6 +11,7 @@ import { PosTag } from "./PosTag";
 export function PlayerChip({ slot, side, order = 0 }: { slot: Slot; side: "mine" | "rival"; order?: number }) {
   const p = usePlayer(slot.id);
   const openPlayer = useLeague((s) => s.openPlayer);
+  const xi = useXiRole(p);
   if (!p) return null;
 
   const waiting = p.phase === "pre" || p.phase === "none";
@@ -20,15 +21,15 @@ export function PlayerChip({ slot, side, order = 0 }: { slot: Slot; side: "mine"
 
   return (
     <button
-      className="chip" data-side={side} data-phase={p.phase} data-dim={waiting || unused || slot.sub === "out" || undefined}
+      className="chip" data-side={side} data-phase={p.phase} data-xi={xi ?? undefined} data-dim={waiting || unused || slot.sub === "out" || undefined}
       onClick={() => openPlayer(p.id)}
-      aria-label={`${p.name}, ${p.team}, ${POS_NAME[p.type]}, ${waiting ? "עוד לא שיחק" : `${p.points} נקודות`}${flag ? `, ${flag}` : ""}${order ? `, מחליף מספר ${order}` : ""}`}
+      aria-label={`${p.name}, ${p.team}, ${POS_NAME[p.type]}, ${waiting ? (xi ? `${XI_NAME[xi]} היום` : "עוד לא שיחק") : `${p.points} נקודות`}${flag ? `, ${flag}` : ""}${order ? `, מחליף מספר ${order}` : ""}`}
     >
       <span className="chip-shirt">
         <PlayerIcon player={p} />
         <Crest team={p.team} />
         {/* key גורם למספר לקפוץ כשהניקוד משתנה */}
-        {!waiting && <b key={p.points}>{p.points}</b>}
+        {!waiting && <b key={p.points}><bdi dir="ltr">{p.points}</bdi></b>}
         <PosTag type={p.type} />
         <Pips player={p} />
         {order > 0 && slot.sub === null && <em title={`מקום ${order} בתור העלייה מהספסל`}>{order}</em>}
@@ -36,7 +37,7 @@ export function PlayerChip({ slot, side, order = 0 }: { slot: Slot; side: "mine"
       <span className="plate">
         <strong dir="ltr">{p.name}</strong>
         <small>
-          {flag ?? (p.phase === "pre" && p.kickoff ? <><Crest team={p.opponent} /><bdi>{p.opponent}</bdi> {fmtTime(p.kickoff)}</>
+          {flag ?? (xi && p.kickoff ? <><b>{XI_NAME[xi]}</b> {fmtTime(p.kickoff)}</> : p.phase === "pre" && p.kickoff ? <><Crest team={p.opponent} /><bdi>{p.opponent}</bdi> {fmtTime(p.kickoff)}</>
             : p.phase === "live" ? <bdi>{p.minutes}′</bdi> : p.phase === "none" ? "לא משחק" : <>סיים, <bdi>{p.minutes}′</bdi></>)}
         </small>
       </span>
@@ -44,7 +45,7 @@ export function PlayerChip({ slot, side, order = 0 }: { slot: Slot; side: "mine"
   );
 }
 
-function Pips({ player: p }: { player: PlayerLive }) {
+export function Pips({ player: p }: { player: PlayerLive }) {
   if (!p.goals && !p.assists && !p.yellow && !p.red && !p.ownGoals) return null;
   return (
     <span className="pips" aria-hidden>

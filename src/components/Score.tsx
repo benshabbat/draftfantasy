@@ -44,7 +44,7 @@ function TeamHead({ side, tone }: { side: Side; tone: Tone }) {
   return (
     <div className="team-head" data-side={tone}>
       <h2><ManagerName entryId={side.entryId} /></h2>
-      <p><bdi>{side.team}</bdi></p>
+      <p dir="auto">{side.team}</p>
       {/* 11 מקטעים, אחד לכל שחקן: סיים, משחק, עוד לא התחיל */}
       <div className="progress" aria-hidden>{phases.map((p, i) => <i key={i} data-phase={p === "none" ? "done" : p} />)}</div>
     </div>

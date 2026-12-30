@@ -9,7 +9,7 @@ export function Segmented<T extends string | number | null>({ label, options, va
 }) {
   return (
     <div className="segmented" role="group" aria-label={label}>
-      {options.map((o) => <button key={String(o.id)} aria-pressed={value === o.id} onClick={() => onChange(o.id)}>{o.label}</button>)}
+      {options.map((o) => <button key={String(o.id)} aria-pressed={value === o.id} onClick={(e) => { onChange(o.id); e.currentTarget.scrollIntoView({ inline: "center", block: "nearest" }); }}>{o.label}</button>)}
     </div>
   );
 }

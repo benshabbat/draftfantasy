@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   title: "מרכז המשחקים של הליגה",
   description: "לייב, יריבים וחדשות מעברים לליגת FPL Draft",
 };
-export const viewport: Viewport = { themeColor: "#ffd02e", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#ffd02e", width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

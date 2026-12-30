@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { dayKey, fmtDay, fmtTime } from "@/lib/format";
+import { dayKey, fmtDay, fmtTime, XI_NAME } from "@/lib/format";
 import { toneOf } from "@/lib/ownership";
 import { isGoal } from "@/lib/timeline";
 import type { Fixture, MatchEvent } from "@/lib/types";
-import { useLeague, useLive, useMyDuel, useOwner, usePlayer } from "@/stores/league-provider";
+import { useLeague, useLive, useMyDuel, useOwner, usePlayer, useXiRole } from "@/stores/league-provider";
 import { Crest } from "./Crest";
+import { MatchXI } from "./MatchXI";
 import { PlayerIcon, PlayerName } from "./PlayerIcon";
 import { PosTag } from "./PosTag";
 import { MatchTimeline } from "./Timeline";
@@ -43,6 +44,7 @@ export function FixtureList() {
     <>
       <Segmented<Show> label="סינון משחקים" value={show} onChange={setShow}
         options={[{ id: "all", label: "הכול" }, { id: "live", label: liveCount ? `בלייב (${liveCount})` : "בלייב" }, { id: "duel", label: "מהעימות שלי" }]} />
+      {fixtures.some((f) => f.phase === "pre") && <p className="xi-hint">ההרכבים מופיעים כאן כשהם מתפרסמים, כ-75 דקות לפני כל משחק.</p>}
       {!days.length && <p className="empty">{show === "live" ? "אין כרגע משחקים בלייב." : "אין משחקים להצגה."}</p>}
       {days.map(([k, day]) => (
         <section key={k} className="day">
@@ -59,6 +61,10 @@ function Match({ f }: { f: Fixture }) {
   const managers = useLive((d) => d.managers);
   const rivalId = useMyDuel()?.b.entryId;
   const events = useLeague((s) => s.timelines[f.id]);
+  const lineup = useLeague((s) => s.lineups[f.id]);
+  const [picked, setPicked] = useState<"story" | "xi" | null>(null);
+  // לפני הבעיטה ההרכב הוא החדשות. אחריה, מה שקרה.
+  const view = lineup ? picked ?? (f.phase === "pre" ? "xi" : "story") : "story";
   // שני המקורות לא תמיד מתעדכנים באותו רגע. כשהשערים לא מסתדרים עם התוצאה מציגים את מה ש-FPL נותן.
   const told = events !== undefined && events.length > 0 && events.filter((e) => isGoal(e.kind)).length === (f.homeScore ?? 0) + (f.awayScore ?? 0);
   const goals = f.events.filter((e) => e.kind !== "assist" && e.kind !== "yellow");
@@ -76,6 +82,8 @@ function Match({ f }: { f: Fixture }) {
         </div>
         <span>{f.awayName}</span><Crest team={f.away} />
       </div>
+      {lineup && <Segmented label="מה להציג" options={[{ id: "story", label: f.phase === "pre" ? "השחקנים שלנו" : "מה קרה" }, { id: "xi", label: "הרכבים" }]} value={view} onChange={setPicked} />}
+      {view === "xi" && lineup ? <MatchXI f={f} lineup={lineup} events={events ?? []} /> : <>
       {told ? <MatchTimeline f={f} events={events} /> : goals.length > 0 && (
         <div className="scorers"><Events list={goals.filter((e) => e.side === "h")} /><Events list={goals.filter((e) => e.side === "a")} /></div>
       )}
@@ -89,6 +97,7 @@ function Match({ f }: { f: Fixture }) {
           <div className="owned">{rest.map((id) => <OwnedTag key={id} id={id} />)}</div>
         </details>
       )}
+      </>}
     </article>
   );
 }
@@ -97,10 +106,11 @@ function OwnedTag({ id }: { id: number }) {
   const p = usePlayer(id);
   const { owner, tone } = useOwner(p?.ownerId);
   const openPlayer = useLeague((s) => s.openPlayer);
+  const xi = useXiRole(p);
   if (!p) return null;
   return (
     <button data-tone={tone} data-off={(p.phase !== "pre" && p.minutes === 0) || undefined} onClick={() => openPlayer(id)}>
-      <PlayerIcon player={p} /><bdi>{p.name}</bdi><PosTag type={p.type} />{tone === "league" && <small><bdi>{owner?.manager}</bdi></small>}{p.phase !== "pre" && <b className="num">{p.points}</b>}
+      <PlayerIcon player={p} /><bdi>{p.name}</bdi><PosTag type={p.type} />{tone === "league" && <small><bdi>{owner?.manager}</bdi></small>}{xi && <small>{XI_NAME[xi]}</small>}{p.phase !== "pre" && <b className="num" dir="ltr">{p.points}</b>}
     </button>
   );
 }

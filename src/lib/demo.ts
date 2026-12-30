@@ -1,8 +1,9 @@
 import * as D from "./demo-data";
 import { espnTeam } from "./crests";
+import { readLineup } from "./match-lineup";
 import { pointsOf } from "./season";
 import { readTimeline } from "./timeline";
-import type { NewsItem, Pos, RawBundle, RawExplain, RawFixture, RawFixtureStat, RawHistory, RawStats, Timelines } from "./types";
+import type { Lineups, NewsItem, Pos, RawBundle, RawExplain, RawFixture, RawFixtureStat, RawHistory, RawStats, Timelines } from "./types";
 
 const rows = (s: string, sep: string | RegExp) => s.split(sep).map((r) => r.split("|"));
 const PLAYED = new Map(D.PLAYED.split(" ").map((r) => {
@@ -137,6 +138,22 @@ export function demoTimelines(raw: RawBundle): Timelines {
   const code = new Map(raw.bootstrap.teams.map((t) => [t.id, espnTeam(t.short_name)]));
   return Object.fromEntries(raw.live.fixtures.filter((f) => f.started).map((f) =>
     [f.id, readTimeline(list.filter((x) => x.match === f.id).map((x) => x.event), f, raw.bootstrap.elements, (t) => code.get(t))]));
+}
+
+/** משחק|קבוצה ב-ESPN|מערך|מספר;תפקיד;מקום;שם, והספסל אחרי לוכסן */
+export function demoLineups(raw: RawBundle): Lineups {
+  const code = new Map(raw.bootstrap.teams.map((t) => [t.id, espnTeam(t.short_name)]));
+  type Row = [string, string, string, string];
+  const rosters = D.LINEUPS.split("\n").filter(Boolean).map((r) => {
+    const [match, id, formation, list] = r.split("|") as [string, string, string, string];
+    const [xi, bench] = list.split("/").map((l) => l.split(",").map((p) => p.split(";") as Row)) as [Row[], Row[]];
+    const row = (starter: boolean) => ([jersey, abbreviation, formationPlace, displayName]: Row) => ({ starter, jersey, formationPlace, position: { abbreviation }, athlete: { displayName } });
+    return { match: Number(match), team: { id }, formation, roster: [...xi.map(row(true)), ...bench.map(row(false))] };
+  });
+  return Object.fromEntries(raw.live.fixtures.flatMap((f) => {
+    const lineup = readLineup(rosters.filter((r) => r.match === f.id), f, raw.bootstrap.elements, (t) => code.get(t));
+    return lineup ? [[f.id, lineup]] : [];
+  }));
 }
 
 export function demoHistory(id: number): RawHistory {

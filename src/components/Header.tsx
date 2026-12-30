@@ -32,7 +32,7 @@ export function Header() {
       <header className="top">
         <div className="top-in">
           <div className="top-id">
-            <strong><bdi>{name ?? "FPL Draft"}</bdi></strong>
+            <strong dir="auto">{name ?? "FPL Draft"}</strong>
             {gw && <small>מחזור {gw}</small>}
           </div>
           <MiniScore />
