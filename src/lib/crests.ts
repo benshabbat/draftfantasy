@@ -18,7 +18,21 @@ const CRESTS: Record<string, Crest> = {
   TOT: { a: "#f7f7f7", b: "#1a2550", pattern: "chevron" }, SUN: { a: "#d9232e", b: "#f7f7f7", pattern: "quarters" },
 };
 
-export const crestOf = (team: string): Crest => CRESTS[team] ?? { a: "#8ba3b8", b: "#f7f7f7", pattern: "plain" };
+/** קבוצות מחוץ לליגה שמופיעות במעברים, באותו סגנון: צבעים ודוגמה, לא הסמל הרשמי */
+const ABROAD: Record<string, Crest> = {
+  "Saint-Étienne": { a: "#0f8a4b", b: "#f7f7f7", pattern: "band" }, Espanyol: { a: "#2a6fc4", b: "#f7f7f7", pattern: "stripes" },
+  Monaco: { a: "#d8262f", b: "#f7f7f7", pattern: "sash" }, Frankfurt: { a: "#202024", b: "#d8262f", pattern: "half" },
+  Ajax: { a: "#f7f7f7", b: "#d2242f", pattern: "band" }, Inter: { a: "#1c5fb8", b: "#17171b", pattern: "stripes" },
+  Juventus: { a: "#f7f7f7", b: "#17171b", pattern: "stripes" }, "Real Madrid": { a: "#f7f7f7", b: "#d9ad3c", pattern: "sash" },
+  Milan: { a: "#c8202c", b: "#17171b", pattern: "stripes" }, "RB Leipzig": { a: "#f7f7f7", b: "#d8213f", pattern: "chevron" },
+  Leverkusen: { a: "#d9232e", b: "#17171b", pattern: "quarters" }, "Al-Ahli": { a: "#0c7a4d", b: "#f7f7f7", pattern: "half" },
+  "Al-Nassr": { a: "#f3cf2c", b: "#1d4d9e", pattern: "peak" }, Trabzonspor: { a: "#7d1f3a", b: "#5cb3e4", pattern: "stripes" },
+  "Atlético Madrid": { a: "#d2242f", b: "#f7f7f7", pattern: "stripes" },
+};
+
+export const hasCrest = (team: string) => team in CRESTS || team in ABROAD;
+
+export const crestOf = (team: string): Crest => CRESTS[team] ?? ABROAD[team] ?? { a: "#8ba3b8", b: "#f7f7f7", pattern: "plain" };
 
 /** צבע קבוע לכל מנג'ר בליגה, לפי המקום שלו ברשימה. בלי הכחול והכתום של העימות. */
 const MANAGER_COLORS = ["#08794a", "#8a35c9", "#a87400", "#c2185b", "#00838f", "#5d4037", "#455a9c", "#6a7d00", "#ad4e8a", "#37616d"];

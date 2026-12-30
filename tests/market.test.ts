@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { demoBundle } from "@/lib/demo";
 import { ARRIVALS, moveFor, MOVES } from "@/lib/january";
+import { hasCrest } from "@/lib/crests";
 import { buildMarket, replacementFor } from "@/lib/market";
 import { dutiesByPlayer } from "@/lib/set-pieces";
 import { easeLevel, easeOf, teamStrength } from "@/lib/strength";
@@ -92,6 +93,10 @@ describe("עוזבים ועוברים", () => {
       expect(m.source.url).toMatch(/^https:\/\//);
     }
     expect(new Set(MOVES.map((m) => m.name)).size).toBe(MOVES.length);
+  });
+  it("לכל קבוצה במעברים יש סמל", () => {
+    const clubs = [...ARRIVALS, ...MOVES].flatMap((x) => [x.from, x.to ?? []].flat());
+    expect(clubs.filter((c) => !hasCrest(c))).toEqual([]);
   });
   it("מקושר לשחקן הנכון ב-FPL", () => {
     expect(market.moves).toMatchObject({ "Malo Gusto": 144, "Eli Junior Kroupi": 78, "Lewis Hall": 449, "Cody Gakpo": 367, "Jean-Philippe Mateta": 223 });

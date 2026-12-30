@@ -9,7 +9,7 @@ import { fold } from "@/lib/text";
 import type { NewsItem, Pos, Recommendation } from "@/lib/types";
 import { useLeague, useLive, usePlayer } from "@/stores/league-provider";
 import { useSettings } from "@/stores/settings-store";
-import { Crest, TeamName } from "./Crest";
+import { Crest, ManagerBadge, TeamName } from "./Crest";
 import { Icon } from "./icons";
 import { DutyBadges, SetPieceBoard } from "./SetPieces";
 import { PlayerIcon, PlayerName } from "./PlayerIcon";
@@ -138,9 +138,9 @@ function ArrivalItem({ a }: { a: Arrival }) {
   return (
     <li className="arrival">
       <header>
-        <Crest team={a.to} />
-        <div><strong><bdi>{a.name}</bdi> <PosTag type={a.type} /></strong><small><bdi>{a.from}</bdi> ל-<bdi>{a.to}</bdi></small></div>
+        <strong><bdi>{a.name}</bdi> <PosTag type={a.type} /></strong>
         <span data-stage={a.stage}>{STAGE_NAME[a.stage]}</span>
+        <Route from={a.from} to={a.to} />
       </header>
       <p>{a.note}</p>
       <p className="draft">{a.draft}</p>
@@ -157,17 +157,29 @@ function MoveItem({ m, id }: { m: Move; id: number | null }) {
   return (
     <li className="arrival" data-mine={owner?.isMe || undefined}>
       <header>
-        <Crest team={m.from} />
-        <div>
-          <strong>{p ? <button onClick={() => openPlayer(p.id)}><bdi>{m.name}</bdi></button> : <bdi>{m.name}</bdi>} {p && <PosTag type={p.type} />}</strong>
-          <small><bdi>{m.from}</bdi>{m.to && <> ל-<bdi>{m.to}</bdi></>}{p && <>, <span data-tone={owner ? (owner.isMe ? "mine" : "league") : "free"}>{owner ? (owner.isMe ? "שלי" : <>של <bdi>{owner.manager}</bdi></>) : "פנוי"}</span></>}</small>
-        </div>
+        <strong>{p ? <button onClick={() => openPlayer(p.id)}><bdi>{m.name}</bdi></button> : <bdi>{m.name}</bdi>} {p && <PosTag type={p.type} />}</strong>
         <span data-stage={m.stage}>{MOVE_NAME[m.stage]}</span>
+        <Route from={m.from} to={m.to} open={m.stage !== "stays"} />
+        {p && (
+          <span className="held named" data-tone={owner ? (owner.isMe ? "mine" : "league") : "free"}>
+            {owner ? <><ManagerBadge entryId={p.ownerId!} />{owner.isMe ? "שלי" : <bdi>{owner.manager}</bdi>}</> : "פנוי"}
+          </span>
+        )}
       </header>
       <p>{m.note}</p>
       <p className="draft">{m.draft}</p>
       <Source source={m.source} latest={latest} />
     </li>
+  );
+}
+
+/** מאיזו קבוצה לאיזו, עם הסמלים */
+function Route({ from, to, open = true }: { from: string; to: string | null; open?: boolean }) {
+  return (
+    <span className="route">
+      <TeamName team={from} />
+      {(to ?? open) && <><i role="img" aria-label="אל">←</i>{to ? <TeamName team={to} /> : <span className="unknown">עוד לא ידוע לאן</span>}</>}
+    </span>
   );
 }
 
