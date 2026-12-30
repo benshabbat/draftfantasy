@@ -460,6 +460,7 @@ kbd { font-family: inherit; font-size: .78rem; opacity: .75; }
 
 .swap { font-size: .9rem; color: var(--mute); }
 .swap .named { color: var(--text); font-weight: 500; }
+.how + .segmented { margin-top: .8rem; }
 .how { margin-top: 1.4rem; color: var(--mute); font-size: .88rem; max-width: 60ch; }
 .link { text-decoration: underline; text-underline-offset: 4px; color: var(--text); }
 /* ---------- שני טורים: תוכן ופאנל צד ---------- */

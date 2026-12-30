@@ -6,7 +6,7 @@ import { TRANSFERS, UPDATED } from "@/lib/january";
 import { FILTERS, passes, type Filter } from "@/lib/ownership";
 import { playerPhotos } from "@/lib/player-photos";
 import { fold } from "@/lib/text";
-import { STAGE_NAME, track, trending, type Signal, type Tracked, type Transfer } from "@/lib/transfers";
+import { byStage, GROUPS, groupOf, STAGE_NAME, track, trending, type Group, type Signal, type Tracked, type Transfer } from "@/lib/transfers";
 import { useFilterContext, useLeague, useLive, usePlayer } from "@/stores/league-provider";
 import { useSettings } from "@/stores/settings-store";
 import { TeamName } from "./Crest";
@@ -57,18 +57,21 @@ function Tracker({ filter }: { filter: Filter }) {
   const pool = useLeague((s) => s.pool);
   const now = useLive((d) => d.updatedAt);
   const ctx = useFilterContext();
+  const [group, setGroup] = useState<Group>("all");
 
-  const rows = TRANSFERS.map((t) => {
+  const rows = TRANSFERS.filter((t) => group === "all" || groupOf(t) === group).map((t) => {
     const id = ids[t.name] ?? null;
     const ownerId = id === null ? null : (players[id] ?? pool?.[id])?.ownerId ?? null;
     return { t, id, ownerId, live: track(t, id, items, Date.parse(now)) };
   })
     .filter((r) => (r.id === null ? filter === "all" || filter === "free" : passes(filter, { id: r.id, ownerId: r.ownerId }, ctx)))
-    .sort((a, b) => Number(passes("mine", { id: 0, ownerId: b.ownerId }, ctx)) - Number(passes("mine", { id: 0, ownerId: a.ownerId }, ctx)) || b.live.fresh - a.live.fresh);
+    // קודם שלי, אחר כך מי שכותבים עליו עכשיו, ואז לפי כמה זה קרוב
+    .sort((a, b) => Number(passes("mine", { id: 0, ownerId: b.ownerId }, ctx)) - Number(passes("mine", { id: 0, ownerId: a.ownerId }, ctx)) || Number(b.live.hot) - Number(a.live.hot) || byStage(a.t, b.t) || b.live.fresh - a.live.fresh);
 
   return (
     <>
       <p className="how">נחקר ב-{fmtDay(`${UPDATED}T12:00:00Z`)}, והכותרות חיות. החלון נפתח ב-1.1 ונסגר ב-2.2 ב-01:00. עד חתימה אלה דיווחים, לא עובדות.</p>
+      <Segmented<Group> label="סוג המעבר" options={GROUPS} value={group} onChange={setGroup} />
       {rows.length ? <ul className="cards">{rows.map((r) => <TransferCard key={r.t.name} t={r.t} id={r.id} live={r.live} />)}</ul> : <p className="empty">אין מעבר שמתאים לסינון.</p>}
     </>
   );

@@ -85,7 +85,8 @@ export async function getNews(): Promise<NewsState> {
     items: items
       .filter((i) => !seen.has(i.url) && seen.add(i.url))
       .sort((a, b) => (b.at ?? "").localeCompare(a.at ?? ""))
-      .slice(0, 60)
+      // מספיק לשלושה ימים, כי לפיהם נספר מי חם במעקב
+      .slice(0, 150)
       .map((i) => ({
         ...i,
         players: match(i.title).map((id) => ({ ...players.get(id)!, ownerId: owners.get(id) ?? null })),

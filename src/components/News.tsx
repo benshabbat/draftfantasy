@@ -9,6 +9,8 @@ import { OwnerTag } from "./Owner";
 import { PlayerName } from "./PlayerIcon";
 import { Pending } from "./ui";
 
+const SHOWN = 60;
+
 /** הכותרות האחרונות, בלי סינון, לדף הראשי */
 export function LatestNews({ limit }: { limit: number }) {
   const items = useLeague((s) => s.news?.items);
@@ -25,7 +27,7 @@ export function NewsBoard({ filter }: { filter: Filter }) {
 
   const text = q.trim().toLowerCase();
   const found = (i: NewsItem) => i.title.toLowerCase().includes(text) || i.players.some((p) => matchRank({ name: p.name, fullName: "" }, text) !== null);
-  const list = news.items.filter((i) => (!text || found(i)) && (filter === "all" || i.players.some((p) => passes(filter, p, ctx))));
+  const list = news.items.filter((i) => (!text || found(i)) && (filter === "all" || i.players.some((p) => passes(filter, p, ctx)))).slice(0, SHOWN);
 
   return (
     <>

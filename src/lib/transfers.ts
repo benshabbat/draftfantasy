@@ -33,6 +33,15 @@ export interface Transfer {
 /** מי שבשלב כזה עלול להחליף קבוצה בקרוב */
 export const isRisky = (s: Stage) => s === "official" || s === "talks" || s === "wants_out" || s === "for_sale";
 
+/** קבוצות ברשימה: מי מגיע, מי עשוי לזוז, ומי לא צפוי */
+export const GROUPS = [{ id: "all", label: "הכול" }, { id: "in", label: "מגיעים לליגה" }, { id: "move", label: "עשויים לזוז" }, { id: "quiet", label: "לא צפוי בינואר" }] as const;
+export type Group = (typeof GROUPS)[number]["id"];
+export const groupOf = (t: Transfer): Exclude<Group, "all"> => (t.stage === "unlikely" || t.stage === "stays" ? "quiet" : t.dir);
+
+/** מהקרוב ביותר לסגירה אל הרחוק */
+const ORDER: Stage[] = ["official", "agreed", "talks", "wants_out", "for_sale", "interest", "unlikely", "stays"];
+export const byStage = (a: Transfer, b: Transfer) => ORDER.indexOf(a.stage) - ORDER.indexOf(b.stage);
+
 const wordsOf = (s: string) => new Set(fold(s).split(/[^a-z]+/));
 const hasAll = (find: string, own: Set<string>) => [...wordsOf(find)].every((w) => own.has(w));
 

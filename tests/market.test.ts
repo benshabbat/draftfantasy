@@ -5,7 +5,7 @@ import { hasCrest } from "@/lib/crests";
 import { buildMarket, hotPicks, replacementFor } from "@/lib/market";
 import { dutiesByPlayer } from "@/lib/set-pieces";
 import { easeLevel, easeOf, teamStrength } from "@/lib/strength";
-import { loanedFrom, readSignal, track, transferFor, trending } from "@/lib/transfers";
+import { byStage, groupOf, loanedFrom, readSignal, track, transferFor, trending } from "@/lib/transfers";
 import type { NewsItem } from "@/lib/types";
 
 const raw = demoBundle(0);
@@ -106,8 +106,16 @@ describe("מעברים", () => {
     }
     expect(new Set(TRANSFERS.map((t) => t.name)).size).toBe(TRANSFERS.length);
   });
+  it("קבוצות וסדר: הקרובים לסגירה קודם, ומי שנשאר בנפרד", () => {
+    const sorted = [...TRANSFERS].sort(byStage);
+    expect(sorted[0]!.stage).toBe("official");
+    expect(sorted.at(-1)!.stage).toBe("stays");
+    const quiet = TRANSFERS.filter((t) => groupOf(t) === "quiet").map((t) => t.name);
+    expect(quiet).toEqual(expect.arrayContaining(["Roberto Fernández", "Ronald Araújo", "Malo Gusto"]));
+    expect(TRANSFERS.filter((t) => groupOf(t) === "in").every((t) => t.dir === "in")).toBe(true);
+  });
   it("מקושר לשחקן הנכון ב-FPL", () => {
-    expect(market.transferIds).toMatchObject({ "Malo Gusto": 144, "Eli Junior Kroupi": 78, "Lewis Hall": 449, "Cody Gakpo": 367, "Jean-Philippe Mateta": 223 });
+    expect(market.transferIds).toMatchObject({ "Malo Gusto": 144, "Eli Junior Kroupi": 78, "Lewis Hall": 449, "Cody Gakpo": 367, "Jean-Philippe Mateta": 223, Evanilson: 79, "Ronald Araújo": 580 });
   });
   it("לא מתבלבל בין שחקנים עם אותו שם משפחה, ומזהה גם אחרי מעבר בתוך הליגה", () => {
     expect(transferFor({ name: "Dewsbury-Hall", fullName: "Kiernan Dewsbury-Hall", team: "EVE" })).toBeUndefined();

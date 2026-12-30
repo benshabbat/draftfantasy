@@ -27,6 +27,7 @@ const ABROAD: Record<string, Crest> = {
   Milan: { a: "#c8202c", b: "#17171b", pattern: "stripes" }, "RB Leipzig": { a: "#f7f7f7", b: "#d8213f", pattern: "chevron" },
   Leverkusen: { a: "#d9232e", b: "#17171b", pattern: "quarters" }, "Al-Ahli": { a: "#0c7a4d", b: "#f7f7f7", pattern: "half" },
   "Al-Nassr": { a: "#f3cf2c", b: "#1d4d9e", pattern: "peak" }, Trabzonspor: { a: "#7d1f3a", b: "#5cb3e4", pattern: "stripes" },
+  Roma: { a: "#8e1f2f", b: "#f0b63a", pattern: "band" }, Augsburg: { a: "#f7f7f7", b: "#b3222f", pattern: "hoops" },
   "Atlético Madrid": { a: "#d2242f", b: "#f7f7f7", pattern: "stripes" },
 };
 
@@ -38,7 +39,7 @@ export const crestOf = (team: string): Crest => CRESTS[team] ?? ABROAD[team] ?? 
 const ESPN_IDS: Record<string, number> = {
   "Saint-Étienne": 178, Espanyol: 88, Monaco: 174, Frankfurt: 125, Ajax: 139,
   Inter: 110, Juventus: 111, "Real Madrid": 86, Milan: 103, "RB Leipzig": 11420,
-  Leverkusen: 131, "Al-Ahli": 8346, "Al-Nassr": 817, Trabzonspor: 997, "Atlético Madrid": 1068,
+  Leverkusen: 131, "Al-Ahli": 8346, "Al-Nassr": 817, Trabzonspor: 997, "Atlético Madrid": 1068, Roma: 104, Augsburg: 3841,
   ARS: 359, AVL: 362, BOU: 349, BRE: 337, BHA: 331, CHE: 363, COV: 388, CRY: 384, EVE: 368, FUL: 370,
   HUL: 306, IPS: 373, LEE: 357, LIV: 364, MCI: 382, MUN: 360, NEW: 361, NFO: 393, SUN: 366, TOT: 367,
 };
