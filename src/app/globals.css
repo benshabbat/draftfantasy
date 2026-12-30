@@ -398,6 +398,7 @@ kbd { font-family: inherit; font-size: .78rem; opacity: .75; }
 .ev-extra { margin-top: .3rem; font-size: .88rem; color: var(--mute); }
 .ev-badge { display: grid; place-items: center; width: 1.5rem; height: 1.5rem; color: var(--mute); } .ev-badge .icon { width: 1.2rem; height: 1.2rem; }
 .ev-badge:is([data-kind="goal"], [data-kind="penalty"], [data-kind="own"]) { color: var(--live); } .ev-badge[data-kind="penMissed"] { color: var(--down); }
+.ev-var { width: 2.1rem !important; font: 700 .72rem/1 var(--num); letter-spacing: .03em; color: var(--text); border-radius: 5px; } .ev-list .ev-var { height: 1.2rem; margin-top: .1rem; border-radius: 5px; background: var(--raise); }
 .ev-badge i { width: .75rem; height: 1rem; border-radius: 3px; background: #f2c200; } .ev-badge[data-kind="red"] i { background: #d92d2d; } .ev-badge[data-kind="secondYellow"] i { background: linear-gradient(115deg, #f2c200 48%, #d92d2d 52%); }
 .live-feed { margin-top: .6rem; }
 .live-feed li + li { border-top: 1px solid var(--line); }

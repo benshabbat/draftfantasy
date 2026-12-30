@@ -4,7 +4,7 @@ import { espnTeam } from "./crests";
 import { cached, fetchJson, SEC } from "./http";
 import { readLineup, type RawRoster } from "./match-lineup";
 import { expectedGoals, isFreeKickShot, readDefence, readShooters, readStats, STAT_KEYS, type RawComment, type RawTeamStats } from "./match-stats";
-import { withPenalties, type RawCommentary } from "./penalties";
+import { withDecisions, type RawCommentary } from "./decisions";
 import { readTimeline, type RawKeyEvent } from "./timeline";
 import type { Lineups, RawBundle, RawFixture, Stats, Timelines } from "./types";
 
@@ -27,7 +27,7 @@ const summary = (id: string, ttl: number) =>
   cached<Summary>(`espn:match:${id}`, ttl * SEC, async () => {
     const s = await fetchJson<{ keyEvents?: RawKeyEvent[]; rosters?: RawRoster[]; boxscore?: { teams?: (RawTeamStats & { team: { displayName?: string } })[] }; commentary?: RawCommentary[] }>(`${ESPN_API}/summary?event=${id}`, 8 * SEC);
     return {
-      events: withPenalties(s.keyEvents ?? [], s.commentary ?? [], (s.boxscore?.teams ?? []).map(({ team }) => ({ id: team.id, displayName: team.displayName ?? "" })).filter((t) => t.displayName)),
+      events: withDecisions(s.keyEvents ?? [], s.commentary ?? [], (s.boxscore?.teams ?? []).map(({ team }) => ({ id: team.id, displayName: team.displayName ?? "" })).filter((t) => t.displayName)),
       freeKicks: (s.commentary ?? []).flatMap(({ text = "", play }) => { const who = play?.participants?.[0]?.athlete.displayName; return who && isFreeKickShot(text) ? [{ text, who }] : []; }),
       teams: (s.boxscore?.teams ?? []).map((t) => ({ team: { id: t.team.id }, statistics: t.statistics?.filter((x) => STAT_KEYS.has(x.name)).map(({ name, displayValue }) => ({ name, displayValue })) })),
       rosters: (s.rosters ?? []).map((r) => ({

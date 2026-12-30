@@ -21,18 +21,29 @@ function Told({ e }: { e: TimelineEvent }): ReactNode {
   switch (e.kind) {
     case "goal": case "penalty":
       return <>{who} כבש{e.how && ` ${e.how}`}{other && <>. בישל {other}{e.otherHow && ` ${e.otherHow}`}</>}</>;
-    case "own": return <>שער עצמי של {who}</>;
+    case "own": return <>שער עצמי של {who}{e.how && `, ${e.how}`}</>;
     case "penMissed": return <>{who} החמיץ פנדל{other && <>. עצר {other}</>}</>;
-    case "penGiven": return other ? <>{other} סחט פנדל. גרם לו {who}</> : <>{who} גרם לפנדל{e.how && ` ${e.how}`}</>;
+    case "penGiven": return other ? <>{other} סחט פנדל. גרם לו {who}{e.how && `, ${e.how}`}</> : <>{who} גרם לפנדל{e.how && ` ${e.how}`}</>;
     case "yellow": return <>{who} קיבל צהוב</>;
     case "secondYellow": return <>{who} הורחק, צהוב שני</>;
     case "red": return <>{who} הורחק, כרטיס אדום</>;
+    case "var":
+      switch (e.call) {
+        case "noGoal": return <>השער של {who} נפסל</>;
+        case "noPenalty": return <>{who} נבדק לפנדל, ולא נפסק</>;
+        case "penaltyOff": return <>בוטל הפנדל של {who}</>;
+        case "noRed": return <>{who} נבדק לכרטיס אדום, ולא קיבל</>;
+        case "red": return <>{who} קיבל אדום אחרי בדיקה</>;
+        case "upgraded": return <>הכרטיס של {who} הוחמר</>;
+        default: return <>החלטה לגבי {who}</>;
+      }
     case "sub": return <>{who} נכנס במקום {other}</>;
   }
 }
 
 function Badge({ kind }: { kind: TimelineEvent["kind"] }) {
   const name = isGoal(kind) ? "goal" : kind === "sub" ? "news" : kind === "penMissed" ? "close" : kind === "penGiven" ? "penalties" : null;
+  if (kind === "var") return <span className="ev-badge ev-var">VAR</span>;
   return <span className="ev-badge" data-kind={kind} aria-hidden>{name ? <Icon name={name} /> : <i />}</span>;
 }
 
@@ -49,7 +60,8 @@ export function MatchTimeline({ f, events }: { f: Fixture; events: TimelineEvent
   const subs = rest.filter((e) => e.kind === "sub").length;
   const missed = rest.filter((e) => e.kind === "penMissed").length;
   const given = rest.filter((e) => e.kind === "penGiven").length;
-  const other = rest.length - subs - missed - given;
+  const reviews = rest.filter((e) => e.kind === "var").length;
+  const other = rest.length - subs - missed - given - reviews;
   return (
     <div className="told-match">
       {goals.length > 0 && (
@@ -60,7 +72,7 @@ export function MatchTimeline({ f, events }: { f: Fixture; events: TimelineEvent
       {extra.length > 0 && <p className="ev-extra">ב-FPL קיבלו בישול גם: {extra.map((id) => <PlayerName key={id} id={id} name={players[id]!.name} />)}</p>}
       {rest.length > 0 && (
         <details open={f.phase === "live"}>
-          <summary>{[subs > 0 && (subs === 1 ? "חילוף אחד" : `${subs} חילופים`), other > 0 && (other === 1 ? "כרטיס אחד" : `${other} כרטיסים`), given > 0 && (given === 1 ? "פנדל אחד" : `${given} פנדלים`), missed > 0 && (missed === 1 ? "פנדל שהוחמץ" : `${missed} פנדלים שהוחמצו`)].filter(Boolean).join(", ")}</summary>
+          <summary>{[subs > 0 && (subs === 1 ? "חילוף אחד" : `${subs} חילופים`), other > 0 && (other === 1 ? "כרטיס אחד" : `${other} כרטיסים`), given > 0 && (given === 1 ? "פנדל אחד" : `${given} פנדלים`), missed > 0 && (missed === 1 ? "פנדל שהוחמץ" : `${missed} פנדלים שהוחמצו`), reviews > 0 && (reviews === 1 ? "החלטת VAR אחת" : `${reviews} החלטות VAR`)].filter(Boolean).join(", ")}</summary>
           <ol className="ev-list">
             {rest.map((e) => <li key={e.id}><Minute e={e} /><Badge kind={e.kind} /><Crest team={e.side === "h" ? f.home : f.away} /><p><Told e={e} /></p></li>)}
           </ol>

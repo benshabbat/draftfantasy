@@ -1,7 +1,7 @@
 /** מהטקסט של ESPN לאירועים בעברית: מתי, איך, מי בישל ומי יצא. פונקציות טהורות. */
 import { RULES } from "./rules";
 import { fold } from "./text";
-import type { PlayerLive, Pos, RawElement, RawFixture, TimelineEvent, TimelineKind, TimelineWho } from "./types";
+import type { PlayerLive, Pos, RawElement, RawFixture, TimelineEvent, TimelineKind, TimelineWho, VarCall } from "./types";
 
 export interface RawKeyEvent {
   id: string;
@@ -53,7 +53,7 @@ export function howScored(text: string, type: string): string | null {
 }
 
 const kindOf = (type: string, text: string): TimelineKind | null =>
-  type === "own-goal" ? "own" : type === "penalty---scored" ? "penalty" : type === "penalty-given" ? "penGiven" : type.startsWith("penalty---") ? "penMissed" : type.startsWith("goal") ? "goal"
+  type.startsWith("var-") ? "var" : type === "own-goal" ? "own" : type === "penalty---scored" ? "penalty" : type === "penalty-given" ? "penGiven" : type.startsWith("penalty---") ? "penMissed" : type.startsWith("goal") ? "goal"
     : type === "yellow-card" ? "yellow" : type === "red-card" ? (/^second yellow/i.test(text) ? "secondYellow" : "red") : type === "substitution" ? "sub" : null;
 
 export const isGoal = (k: TimelineKind) => k === "goal" || k === "penalty" || k === "own";
@@ -78,9 +78,10 @@ export function readTimeline(events: RawKeyEvent[], f: Pick<RawFixture, "team_h"
       at: e.wallclock ?? new Date(Date.parse(f.kickoff_time) + (min + (min > 45 ? 16 : 0)) * 60_000).toISOString(),
       who: who(names[0], kind === "own" ? opposite : side),
       other: keeper ? who(keeper, opposite) : names[1] ? who(names[1], kind === "penGiven" ? opposite : side) : null,
-      how: goal && kind !== "own" ? howScored(e.text, e.type.type) : kind === "penGiven" && e.text === "handball" ? "בנגיעת יד" : null,
+      how: goal && kind !== "own" ? howScored(e.text, e.type.type) : kind === "penGiven" ? [/handball/.test(e.text) && "בנגיעת יד", /VAR/.test(e.text) && "אחרי בדיקת VAR"].filter(Boolean).join(", ") || null : kind === "own" && /VAR/.test(e.text) ? "אושר אחרי VAR" : null,
       otherHow: kind === "goal" && names[1] ? first(PASS, e.text.split("Assisted by")[1] ?? "") : null,
       score: goal ? [...score] : null,
+      ...(kind === "var" && { call: e.type.type.slice("var-".length) as VarCall }),
     }];
   });
 }
@@ -88,7 +89,7 @@ export function readTimeline(events: RawKeyEvent[], f: Pick<RawFixture, "team_h"
 /** כמה נקודות האירוע שווה לשחקן, לפי חוקי הדראפט. צהוב שני: 3- בסך הכול, ואחד כבר ירד בראשון. */
 export function eventPoints(kind: TimelineKind, role: "who" | "other", type: Pos): number {
   if (role === "other") return kind === "goal" ? RULES.assist : kind === "penMissed" ? RULES.penSaved : 0;
-  return { goal: RULES.goal[type], penalty: RULES.goal[type], own: RULES.ownGoal, penMissed: RULES.penMissed, penGiven: 0, yellow: RULES.yellow, red: RULES.red, secondYellow: RULES.red - RULES.yellow, sub: 0 }[kind];
+  return { goal: RULES.goal[type], penalty: RULES.goal[type], own: RULES.ownGoal, penMissed: RULES.penMissed, penGiven: 0, yellow: RULES.yellow, red: RULES.red, secondYellow: RULES.red - RULES.yellow, sub: 0, var: 0 }[kind];
 }
 
 /** FPL נותן בישול גם על סחיטת פנדל, ריבאונד או שער עצמי. אלה הבישולים ש-ESPN לא סופר. */

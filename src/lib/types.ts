@@ -106,7 +106,9 @@ export interface MatchEvent {
   side: "h" | "a";
 }
 
-export type TimelineKind = "goal" | "penalty" | "own" | "penMissed" | "penGiven" | "yellow" | "red" | "secondYellow" | "sub";
+export type TimelineKind = "goal" | "penalty" | "own" | "penMissed" | "penGiven" | "yellow" | "red" | "secondYellow" | "sub" | "var";
+/** penaltyOff: פנדל שנפסק ובוטל. noPenalty: בדיקה שהסתיימה בלי פנדל. */
+export type VarCall = "noGoal" | "noPenalty" | "penaltyOff" | "noRed" | "red" | "upgraded" | "other";
 /** id הוא null כשלא הצלחנו לזהות את השחקן ב-FPL */
 export interface TimelineWho { id: number | null; name: string }
 export interface TimelineEvent {
@@ -122,6 +124,8 @@ export interface TimelineEvent {
   other: TimelineWho | null;
   how: string | null;
   otherHow: string | null;
+  /** מה ה-VAR החליט, רק באירוע var */
+  call?: VarCall;
   /** התוצאה אחרי השער */
   score: [number, number] | null;
 }
