@@ -152,7 +152,7 @@ kbd { font-family: inherit; font-size: .78rem; opacity: .75; }
 .ghost:hover { background: var(--raise); }
 .solid { background: var(--text); color: var(--bg); font-weight: 700; }
 .segmented { box-shadow: var(--lift); display: inline-flex; flex-wrap: wrap; gap: .15rem; background: var(--panel); border-radius: 99px; padding: .25rem; }
-.segmented + .segmented { display: flex; width: fit-content; margin-top: .8rem; }
+.segmented + .segmented { display: flex; width: fit-content; margin-top: .8rem; } .toolbar > .segmented { margin-top: 0; }
 .segmented button { padding: .35rem 1rem; border-radius: 99px; color: var(--mute); font-weight: 500; transition: background .2s, color .2s; }
 .segmented button:hover { color: var(--text); }
 .segmented [aria-pressed="true"] { background: var(--raise); color: var(--text); }
