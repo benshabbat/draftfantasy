@@ -212,6 +212,12 @@ export const TRANSFERS: Transfer[] = [
     source: { name: "The False 9", url: "https://thefalse9.com/2026/12/transfer-news-today-30-december-2026.html" },
   },
   {
+    dir: "move", name: "Rayan Cherki", find: "cherki", from: "MCI", to: null, stage: "unlikely",
+    note: "לפי L'Équipe הוא פתוח לעזוב כבר בינואר בגלל היחסים עם Maresca, אבל סיטי לא מתכוונת למכור באמצע העונה.",
+    draft: "הסיכון הקרוב הוא דקות ולא מעבר: פתח ב-2 מ-6 המחזורים האחרונים, והוחלף אחרי שעה מול אברטון (29.12).",
+    source: { name: "Get French Football News", url: "https://www.getfootballnewsfrance.com/2026/rayan-cherki-considering-potentially-departing-manchester-city-this-winter-but/" },
+  },
+  {
     dir: "move", name: "Malo Gusto", find: "gusto", from: "CHE", to: null, stage: "stays",
     note: "יונייטד וסיטי התעניינו, אבל ב-27.12 המאמן Alonso אמר שהוא בטוח נשאר.",
     draft: "נשאר, אבל לא פותח קבוע. לבדוק הרכב לפני כל מחזור.",

@@ -13,6 +13,7 @@ import { NextFixtures } from "./NextFixtures";
 import { NextLineup } from "./NextLineup";
 import { ManagerName } from "./Owner";
 import { PlayerIcon, PlayerLabel, PlayerName } from "./PlayerIcon";
+import { RoleTag } from "./RoleTag";
 import { DutyBadges, SetPieceBoard } from "./SetPieces";
 import { Pending, Segmented } from "./ui";
 import { WaiverRace } from "./WaiverRace";
@@ -113,6 +114,7 @@ function PickTags({ rec, p }: { rec: Recommendation; p: PlayerLive }) {
   return (
     <span className="tags">
       <DutyBadges duties={p.duties} />
+      <RoleTag p={p} withStarts />
       {p.seasonMinutes !== null && <i data-plain>{p.seasonMinutes.toLocaleString("en")} דק&apos; העונה</i>}
       {rec.pros.map((x) => <i key={x}>{x}</i>)}
       {rec.cons.map((x) => <i key={x} data-con>{x}</i>)}

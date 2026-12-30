@@ -3,6 +3,10 @@ import { pointsOf } from "./season";
 import type { NewsItem, Pos, RawBundle, RawExplain, RawFixture, RawFixtureStat, RawHistory, RawStats } from "./types";
 
 const rows = (s: string, sep: string | RegExp) => s.split(sep).map((r) => r.split("|"));
+const PLAYED = new Map(D.PLAYED.split(" ").map((r) => {
+  const [id, season, rounds] = r.split(":") as [string, string, string];
+  return [id, { season: season.split(",").map(Number), rounds: rounds.split(",") }] as const;
+}));
 let startedAt: number | null = null;
 const sinceFirstVisit = () => Date.now() - (startedAt ??= Date.now());
 
@@ -19,7 +23,7 @@ export function demoBundle(elapsed = sinceFirstVisit()): RawBundle {
     id: Number(r[0]), code: D.PLAYER_CODES[Number(r[0])], web_name: r[1]!,
     first_name: D.FIRST_NAMES[Number(r[0])] ?? "", second_name: r[1]!.replace(/^[A-Z]\./, ""),
     team: Number(r[2]), element_type: Number(r[3]), status: r[4]!, news: D.STATUS_NEWS[Number(r[0])]?.[0] ?? "", news_added: D.STATUS_NEWS[Number(r[0])]?.[1] ?? null, form: r[5]!, total_points: Number(r[6]),
-    minutes: D.MINUTES[Number(r[0])]?.[0], starts: D.MINUTES[Number(r[0])]?.[1],
+    minutes: PLAYED.get(r[0]!)?.season[0], starts: PLAYED.get(r[0]!)?.season[1],
   }));
   const teamOf = new Map(elements.map((e) => [String(e.id), e.team]));
 
@@ -101,6 +105,10 @@ export function demoBundle(elapsed = sinceFirstVisit()): RawBundle {
         return [Number(id), { corners, freeKicks, penalties }];
       }),
     ),
+    recent: [13, 14, 15, 16, 17].map((gw, i) => ({
+      gw, teams: rows(D.TEAMS, "~").map((r) => Number(r[0])),
+      players: Object.fromEntries([...PLAYED].map(([id, { rounds }]) => [id, [parseInt(rounds[i]!), Number(rounds[i]!.endsWith("s"))] as [number, number]])),
+    })),
     picks: Object.fromEntries(entries.map((e) => [e.entry_id, { picks: e.squad.map((element, i) => ({ element, position: i + 1 })) }])),
   };
 }

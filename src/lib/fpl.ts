@@ -3,9 +3,10 @@ import { DEMO, ENTRY_ID, FPL_API, FPL_CLASSIC, LEAGUE_ID } from "./config";
 import { compose } from "./compose";
 import { demoBundle, demoHistory } from "./demo";
 import { buildMarket } from "./market";
+import { RECENT_ROUNDS, roundOf } from "./role";
 import { readHistory, readSchedule } from "./season";
 import type {
-  LiveState, Market, PlayerDetails, PlayerLive, RawBootstrap, RawBundle, RawClassicElement, RawGame, RawHistory, RawLeague, RawLive, RawOwnership, RawPicks, RawTransaction,
+  LiveState, Market, PlayerDetails, PlayerLive, RawBootstrap, RawBundle, RawClassicElement, RawGame, RawHistory, RawLeague, RawLive, RawOwnership, RawPicks, RawTransaction, RecentRound,
 } from "./types";
 
 const SEC = 1000;
@@ -13,10 +14,10 @@ const SEC = 1000;
 /* מטמון קטן בזיכרון: כמה טאבים פתוחים לא יכפילו את הבקשות ל-FPL, ובקשות מקבילות מתאחדות לאחת. */
 const cache = new Map<string, { at: number; value: Promise<unknown> }>();
 
-function cached<T>(path: string, ttl: number): Promise<T> {
+function cached<T>(path: string, ttl: number, load = () => fetchJson<T>(path)): Promise<T> {
   const hit = cache.get(path);
   if (hit && Date.now() - hit.at < ttl) return hit.value as Promise<T>;
-  const value = fetchJson<T>(path);
+  const value = load();
   cache.set(path, { at: Date.now(), value });
   value.catch(() => {
     if (cache.get(path)?.value === value) cache.delete(path);
@@ -55,6 +56,15 @@ function getTakers(): Promise<RawClassicElement[]> {
   return mine.value;
 }
 
+/** מי פתח וכמה שיחק במחזורים הקודמים. תוספת בלבד: מחזור שלא נטען פשוט חסר. */
+async function getRecent(gw: number): Promise<RecentRound[]> {
+  const past = Array.from({ length: RECENT_ROUNDS }, (_, i) => gw - RECENT_ROUNDS + i).filter((n) => n >= 1);
+  const rounds = await Promise.all(past.map((n) =>
+    cached<RecentRound>(`recent:${n}`, 60 * 60 * SEC, async () => roundOf(n, await fetchJson<RawLive>(`/event/${n}/live`)))
+      .catch((err: unknown) => { console.error("[recent]", err); return null; })));
+  return rounds.filter((r) => r !== null);
+}
+
 async function loadBundle(): Promise<RawBundle> {
   const [game, bootstrap, league, ownership, tx, setPieces] = await Promise.all([
     cached<RawGame>("/game", 30 * SEC),
@@ -66,8 +76,9 @@ async function loadBundle(): Promise<RawBundle> {
   ]);
   const gw = game.current_event ?? game.next_event ?? 1;
   const entryIds = league.league_entries.flatMap((e) => (e.entry_id === null ? [] : [e.entry_id]));
-  const [live, picks] = await Promise.all([
+  const [live, recent, picks] = await Promise.all([
     cached<RawLive>(`/event/${gw}/live`, 15 * SEC),
+    getRecent(gw),
     Promise.all(
       entryIds.map(async (id) => {
         // לפני הנעילה ההרכבים עוד לא ציבוריים, ואז פשוט אין סגל להציג.
@@ -78,7 +89,7 @@ async function loadBundle(): Promise<RawBundle> {
   ]);
   const byCode = new Map(bootstrap.elements.map((e) => [e.code, e.id]));
   return {
-    game, bootstrap, league, live, ownership, transactions: tx.transactions, picks: Object.fromEntries(picks),
+    game, bootstrap, league, live, recent, ownership, transactions: tx.transactions, picks: Object.fromEntries(picks),
     setPieces: Object.fromEntries(
       setPieces.flatMap((e) => {
         const id = byCode.get(e.code);

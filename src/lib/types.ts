@@ -20,6 +20,8 @@ export interface PlayerLive {
   /** דקות והופעות בהרכב מתחילת העונה. null רק בהדגמה, כשאין נתון. */
   seasonMinutes: number | null;
   starts: number | null;
+  /** חמשת המשחקים האחרונים של הקבוצה שלו, מהישן לחדש */
+  recent: RecentGame[] | null;
   ownerId: number | null;
   /** שחקן בלי בעלים שנעול עד סבב ה-waiver הבא */
   locked: boolean;
@@ -54,6 +56,8 @@ export type DutyKind = "penalties" | "corners" | "freeKicks";
 export interface Duty { kind: DutyKind; order: number; /** הבועט בפועל כרגע */ acting: boolean }
 /** תור הבועטים של קבוצה, מספרי שחקנים לפי הסדר */
 export interface SetPieceTeam { teamId: number; team: string; name: string; penalties: number[]; corners: number[]; freeKicks: number[] }
+
+export interface RecentGame { gw: number; minutes: number; started: boolean }
 
 export interface PointsLine { stat: string; value: number; points: number }
 
@@ -300,7 +304,7 @@ export interface RawStats {
   minutes: number; goals_scored: number; assists: number; clean_sheets: number;
   own_goals: number; goals_conceded: number; penalties_saved: number; penalties_missed: number;
   yellow_cards: number; red_cards: number; saves: number; bonus: number;
-  defensive_contribution: number; total_points: number;
+  defensive_contribution: number; total_points: number; starts: number;
 }
 export interface RawFixtureStat { s: string; h: { element: number; value: number }[]; a: { element: number; value: number }[] }
 export interface RawFixture {
@@ -334,6 +338,9 @@ export interface RawHistory {
 }
 export interface RawTransaction { id: number; entry: number; element_in: number; element_out: number; kind: string; result: string; added: string }
 
+/** מחזור קודם, בקיצור. לפי מספר שחקן: [דקות, פתיחות] */
+export interface RecentRound { gw: number; teams: number[]; players: Record<string, [number, number]> }
+
 export interface RawBundle {
   game: RawGame;
   bootstrap: RawBootstrap;
@@ -345,6 +352,8 @@ export interface RawBundle {
   picks: Record<number, RawPicks>;
   /** לפי מספר שחקן. חסר אם FPL הרגיל לא ענה. */
   setPieces?: Record<number, Partial<Record<DutyKind, number>>>;
+  /** המחזורים שלפני הנוכחי */
+  recent?: RecentRound[];
 }
 
 /** השדות שלוקחים מ-FPL הרגיל, כי ב-Draft הם ריקים */

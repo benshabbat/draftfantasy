@@ -32,6 +32,7 @@ export function compareMetrics(list: { p: PlayerLive; games: PlayerGame[] | unde
     season("per90", "נקודות ל-90 דקות", (s) => s.per90, 1),
     base("minutes", "דקות העונה", (p) => p.seasonMinutes),
     base("starts", "פעמים בהרכב", (p) => p.starts),
+    base("recent", "פתח ב-5 האחרונים", (p) => p.recent && p.recent.filter((g) => g.started).length),
     season("goals", "שערים", (s) => s.goals, 0, (s) => `xG ${s.xg.toFixed(1)}`, field),
     season("assists", "בישולים", (s) => s.assists, 0, (s) => `xA ${s.xa.toFixed(1)}`, field),
     season("sheets", "שער נקי", (s) => s.cleanSheets, 0, undefined, (p) => p.type < 4),

@@ -1,6 +1,7 @@
 import { canPlay } from "./availability";
 import { buildRace, buildUpdates } from "./insights";
 import { ownerMap } from "./ownership";
+import { recentGames, recentShare } from "./role";
 import { dutiesByPlayer, dutyValue, setPieceTeams } from "./set-pieces";
 import { upcomingByTeam } from "./strength";
 import { isRisky, loanedFrom, transferFor } from "./transfers";
@@ -25,10 +26,14 @@ export function buildMarket(raw: RawBundle, entryId: number): Market {
   const transfers = new Map(bootstrap.elements.flatMap((e) => { const t = transferFor(named(e)); return t ? [[e.id, t] as const] : []; }));
   const parents = new Map(bootstrap.elements.flatMap((e) => { const from = loanedFrom(named(e)); return from ? [[e.id, from] as const] : []; }));
   const nextGw = raw.game.next_event;
+  const recent = recentGames(raw);
 
   /** כמה הוא טוב כשהוא משחק, בלי קשר ליריבות */
   const base = (e: RawElement) => {
-    const minutes = Math.min(1, (e.minutes ?? 0) / (games * 90));
+    const season = Math.min(1, (e.minutes ?? 0) / (games * 90));
+    const last = recent(e);
+    // מי שאיבד את המקום או חזר אליו: האחרונים שווים כמו כל העונה
+    const minutes = last?.length ? (season + recentShare(last)) / 2 : season;
     const quality = 0.55 * Number(e.form) + 0.45 * (e.total_points / games) + dutyValue(duties.get(e.id) ?? []) * minutes;
     return { minutes, quality: quality * (0.6 + 0.4 * minutes) };
   };
@@ -40,12 +45,12 @@ export function buildMarket(raw: RawBundle, entryId: number): Market {
 
   /** שלושת המשחקים הבאים, להחלטות על חילופים */
   const rate = (e: RawElement) => {
-    const { minutes, quality } = base(e);
+    const { quality } = base(e);
     const list = (next[e.team] ?? []).slice(0, 3);
     const mean = (pick: (u: Upcoming) => number, empty: number) => (list.length ? list.reduce((n, u) => n + pick(u), 0) / list.length : empty);
     // n: לא כשיר למשחק הקרוב בלבד. אם זה בגלל השאלה, זה כבר נספר ב-worth
     const available = { a: 1, n: list.some((u) => blocked(e, u)) ? 1 : 0.75, d: doubt(e) }[e.status] ?? 0;
-    return { score: quality * mean((u) => worth(e, u), 1) * available, form: Number(e.form), minutes, ease: mean((u) => easeFor(e, u), 0), starts: (e.starts ?? 0) / games };
+    return { score: quality * mean((u) => worth(e, u), 1) * available, form: Number(e.form), ease: mean((u) => easeFor(e, u), 0) };
   };
 
   /** רק המחזור הבא, להרכב. בלי משחק: אפס, שני משחקים: סכום. */
@@ -60,9 +65,6 @@ export function buildMarket(raw: RawBundle, entryId: number): Market {
     const pros: string[] = [];
     const cons: string[] = [];
     if (r.form >= 4) pros.push("בכושר גבוה");
-    if (r.starts >= 0.85) pros.push("פותח קבוע");
-    else if (r.starts < 0.3) cons.push("כמעט לא פותח");
-    else if (r.minutes < 0.6 && r.form >= 3.5) pros.push("משחק יותר לאחרונה");
     if (r.ease >= 0.12) pros.push("משחקים נוחים");
     else if (r.ease <= -0.18) cons.push("משחקים קשים");
     if (e.status === "d") cons.push("בספק");

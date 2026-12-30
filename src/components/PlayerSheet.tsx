@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { readAvailability } from "@/lib/availability";
+import { canPlay, readAvailability } from "@/lib/availability";
 import { fmtAgo, fmtTime, STAT_NAME, STATUS_NAME } from "@/lib/format";
 import { pendingFor } from "@/lib/pending";
+import { roleOf } from "@/lib/role";
 import { DUTY_NAME } from "@/lib/set-pieces";
 import { STAGE_NAME, transferFor } from "@/lib/transfers";
 import type { PlayerLive } from "@/lib/types";
@@ -17,6 +18,7 @@ import { PlayerFull } from "./PlayerFull";
 import { PlayerIcon } from "./PlayerIcon";
 import { PlayerSeason } from "./PlayerSeason";
 import { PosTag } from "./PosTag";
+import { RoleTag } from "./RoleTag";
 import { Lines, Modal } from "./ui";
 
 /** מגירה מהצד במחשב, גיליון מלמטה בטלפון */
@@ -68,6 +70,7 @@ function Details({ p, onMore }: { p: PlayerLive; onMore: () => void }) {
       </header>
 
       <Availability p={p} />
+      <Status p={p} />
 
       <dl className="facts">
         <div><dt>במחזור</dt><dd className="num">{played ? p.points : "–"}</dd></div>
@@ -75,7 +78,6 @@ function Details({ p, onMore }: { p: PlayerLive; onMore: () => void }) {
         <div><dt>העונה</dt><dd className="num">{p.total}</dd></div>
         <div><dt>כושר</dt><dd className="num">{p.form.toFixed(1)}</dd></div>
       </dl>
-      {p.seasonMinutes !== null && <p className="empty">{p.seasonMinutes.toLocaleString("en")} דקות העונה{p.starts !== null && `, ${p.starts} פעמים בהרכב`}.</p>}
 
       {p.opponent && (
         <section>
@@ -111,6 +113,29 @@ function Details({ p, onMore }: { p: PlayerLive; onMore: () => void }) {
         <label className="keep"><input type="checkbox" checked={kept} onChange={() => toggleKeep(p.id)} />לא להציע להחליף אותו בעמוד השוק</label>
       )}
     </div>
+  );
+}
+
+/** האם הוא פותח קבוע, ומה עשה בחמשת המשחקים האחרונים */
+function Status({ p }: { p: PlayerLive }) {
+  const role = roleOf(p);
+  return (
+    <section className="standing">
+      <h3>{role && canPlay(p.status) ? <RoleTag p={p} /> : "כמה הוא משחק"}</h3>
+      <p>
+        {role && `${role.detail}. `}
+        {p.starts !== null && `העונה: ${p.starts} פעמים בהרכב`}{p.seasonMinutes !== null && `, ${p.seasonMinutes.toLocaleString("en")} דקות`}
+      </p>
+      {role && (
+        <ol>
+          {p.recent!.map((g) => (
+            <li key={g.gw} data-on={g.started ? "start" : g.minutes ? "sub" : undefined}>
+              <b className="num">{g.minutes}′</b><small>{g.started ? "פתח" : g.minutes ? "נכנס" : "לא שיחק"}</small><small>מחזור {g.gw}</small>
+            </li>
+          ))}
+        </ol>
+      )}
+    </section>
   );
 }
 

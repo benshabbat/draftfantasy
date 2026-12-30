@@ -1,4 +1,5 @@
 import { effectiveXI, projectSubs } from "./autosub";
+import { recentGames } from "./role";
 import { dutiesByPlayer } from "./set-pieces";
 import { upcomingByTeam } from "./strength";
 import type {
@@ -41,6 +42,7 @@ export function compose(raw: RawBundle, opts: { entryId: number; now: string; de
   }
 
   const duties = dutiesByPlayer(raw);
+  const recent = recentGames(raw);
 
   const buildPlayer = (id: number): PlayerLive => {
     const e = elements.get(id);
@@ -63,6 +65,7 @@ export function compose(raw: RawBundle, opts: { entryId: number; now: string; de
       total: e?.total_points ?? 0,
       seasonMinutes: e?.minutes ?? null,
       starts: e?.starts ?? null,
+      recent: e ? recent(e) : null,
       ownerId: o?.owner ?? null,
       locked: o?.status === "l",
       phase: f ? phaseOf(f) : "none",

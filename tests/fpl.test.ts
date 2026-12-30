@@ -15,6 +15,9 @@ function reply(url: string): unknown {
   if (path === "/league/179546/element-status") return b.ownership;
   if (path === "/draft/league/179546/transactions") return { transactions: b.transactions };
   if (path === "/event/18/live") return b.live;
+  if (/^\/event\/1[3-7]\/live$/.test(path)) {
+    return { elements: { 399: { stats: { minutes: 90, starts: 1 } } }, fixtures: b.live.fixtures.map((x) => ({ ...x, finished: true })) };
+  }
   const m = path.match(/^\/entry\/(\d+)\/event\/18$/);
   return m ? b.picks[Number(m[1])] : undefined;
 }
@@ -33,7 +36,8 @@ describe("טעינה מ-FPL", () => {
     const [a] = await Promise.all([getLiveState(), getLiveState()]);
     expect(a.demo).toBe(false);
     expect(a.duels[0]!.a.score).toBe(11);
-    expect(f).toHaveBeenCalledTimes(17); // 7 כלליות + 10 סגלים
+    expect(f).toHaveBeenCalledTimes(22); // 7 כלליות + 5 מחזורים קודמים + 10 סגלים
+    expect(a.players[399]!.recent!.map((g) => g.gw)).toEqual([13, 14, 15, 16, 17]);
     expect(a.players[399]!.duties.map((d) => d.kind)).toEqual(["corners", "freeKicks"]);
   });
 
@@ -44,6 +48,13 @@ describe("טעינה מ-FPL", () => {
     const s = await getLiveState();
     expect(s.duels[0]!.a.score).toBe(11);
     expect(s.players[399]!.duties).toEqual([]);
+  });
+
+  it("מחזור קודם שלא נטען חסר, והשאר ממשיך", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.stubGlobal("fetch", vi.fn(async (u: string) => (u.endsWith("/event/15/live") ? new Response("", { status: 503 }) : Response.json(reply(u)))));
+    const { getLiveState } = await import("@/lib/fpl");
+    expect((await getLiveState()).players[399]!.recent!.map((g) => g.gw)).toEqual([13, 14, 16, 17]);
   });
 
   it("תקלה לא נשמרת במטמון", async () => {

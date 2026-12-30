@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { DUTIES, DUTY_NAME } from "@/lib/set-pieces";
+import { roleOf } from "@/lib/role";
 import type { Duty, DutyKind, SetPieceTeam } from "@/lib/types";
 import { canPlay } from "@/lib/availability";
 import { useLeague, useOwner, usePlayer } from "@/stores/league-provider";
@@ -10,6 +11,7 @@ import { Icon } from "./icons";
 import { OwnerTag } from "./Owner";
 import { PlayerIcon, PlayerLabel } from "./PlayerIcon";
 import { PosTag } from "./PosTag";
+import { RoleTag } from "./RoleTag";
 import { Segmented } from "./ui";
 
 /** סימון קצר ליד שם: מה הוא בועט ובאיזה מקום בתור. מלא = בועט כרגע. */
@@ -30,11 +32,16 @@ export function SetPieceBoard() {
   const market = useLeague((s) => s.market);
   const pool = useLeague((s) => s.pool);
   const [kind, setKind] = useState<DutyKind | null>(null);
+  const [onlyRegular, setOnlyRegular] = useState(false);
   if (!market) return <p className="empty">טוען את רשימת הבועטים</p>;
   if (!market.setPieces.some((t) => t.penalties.length + t.corners.length + t.freeKicks.length)) {
     return <p className="empty">רשימת הבועטים לא זמינה כרגע. היא מגיעה מ-FPL הרגיל, וננסה שוב בעוד כמה דקות.</p>;
   }
-  const free = market.freeTakers.filter((id) => !kind || pool?.[id]?.duties.some((d) => d.kind === kind && (d.acting || d.order <= 2)));
+  const free = market.freeTakers.filter((id) => {
+    const p = pool?.[id];
+    if (onlyRegular && !(p && canPlay(p.status) && roleOf(p)?.id === "regular")) return false;
+    return !kind || p?.duties.some((d) => d.kind === kind && (d.acting || d.order <= 2));
+  });
 
   return (
     <>
@@ -43,8 +50,15 @@ export function SetPieceBoard() {
         {DUTIES.map((k) => <span key={k}><Icon name={k} />{DUTY_NAME[k]}</span>)}
         <span>תג מלא: בועט כרגע. 2: שני בתור.</span>
       </p>
+      <p className="legend">
+        <span><span className="starts"><i data-on="start" /></span>פתח</span>
+        <span><span className="starts"><i data-on="sub" /></span>נכנס מהספסל</span>
+        <span><span className="starts"><i /></span>לא שיחק</span>
+        <span>5 המשחקים האחרונים, האחרון מימין.</span>
+      </p>
       <section className="picks">
         <h2>פנויים שבועטים</h2>
+        <label className="only"><input type="checkbox" checked={onlyRegular} onChange={() => setOnlyRegular((v) => !v)} />רק מי שפותח קבוע</label>
         {free.length ? <div className="takers">{free.map((id) => <Taker key={id} id={id} kind={kind} />)}</div> : <p className="empty">אין כרגע פנוי כזה.</p>}
       </section>
       <section className="picks">
@@ -62,7 +76,7 @@ function Taker({ id, kind }: { id: number; kind: DutyKind | null }) {
   return (
     <button className="taker" onClick={() => openPlayer(id)}>
       <PlayerIcon player={p} />
-      <span><PlayerLabel player={p} /><small><TeamName team={p.team} />, כושר {p.form.toFixed(1)}</small></span>
+      <span><PlayerLabel player={p} /><small><TeamName team={p.team} />, כושר {p.form.toFixed(1)}</small><RoleTag p={p} withStarts /></span>
       <DutyBadges duties={kind ? p.duties.filter((d) => d.kind === kind) : p.duties} />
     </button>
   );
@@ -93,7 +107,9 @@ function ClubTaker({ id, kind }: { id: number; kind: DutyKind }) {
   return (
     <button onClick={() => openPlayer(id)} data-tone={tone} data-out={out || undefined}
       data-acting={p.duties.some((d) => d.kind === kind && d.acting) || undefined}>
-      <bdi>{p.name}</bdi> <PosTag type={p.type} /> <small>{out ? "לא כשיר" : <OwnerTag ownerId={p.ownerId} />}</small>
+      <span><bdi>{p.name}</bdi> <PosTag type={p.type} /></span>
+      <RoleTag p={p} withStarts />
+      <small><OwnerTag ownerId={p.ownerId} /></small>
     </button>
   );
 }
