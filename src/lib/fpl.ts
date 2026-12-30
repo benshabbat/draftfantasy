@@ -2,9 +2,10 @@ import "server-only";
 import { DEMO, ENTRY_ID, FPL_CLASSIC, LEAGUE_ID } from "./config";
 import { compose } from "./compose";
 import { demoBundle, demoHistory, demoLineups, demoStats, demoTimelines } from "./demo";
-import { loadMatches } from "./espn";
+import { loadMatches, loadShots } from "./espn";
 import { cached, fetchJson, SEC } from "./http";
 import { buildMarket } from "./market";
+import { recapRows, type Recap } from "./recap";
 import { RECENT_ROUNDS, roundOf } from "./role";
 import { buildRound } from "./round";
 import { readHistory, readSchedule } from "./season";
@@ -126,6 +127,21 @@ export async function getRound(gw: number): Promise<Round> {
   }
   const [list, bootstrap, league] = await Promise.all([cached<RawNextFixture[]>(`/event/${gw}/fixtures`, 10 * 60 * SEC), getBootstrap(), getLeague()]);
   return buildRound(gw, list, bootstrap, league, ENTRY_ID);
+}
+
+/** מי הרשים במחזור שהתחיל. players: מי שכבר עזב את הליגה, ולכן לא נמצא במאגר החיפוש. */
+export async function getRecap(gw: number): Promise<{ recap: Recap; players: PlayerLive[] }> {
+  const raw = await bundle();
+  const past = gw !== raw.game.current_event;
+  const live = !past ? raw.live : DEMO ? { elements: {}, fixtures: [] } : await cached<RawLive>(`/event/${gw}/live`, 60 * 60 * SEC);
+  const { shots, missing } = DEMO
+    ? { shots: Object.fromEntries(Object.values(demoStats(raw)).flatMap((m) => m.shooters.flatMap((s) => (s.who.id === null ? [] : [[s.who.id, { shots: s.shots, onTarget: s.onTarget, created: 0 }]])))), missing: 0 }
+    : await loadShots(live, raw.bootstrap);
+  const rows = recapRows(live, shots);
+  const gone = new Set(raw.bootstrap.elements.filter((e) => e.status === "u").map((e) => e.id));
+  const ids = rows.map((r) => r.id).filter((id) => gone.has(id));
+  const { players } = stateOf(raw, ids);
+  return { recap: { gw, over: live.fixtures.length > 0 && live.fixtures.every((f) => f.finished || f.finished_provisional), missing, rows }, players: ids.flatMap((id) => players[id] ?? []) };
 }
 
 /** כל המשחקים של שחקן העונה, ומה נשאר לו. בהדגמה יש היסטוריה רק לשחקן אחד. */

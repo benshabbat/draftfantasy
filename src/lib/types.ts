@@ -391,7 +391,7 @@ export interface RawStats {
   minutes: number; goals_scored: number; assists: number; clean_sheets: number;
   own_goals: number; goals_conceded: number; penalties_saved: number; penalties_missed: number;
   yellow_cards: number; red_cards: number; saves: number; bonus: number;
-  defensive_contribution: number; total_points: number; starts: number; expected_goals: string;
+  defensive_contribution: number; total_points: number; starts: number; expected_goals: string; expected_assists: string;
   tackles: number; clearances_blocks_interceptions: number; recoveries: number;
 }
 export interface RawFixtureStat { s: string; h: { element: number; value: number }[]; a: { element: number; value: number }[] }

@@ -12,16 +12,17 @@ import { PlayerIcon } from "./PlayerIcon";
 import { PosTag } from "./PosTag";
 import { Pending } from "./ui";
 
-/** מעבר בין המחזור הנוכחי לבאים, עד סוף העונה */
+/** מעבר בין כל מחזורי העונה. בהדגמה אין מחזורים קודמים. */
 export function RoundPicker({ value, onChange }: { value: number; onChange: (gw: number) => void }) {
-  const first = useLive((d) => d.gw);
+  const current = useLive((d) => d.gw);
+  const first = useLive((d) => (d.demo ? d.gw : 1));
   const last = useLive((d) => d.lastGw);
   if (last <= first) return null;
   return (
     <nav className="round-picker" aria-label="מעבר בין מחזורים">
       <button onClick={() => onChange(value - 1)} disabled={value <= first}>הקודם</button>
       <select aria-label="מחזור" value={value} onChange={(e) => onChange(Number(e.target.value))}>
-        {Array.from({ length: last - first + 1 }, (_, i) => first + i).map((n) => <option key={n} value={n}>מחזור {n}{n === first ? " (נוכחי)" : ""}</option>)}
+        {Array.from({ length: last - first + 1 }, (_, i) => first + i).map((n) => <option key={n} value={n}>מחזור {n}{n === current ? " (נוכחי)" : ""}</option>)}
       </select>
       <button onClick={() => onChange(value + 1)} disabled={value >= last}>הבא</button>
     </nav>

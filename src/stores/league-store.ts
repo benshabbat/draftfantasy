@@ -2,6 +2,7 @@ import { devtools } from "zustand/middleware";
 import { createStore } from "zustand/vanilla";
 import { diff, type Change } from "@/lib/changes";
 import { MAX_COMPARE } from "@/lib/compare";
+import type { Recap } from "@/lib/recap";
 import { share } from "@/lib/share";
 import type { Lineups, LiveState, Market, NewsState, PlayerDetails, PlayerLive, Round, Stats, Timelines } from "@/lib/types";
 import { settingsStore } from "./settings-store";
@@ -24,6 +25,9 @@ interface LiveSlice {
   /** מחזורים עתידיים שנפתחו. null: לא נטען */
   rounds: Record<number, Round | null>;
   loadRound: (gw: number) => Promise<void>;
+  /** מי הרשים בכל מחזור שנפתח. null: לא נטען */
+  recaps: Record<number, Recap | null>;
+  loadRecap: (gw: number) => Promise<void>;
   dismissToast: (id: string) => void;
 }
 
@@ -82,8 +86,8 @@ export type LeagueStoreApi = ReturnType<typeof createLeagueStore>;
 /** אחרי כמה זמן מוותרים על בקשה. בלי זה, בקשה שנתקעה כשהטלפון ננעל עוצרת את כל העדכונים. */
 const GIVE_UP_MS = 12_000;
 
-async function getJson<T>(url: string): Promise<T> {
-  const res = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(GIVE_UP_MS) });
+async function getJson<T>(url: string, giveUp = GIVE_UP_MS): Promise<T> {
+  const res = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(giveUp) });
   if (!res.ok) throw new Error(`${url} ${res.status}`);
   return (await res.json()) as T;
 }
@@ -157,6 +161,13 @@ export function createLeagueStore(initial: LiveState | null, photos: Record<stri
         loadRound: async (gw) => {
           const fresh = await getJson<Round>(`/api/round/${gw}`).catch(() => get().rounds[gw] ?? null);
           set((s) => ({ rounds: { ...s.rounds, [gw]: fresh } }), false, "round/done");
+        },
+
+        recaps: {},
+        loadRecap: async (gw) => {
+          // הרבה משחקים בבת אחת, אז ממתינים קצת יותר
+          const v = await getJson<{ recap: Recap; players: PlayerLive[] }>(`/api/recap/${gw}`, 25_000).catch(() => null);
+          set((s) => ({ recaps: { ...s.recaps, [gw]: v?.recap ?? s.recaps[gw] ?? null }, ...(v && { pool: { ...s.pool, ...byId(v.players) } }) }), false, "recap/done");
         },
 
         news: null,

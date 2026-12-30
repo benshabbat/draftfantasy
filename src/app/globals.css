@@ -427,11 +427,12 @@ kbd { font-family: inherit; font-size: .78rem; opacity: .75; }
 .match details .owned { margin-top: .5rem; }
 
 /* ---------- הרכבים ---------- */
-.narrow-only { display: none; }
+.narrow-only { display: none; } .wide-only { margin-top: .8rem; }
 .matches-title { padding-top: .8rem; }
 .round-picker { display: flex; gap: .4rem; width: fit-content; margin-top: .8rem; }
 .round-picker button, .round-picker select { min-height: 2.6rem; padding: .35rem 1rem; border: 0; border-radius: 99px; background: var(--panel); color: var(--text); box-shadow: var(--lift); font: inherit; font-weight: 500; }
 .round-picker select { border-inline-end: .8rem solid transparent; font-weight: 700; cursor: pointer; } .round-picker button:hover:not(:disabled) { background: var(--raise); } .round-picker button:disabled { opacity: .45; cursor: default; }
+.recap { padding-top: .8rem; } .recap-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); gap: .8rem; align-items: start; margin-top: 1rem; }
 .round-facts { display: flex; flex-wrap: wrap; gap: .8rem 2.2rem; margin-top: 1.2rem; } .round-facts dt { color: var(--mute); font-size: .88rem; } .round-facts dd { margin: .1rem 0 0; font-weight: 700; }
 .pitchside { padding-top: .8rem; } .pitchside .strip { margin-bottom: 1rem; }
 .xi-hint { margin-top: .8rem; color: var(--mute); font-size: .9rem; }
@@ -836,7 +837,7 @@ dialog[open]::backdrop { opacity: 1; }
 @media (max-width: 1080px) {
   .split { grid-template-columns: minmax(0, 1fr); }
   .round > .panel { order: -1; }
-  .narrow-only { display: block; margin-top: .8rem; } .narrow-only > .panel { margin-top: .8rem; padding-inline: .8rem; } .narrow-only .standings :is(th, td) { padding-inline: .2rem; } .rivals[data-view="table"] > :is(.picker, .stage) { display: none; } .narrow-only .segmented { display: flex; } .narrow-only button { flex: 1; text-align: center; }
+  .wide-only { display: none; } .narrow-only { display: block; margin-top: .8rem; } .narrow-only > .panel { margin-top: .8rem; padding-inline: .8rem; } .narrow-only .standings :is(th, td) { padding-inline: .2rem; } .rivals[data-view="table"] > :is(.picker, .stage) { display: none; } .narrow-only .segmented { display: flex; } .narrow-only button { flex: 1; text-align: center; }
   .pitchside[data-view="games"] > .panel, .pitchside[data-view="feed"] > div { display: none; }
   .stage { grid-template-columns: minmax(0, 1fr); }
   .pitch { min-height: 29rem; }
