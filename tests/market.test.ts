@@ -111,7 +111,7 @@ describe("מעברים", () => {
     expect(sorted[0]!.stage).toBe("official");
     expect(sorted.at(-1)!.stage).toBe("stays");
     const quiet = TRANSFERS.filter((t) => groupOf(t) === "quiet").map((t) => t.name);
-    expect(quiet).toEqual(expect.arrayContaining(["Roberto Fernández", "Ronald Araújo", "Malo Gusto"]));
+    expect(quiet).toEqual(expect.arrayContaining(["Ivan Toney", "Ronald Araújo", "Malo Gusto"]));
     expect(TRANSFERS.filter((t) => groupOf(t) === "in").every((t) => t.dir === "in")).toBe(true);
   });
   it("מקושר לשחקן הנכון ב-FPL", () => {
