@@ -97,8 +97,9 @@ export function demoBundle(elapsed = sinceFirstVisit()): RawBundle {
     ownership: {
       element_status: elements.map((e) => ({ element: e.id, owner: owner.get(e.id) ?? null, status: D.LOCKED.includes(e.id) ? "l" : "a" })),
     },
-    transactions: rows(D.MOVES, "~").map((r) => ({
-      id: Number(r[0]), entry: Number(r[1]), element_out: Number(r[2]), element_in: Number(r[3]), kind: r[4]!, result: "a", added: r[5]!,
+    transactions: rows(D.MOVES.replaceAll("\n", ""), "~").map((r) => ({
+      id: Number(r[0]), entry: Number(r[1]), element_out: Number(r[2]), element_in: Number(r[3]), event: 18, kind: r[4]!, result: r[5]!,
+      index: r[6] ? Number(r[6]) : null, added: r[7]!,
     })),
     setPieces: Object.fromEntries(
       D.SET_PIECES.split(" ").map((r) => {

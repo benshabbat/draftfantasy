@@ -1,4 +1,5 @@
 import { effectiveXI, projectSubs } from "./autosub";
+import { movedAt } from "./moves";
 import { recentGames } from "./role";
 import { dutiesByPlayer } from "./set-pieces";
 import { upcomingByTeam } from "./strength";
@@ -178,11 +179,13 @@ export function compose(raw: RawBundle, opts: { entryId: number; now: string; de
     .slice(0, 8)
     .map((p) => p.id);
 
+  const at = movedAt(raw);
   const moves: Move[] = raw.transactions
     .filter((t) => t.result === "a")
-    .sort((x, y) => y.added.localeCompare(x.added) || y.id - x.id)
+    .map((t) => ({ t, at: at(t) }))
+    .sort((x, y) => Date.parse(y.at) - Date.parse(x.at) || y.t.id - x.t.id)
     .slice(0, 20)
-    .map((t) => {
+    .map(({ t, at }) => {
       const e = league.league_entries.find((x) => x.entry_id === t.entry);
       return {
         id: t.id,
@@ -194,7 +197,7 @@ export function compose(raw: RawBundle, opts: { entryId: number; now: string; de
         inId: t.element_in,
         inName: player(t.element_in).name,
         kind: t.kind === "w" ? "waiver" : "free",
-        at: t.added,
+        at,
       };
     });
 

@@ -5,6 +5,7 @@ const PATHS = {
   matches: <><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" /><path d="M3.5 10h17M8 3v4M16 3v4" /></>,
   rivals: <path d="M4 20V11M10 20V4M16 20v-6M21 20H3" />,
   news: <path d="M7 7h13l-3.5-3.5M17 17H4l3.5 3.5" />,
+  moves: <path d="M8 20V4L4.5 7.5M16 4v16l3.5-3.5" />,
   search: <><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></>,
   bell: <><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z" /><path d="M10 20.5h4" /></>,
   star: <path d="m12 3.8 2.5 5.2 5.7.8-4.1 4 1 5.6-5.1-2.7-5.1 2.7 1-5.6-4.1-4 5.7-.8z" />,

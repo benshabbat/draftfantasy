@@ -1,5 +1,6 @@
 import { canPlay, readAvailability } from "./availability";
 import { UPDATED, WINDOW } from "./january";
+import { movedAt } from "./moves";
 import type { Transfer } from "./transfers";
 import type { Pos, RaceRow, RawBundle, RawElement, Update } from "./types";
 
@@ -13,10 +14,11 @@ type Owners = Map<number, number | null>;
 export function buildUpdates(raw: RawBundle, owner: Owners, transfers: Map<number, Transfer>): Update[] {
   const out: Update[] = [];
   const nameOf = new Map(raw.bootstrap.elements.map((e) => [e.id, e.web_name]));
-  const accepted = raw.transactions.filter((t) => t.result === "a");
+  const when = movedAt(raw);
+  const accepted = raw.transactions.filter((t) => t.result === "a").map((t) => ({ ...t, at: when(t) }));
   const ms = (iso?: string | null) => (iso ? Date.parse(iso) : 0);
   // "עכשיו" לפי הנתון האחרון, כדי שגם צילום מצב ישן ייראה נכון
-  const now = Math.max(0, ...accepted.map((t) => ms(t.added)), ...raw.bootstrap.elements.map((e) => ms(e.news_added)));
+  const now = Math.max(0, ...accepted.map((t) => ms(t.at)), ...raw.bootstrap.elements.map((e) => ms(e.news_added)));
   const isRecent = (iso?: string | null) => now - ms(iso) <= RECENT;
 
   for (const e of raw.bootstrap.elements) {
@@ -44,8 +46,8 @@ export function buildUpdates(raw: RawBundle, owner: Owners, transfers: Map<numbe
     if ((e.added ?? "") >= WINDOW.opens.slice(0, 10)) out.push({ ...base, id: `new-${e.id}`, kind: "new", at: e.added ?? null, text: "נוסף עכשיו ל-FPL" });
   }
 
-  for (const t of accepted.filter((x) => isRecent(x.added))) {
-    out.push({ id: `claim-${t.id}`, kind: "claim", playerId: t.element_in, ownerId: t.entry, at: t.added, text: `נלקח במקום \u2068${nameOf.get(t.element_out) ?? "?"}\u2069` });
+  for (const t of accepted.filter((x) => isRecent(x.at))) {
+    out.push({ id: `claim-${t.id}`, kind: "claim", playerId: t.element_in, ownerId: t.entry, at: t.at, text: `נלקח במקום \u2068${nameOf.get(t.element_out) ?? "?"}\u2069` });
   }
   return out.sort((a, b) => (b.at ?? "").localeCompare(a.at ?? "")).slice(0, MAX);
 }

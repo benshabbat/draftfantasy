@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useLeague, useLive } from "@/stores/league-provider";
 import { BenchOrder } from "./BenchOrder";
 import { DuelPitch } from "./DuelPitch";
@@ -25,7 +26,7 @@ export function RivalsView() {
               { id: "table", label: "טבלה", content: <><h2>אם המחזור נגמר עכשיו</h2><LeagueTable /></> },
               { id: "bench", label: "ספסל", content: duel ? <><h2>מי עולה מהספסל</h2><BenchOrder duel={duel} /></> : null },
               { id: "squads", label: "כשירות", content: <><h2>מה חדש בשני הסגלים</h2><UpdateList owners={duel ? [duel.a.entryId, duel.b.entryId] : []} empty="אין פציעות, מעברים או חילופים בסגלים האלה." /></> },
-              { id: "moves", label: "חילופים", content: <><h2>חילופים אחרונים בליגה</h2><Moves /></> },
+              { id: "moves", label: "חילופים", content: <><h2>חילופים אחרונים בליגה</h2><Moves /><Link className="more" href="/moves">לכל החילופים והבקשות</Link></> },
               { id: "stakes", label: "מה עוד", content: duel ? <Stakes duel={duel} /> : null },
             ]}
           />

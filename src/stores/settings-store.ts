@@ -18,6 +18,10 @@ interface Settings {
   /** מתי ראיתי את העדכונים לאחרונה, והביקור שלפניו. מה שחדש ממנו מסומן. */
   seenAt: string | null;
   newSince: string | null;
+  /** החילוף האחרון שראיתי, לפי המספר שלו, ומה היה האחרון לפני הביקור הזה. מה שאחריו מסומן כחדש. */
+  movesSeen: number | null;
+  movesBefore: number | null;
+  movesAt: number;
   theme: ThemeId;
   /** ההעדפות כבר נקראו מהדפדפן */
   loaded: boolean;
@@ -27,6 +31,7 @@ interface Settings {
   setNotify: (on: boolean) => void;
   setFilter: (f: Filter) => void;
   markSeen: () => void;
+  markMoves: (last: number) => void;
 }
 
 const toggle = (list: number[], id: number) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
@@ -41,6 +46,9 @@ export const settingsStore = createStore<Settings>()(
       filter: "all",
       seenAt: null,
       newSince: null,
+      movesSeen: null,
+      movesBefore: null,
+      movesAt: 0,
       theme: DEFAULT_THEME,
       loaded: false,
       setTheme: (theme) => set({ theme }),
@@ -53,13 +61,18 @@ export const settingsStore = createStore<Settings>()(
         const sameVisit = s.seenAt !== null && now - Date.parse(s.seenAt) < VISIT_MS;
         return { seenAt: new Date(now).toISOString(), newSince: sameVisit ? s.newSince : s.seenAt };
       }),
+      markMoves: (last) => set((s) => {
+        const now = Date.now();
+        return { movesAt: now, movesSeen: last, movesBefore: now - s.movesAt < VISIT_MS ? s.movesBefore : s.movesSeen };
+      }),
     }),
     {
       name: "draftfantasy",
       version: 1,
       storage: createJSONStorage(() => localStorage),
       skipHydration: true,
-      partialize: ({ watch, keep, notify, filter, seenAt, newSince, theme }) => ({ watch, keep, notify, filter, seenAt, newSince, theme }),
+      partialize: ({ watch, keep, notify, filter, seenAt, newSince, movesSeen, movesBefore, movesAt, theme }) =>
+        ({ watch, keep, notify, filter, seenAt, newSince, movesSeen, movesBefore, movesAt, theme }),
       onRehydrateStorage: () => () => settingsStore.setState({ loaded: true }),
     },
   ),

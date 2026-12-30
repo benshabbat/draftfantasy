@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, ViewTransition } from "react";
 import { fmtClock } from "@/lib/format";
+import { newMoves } from "@/lib/moves";
 import { useLeague } from "@/stores/league-provider";
 import { settingsStore, useSettings } from "@/stores/settings-store";
 import { Icon } from "./icons";
@@ -14,6 +15,7 @@ const NAV = [
   { href: "/", label: "העימות", icon: "duel" },
   { href: "/matches", label: "משחקים", icon: "matches" },
   { href: "/rivals", label: "יריבים", icon: "rivals" },
+  { href: "/moves", label: "חילופים", icon: "moves" },
   { href: "/market", label: "שוק", icon: "market" },
   { href: "/transfers", label: "מעברים", icon: "news" },
 ] as const;
@@ -38,7 +40,7 @@ export function Header() {
             {NAV.map((n) => (
               <Link key={n.href} href={n.href} aria-current={path === n.href ? "page" : undefined}>
                 {path === n.href && <ViewTransition name="nav-pill" share="nav-pill" default="none"><i className="nav-pill" /></ViewTransition>}
-                <Icon name={n.icon} /><span>{n.label}</span>{n.href === "/transfers" && path !== n.href && <NewCount />}
+                <Icon name={n.icon} /><span>{n.label}</span>{path !== n.href && (n.href === "/transfers" ? <NewUpdates /> : n.href === "/moves" && <NewMoves />)}
               </Link>
             ))}
           </nav>
@@ -57,11 +59,18 @@ export function Header() {
   );
 }
 
-/** כמה עדכונים נוספו מאז הביקור האחרון בעמוד המעברים */
-function NewCount() {
+/** כמה עדכונים נוספו מאז הביקור האחרון בעמוד המעברים. חילופים נספרים בעמוד שלהם. */
+function NewUpdates() {
   const seenAt = useSettings((s) => s.seenAt);
-  const count = useLeague((s) => (seenAt ? s.market?.updates.filter((u) => u.at !== null && u.at > seenAt).length ?? 0 : 0));
+  const count = useLeague((s) => (seenAt ? s.market?.updates.filter((u) => u.kind !== "claim" && u.at !== null && u.at > seenAt).length ?? 0 : 0));
   return count > 0 ? <b className="badge" aria-label={`${count} עדכונים חדשים`}>{count}</b> : null;
+}
+
+/** כמה חילופים בוצעו בליגה מאז הביקור האחרון בעמוד החילופים */
+function NewMoves() {
+  const seen = useSettings((s) => s.movesSeen);
+  const count = useLeague((s) => newMoves(s.market?.rounds ?? [], seen));
+  return count > 0 ? <b className="badge" aria-label={`${count} חילופים חדשים`}>{count}</b> : null;
 }
 
 function Status() {

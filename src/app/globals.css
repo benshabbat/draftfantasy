@@ -329,11 +329,36 @@ kbd { font-family: inherit; font-size: .78rem; opacity: .75; }
 .table [data-me] { color: var(--mine); }
 .moves li { padding: .6rem 0; }
 .moves li + li { border-top: 1px solid var(--line); }
-.moves span { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+.moves li > span { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
 .moves [data-me] strong { color: var(--mine); }
 .moves p { color: var(--mute); }
 .moves .in { color: var(--text); font-weight: 500; }
 .moves p { display: flex; flex-wrap: wrap; gap: .1rem .45rem; margin-top: .15rem; }
+
+/* ---------- חילופים ו-waiver ---------- */
+.round-sum { margin-top: .9rem; }
+.split.round { padding-top: 1.3rem; }
+.round h2 { font-size: 1.25rem; }
+/* כל כרטיס בגובה שלו, אז העמודות מתמלאות בלי חורים */
+.round .cards { display: block; columns: 24rem; column-gap: .9rem; margin-bottom: 0; }
+.round .card { display: inline-block; width: 100%; margin-bottom: .9rem; }
+.round .panel > header { display: flex; justify-content: space-between; align-items: center; gap: .8rem; }
+.round .panel h2 { color: var(--mine); }
+.round .card > header strong { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; }
+.round .card > header i { font-size: .8rem; font-weight: 700; border-radius: 99px; padding: .08rem .65rem; background: var(--raise); }
+.claims { margin-top: .3rem; }
+.claims li { padding: .6rem 0; }
+.claims li + li { border-top: 1px solid var(--line); }
+.claims p { display: flex; flex-wrap: wrap; align-items: center; gap: .15rem .45rem; margin: 0; font-size: 1rem; color: var(--mute); }
+.claims b { font-weight: 500; }
+.claims .in { color: var(--text); font-weight: 700; }
+.claims small { display: flex; flex-wrap: wrap; align-items: center; gap: .1rem .45rem; margin-top: .2rem; }
+.claims em { font-style: normal; font-weight: 700; color: var(--live); }
+.claims button:hover bdi { text-decoration: underline; text-underline-offset: 4px; }
+.round details { border-top: 1px solid var(--line); padding-top: .6rem; }
+.round summary { cursor: pointer; color: var(--mute); font-size: .9rem; width: fit-content; }
+.round summary:hover { color: var(--text); }
+.quiet { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .8rem; margin-top: .3rem; color: var(--mute); }
 
 /* ---------- משחקים ---------- */
 .page { padding-top: .8rem; }
@@ -741,7 +766,7 @@ dialog[open]::backdrop { opacity: 1; }
 }
 @media (max-width: 1080px) {
   .split { grid-template-columns: minmax(0, 1fr); }
-  .pitchside[data-live] > .panel { order: -1; }
+  .pitchside[data-live] > .panel, .round > .panel { order: -1; }
   .stage { grid-template-columns: minmax(0, 1fr); }
   .pitch { min-height: 29rem; }
   .top-in { gap: .8rem; }
@@ -762,6 +787,7 @@ dialog[open]::backdrop { opacity: 1; }
   .top nav { position: fixed; z-index: 10; bottom: calc(.7rem + env(safe-area-inset-bottom)); inset-inline: .8rem; border-radius: 22px; padding: .35rem; background: var(--raise); box-shadow: 0 10px 30px var(--shade); }
   .top nav a { flex: 1; flex-direction: column; gap: .05rem; padding: .4rem .2rem .35rem; font-size: .78rem; border-radius: 17px; }
   .top nav .icon { display: block; width: 1.35rem; height: 1.35rem; }
+  .top nav a > .badge { position: absolute; top: .15rem; inset-inline-end: calc(50% - 1.5rem); }
   .nav-pill { border-radius: 17px; }
   [data-theme="night"] .nav-pill { background: var(--line-2); }
   .strip { margin-inline: -.8rem; padding-inline: .8rem; }

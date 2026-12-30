@@ -1,5 +1,6 @@
 import { canPlay } from "./availability";
 import { buildRace, buildUpdates } from "./insights";
+import { buildRounds } from "./moves";
 import { ownerMap } from "./ownership";
 import { recentGames, recentShare } from "./role";
 import { dutiesByPlayer, dutyValue, setPieceTeams } from "./set-pieces";
@@ -94,6 +95,7 @@ export function buildMarket(raw: RawBundle, entryId: number): Market {
     transferIds: Object.fromEntries([...transfers].map(([id, t]) => [t.name, id])),
     updates: buildUpdates(raw, owner, transfers),
     race: buildRace(raw, owner),
+    rounds: buildRounds(raw),
     setPieces: setPieceTeams(raw).map(({ acting: _, ...t }) => t),
     freeTakers: active.filter((e) => isFree(e) && (canPlay(e.status) || e.status === "n") && dutyValue(duties.get(e.id) ?? []) > 0)
       .map((e) => ({ id: e.id, score: rate(e).score })).sort((a, b) => b.score - a.score).map((x) => x.id),

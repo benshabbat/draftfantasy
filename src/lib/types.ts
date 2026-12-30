@@ -171,6 +171,28 @@ export interface Move {
   at: string;
 }
 
+/** done: בוצע. taken: מישהו לקח את השחקן קודם. spare: בקשת גיבוי שכבר לא נדרשה. */
+export type ClaimResult = "done" | "taken" | "spare" | "other";
+/** בקשת waiver או לקיחה של שחקן פנוי, ומה יצא מזה */
+export interface Claim {
+  id: number;
+  entryId: number;
+  kind: Move["kind"];
+  inId: number;
+  outId: number;
+  at: string;
+  result: ClaimResult;
+  /** ב-taken: מי לקח אותו קודם */
+  takenBy: number | null;
+}
+/** כל מה שקרה לקראת מחזור אחד */
+export interface MoveRound {
+  gw: number;
+  /** מתי סבב ה-waiver רץ, או ירוץ */
+  waivers: string | null;
+  claims: Claim[];
+}
+
 export interface Upcoming {
   gw: number; opponent: string; home: boolean; kickoff: string | null;
   /** כמה המשחק נוח: חיובי נוח, שלילי קשה. בנפרד לשוער והגנה ולקישור והתקפה. */
@@ -222,6 +244,8 @@ export interface Market {
   updates: Update[];
   /** תור ה-waiver, הראשון בתור ראשון */
   race: RaceRow[];
+  /** הבקשות והחילופים של כל הליגה לפי מחזור, המאוחר ראשון */
+  rounds: MoveRound[];
   setPieces: SetPieceTeam[];
   /** פנויים שבועטים עכשיו או שניים בתור, הכי משתלם ראשון */
   freeTakers: number[];
@@ -358,7 +382,19 @@ export interface RawHistory {
   }[];
   fixtures: { event: number | null; opponent: number; is_home: boolean; kickoff_time: string | null }[];
 }
-export interface RawTransaction { id: number; entry: number; element_in: number; element_out: number; kind: string; result: string; added: string }
+export interface RawTransaction {
+  id: number; entry: number; element_in: number; element_out: number;
+  /** המחזור שהחילוף תקף ממנו */
+  event: number;
+  /** w: בקשת waiver, f: שחקן פנוי */
+  kind: string;
+  /** a: אושר. di: השחקן שביקשו כבר נלקח. do: מי שהיה אמור לצאת כבר יצא. */
+  result: string;
+  /** מתי נשלח. ב-waiver זה לפני שהסבב רץ. */
+  added: string;
+  /** הסדר שבו FPL עבר על הבקשות בסבב. ריק בשחקן פנוי. */
+  index?: number | null;
+}
 
 /** מחזור קודם, בקיצור. לפי מספר שחקן: [דקות, פתיחות] */
 export interface RecentRound { gw: number; teams: number[]; players: Record<string, [number, number]> }
