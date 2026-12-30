@@ -296,7 +296,8 @@ export const HISTORY_PLAYER = 249;
 export const HISTORY = "1|78|1|8|1|0|1|2|3|0|37|0|2|1|0.45|0.09|CRY (H) 2-0~2|69|1|2|0|0|0|0|3|1|6|2|1|0|1.48|0.00|BOU (A) 1-1~3|90|1|2|0|0|0|0|4|2|7|0|4|0|0.38|0.02|MUN (H) 2-2~4|90|1|2|0|0|1|0|2|0|5|1|1|0|0.67|0.03|TOT (A) 0-0~5|90|1|6|1|0|1|0|5|0|28|2|3|0|0.52|0.01|IPS (H) 1-0~6|85|1|6|1|0|0|0|3|2|24|3|0|0|0.90|0.01|HUL (A) 2-2~7|90|1|2|0|0|0|0|1|2|11|1|0|0|0.30|0.00|CHE (H) 0-2~8|90|1|2|0|0|0|0|6|2|11|5|0|1|0.38|0.01|ARS (A) 2-0~9|79|1|9|1|0|1|3|2|0|31|1|1|0|1.29|0.21|NEW (A) 0-1~10|90|1|16|2|1|0|3|4|1|59|2|2|0|0.92|0.10|COV (H) 3-1~11|68|1|2|0|0|0|0|5|3|3|4|0|1|0.12|0.00|BRE (A) 4-0~12|90|1|2|0|0|0|0|5|1|3|1|4|0|0.16|0.02|LIV (H) 1-1~13|81|1|5|0|1|0|0|1|2|11|0|1|0|0.86|0.00|AVL (A) 2-1~14|90|1|8|1|0|0|2|0|2|26|0|0|0|0.81|0.01|FUL (H) 2-2~15|62|1|2|0|0|0|0|0|2|7|0|0|0|0.00|0.00|BHA (A) 2-1~16|90|1|2|0|0|0|0|1|2|0|1|0|0|0.11|0.00|NFO (A) 2-1~17|90|1|2|0|0|0|0|1|2|-2|0|1|0|0.65|0.01|SUN (H) 0-2~18|11|0|1|0|0|0|0|0|0|3|0|0|0|0.00|0.00|MCI (H) 0-0";
 
 /** משחק~סוג|דקה|קבוצה ב-ESPN|טקסט|שחקנים. אירועים אמיתיים מ-29.12, עד הרגע שבו צולמה ההדגמה. */
-export const TIMELINE = `176~penalty---scored|5|357|Dominic Calvert-Lewin (Leeds United) converts the penalty with a right footed shot to the high centre of the goal.|Dominic Calvert-Lewin
+export const TIMELINE = `176~penalty-given|3|306|handball|Matt Crooks
+176~penalty---scored|5|357|Dominic Calvert-Lewin (Leeds United) converts the penalty with a right footed shot to the high centre of the goal.|Dominic Calvert-Lewin
 176~yellow-card|25|306|Sorba Thomas (Hull City) is shown the yellow card for a bad foul.|Sorba Thomas
 176~goal|37|357|James Justin (Leeds United) right footed shot from very close range to the bottom left corner.|James Justin
 176~goal---header|40|357|Nico Elvedi (Leeds United) header from the centre of the box to the top left corner. Assisted by Sean Longstaff with a cross following a corner.|Nico Elvedi;Sean Longstaff

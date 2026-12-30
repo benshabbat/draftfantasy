@@ -106,7 +106,7 @@ export interface MatchEvent {
   side: "h" | "a";
 }
 
-export type TimelineKind = "goal" | "penalty" | "own" | "penMissed" | "yellow" | "red" | "secondYellow" | "sub";
+export type TimelineKind = "goal" | "penalty" | "own" | "penMissed" | "penGiven" | "yellow" | "red" | "secondYellow" | "sub";
 /** id הוא null כשלא הצלחנו לזהות את השחקן ב-FPL */
 export interface TimelineWho { id: number | null; name: string }
 export interface TimelineEvent {
@@ -118,7 +118,7 @@ export interface TimelineEvent {
   /** בשער עצמי: הקבוצה שהרוויחה */
   side: "h" | "a";
   who: TimelineWho;
-  /** המבשל, מי שיצא בחילוף, או השוער שעצר את הפנדל */
+  /** המבשל, מי שיצא בחילוף, השוער שעצר את הפנדל, או מי שסחט אותו */
   other: TimelineWho | null;
   how: string | null;
   otherHow: string | null;
