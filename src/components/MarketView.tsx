@@ -83,6 +83,7 @@ function HotCard({ h }: { h: HotPick }) {
   const p = usePlayer(h.rec.id);
   const out = usePlayer(h.out);
   const openPlayer = useLeague((s) => s.openPlayer);
+  const setCompare = useLeague((s) => s.setCompare);
   if (!p || !out) return null;
   return (
     <li className="card">
@@ -98,18 +99,20 @@ function HotCard({ h }: { h: HotPick }) {
           ? <>לפניך בתור, ואולי גם {h.ahead.length > 1 ? "צריכים" : "צריך"} את העמדה: {h.ahead.map((id) => <ManagerName key={id} entryId={id} />)}</>
           : p.locked ? "אפשר לקחת רק ב-waiver. אף אחד לפניך לא חסר בעמדה הזאת." : "אף אחד לפניך בתור לא חסר בעמדה הזאת."}
       </p>
+      <button className="ghost" onClick={() => setCompare([p.id, out.id])}>השוואה ל-<bdi>{out.name}</bdi></button>
     </li>
   );
 }
 
 function PickTitle({ p }: { p: PlayerLive }) {
-  return <span className="pick-name"><PlayerLabel player={p} /><small><TeamName team={p.team} />, כושר {p.form.toFixed(1)}, {p.total} נק&apos; העונה</small></span>;
+  return <span className="pick-name"><PlayerLabel player={p} /><small><TeamName team={p.team} />, כושר {p.form.toFixed(1)}, {p.total} נק&apos;</small></span>;
 }
 
 function PickTags({ rec, p }: { rec: Recommendation; p: PlayerLive }) {
   return (
     <span className="tags">
       <DutyBadges duties={p.duties} />
+      {p.seasonMinutes !== null && <i data-plain>{p.seasonMinutes.toLocaleString("en")} דק&apos; העונה</i>}
       {rec.pros.map((x) => <i key={x}>{x}</i>)}
       {rec.cons.map((x) => <i key={x} data-con>{x}</i>)}
     </span>

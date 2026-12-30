@@ -1,7 +1,8 @@
 "use client";
 
+import { useState } from "react";
 import { readAvailability } from "@/lib/availability";
-import { fmtAgo, fmtTime, signed, STAT_NAME, STATUS_NAME } from "@/lib/format";
+import { fmtAgo, fmtTime, STAT_NAME, STATUS_NAME } from "@/lib/format";
 import { pendingFor } from "@/lib/pending";
 import { DUTY_NAME } from "@/lib/set-pieces";
 import { STAGE_NAME, transferFor } from "@/lib/transfers";
@@ -12,21 +13,37 @@ import { TeamName } from "./Crest";
 import { Icon } from "./icons";
 import { NextFixtures } from "./NextFixtures";
 import { OwnerTag } from "./Owner";
+import { PlayerFull } from "./PlayerFull";
 import { PlayerIcon } from "./PlayerIcon";
 import { PlayerSeason } from "./PlayerSeason";
 import { PosTag } from "./PosTag";
-import { Modal } from "./ui";
+import { Lines, Modal } from "./ui";
 
 /** מגירה מהצד במחשב, גיליון מלמטה בטלפון */
 export function PlayerSheet() {
   const player = usePlayer(useLeague((s) => s.playerId));
   const close = useLeague((s) => s.closePlayer);
-  return <Modal open={player !== undefined} onClose={close} className="sheet" label={player?.name}>{player && <Details p={player} />}</Modal>;
+  // לפי המספר, כדי שמעבר לשחקן אחר לא ישאיר את החלון המלא פתוח
+  const [fullId, setFullId] = useState<number | null>(null);
+  const full = player !== undefined && fullId === player.id;
+  const closeFull = () => setFullId(null);
+  return (
+    <>
+      <Modal open={player !== undefined} onClose={() => { closeFull(); close(); }} className="sheet" label={player?.name}>
+        {player && <Details p={player} onMore={() => setFullId(player.id)} />}
+      </Modal>
+      <Modal open={full} onClose={closeFull} className="full" label={player && `כל המשחקים של ${player.name}`}>
+        {full && <PlayerFull p={player} onClose={closeFull} />}
+      </Modal>
+    </>
+  );
 }
 
-function Details({ p }: { p: PlayerLive }) {
+function Details({ p, onMore }: { p: PlayerLive; onMore: () => void }) {
   const { owner, tone } = useOwner(p.ownerId);
   const close = useLeague((s) => s.closePlayer);
+  const compare = useLeague((s) => s.compare);
+  const setCompare = useLeague((s) => s.setCompare);
   const watched = useSettings((s) => s.watch.includes(p.id));
   const toggleWatch = useSettings((s) => s.toggleWatch);
   const kept = useSettings((s) => s.keep.includes(p.id));
@@ -38,6 +55,7 @@ function Details({ p }: { p: PlayerLive }) {
     <div>
       <div className="sheet-tools">
         <button className="icon-btn" onClick={close} aria-label="סגירה" autoFocus><Icon name="close" /></button>
+        <button className="watch-btn" onClick={() => setCompare([...compare, p.id])}><Icon name="compare" />השוואה</button>
         <button className="watch-btn" aria-pressed={watched} onClick={() => toggleWatch(p.id)}><Icon name="star" filled={watched} />{watched ? "במעקב" : "מעקב"}</button>
       </div>
       <header>
@@ -53,9 +71,11 @@ function Details({ p }: { p: PlayerLive }) {
 
       <dl className="facts">
         <div><dt>במחזור</dt><dd className="num">{played ? p.points : "–"}</dd></div>
+        <div><dt>דקות</dt><dd className="num">{played ? p.minutes : "–"}</dd></div>
         <div><dt>העונה</dt><dd className="num">{p.total}</dd></div>
         <div><dt>כושר</dt><dd className="num">{p.form.toFixed(1)}</dd></div>
       </dl>
+      {p.seasonMinutes !== null && <p className="empty">{p.seasonMinutes.toLocaleString("en")} דקות העונה{p.starts !== null && `, ${p.starts} פעמים בהרכב`}.</p>}
 
       {p.opponent && (
         <section>
@@ -71,7 +91,7 @@ function Details({ p }: { p: PlayerLive }) {
         <section><h3>מה עוד יכול להשתנות</h3><Lines label="מה עוד יכול להשתנות" items={pending.map((x) => ({ key: x.kind, points: x.points, text: x.text }))} /></section>
       )}
 
-      <PlayerSeason p={p} />
+      <PlayerSeason p={p} onMore={onMore} />
 
       {p.duties.length > 0 && (
         <section>
@@ -119,14 +139,5 @@ function Reports({ p }: { p: PlayerLive }) {
         <p key={i.id}><a href={i.url} target="_blank" rel="noreferrer" dir="ltr" lang="en">{i.title}</a> <small>{i.source}{i.at && `, ${fmtAgo(i.at)}`}</small></p>
       ))}
     </section>
-  );
-}
-
-function Lines({ items, label }: { items: { key: string; text: React.ReactNode; points: number }[]; label: string }) {
-  if (!items.length) return null;
-  return (
-    <dl className="lines" aria-label={label}>
-      {items.map((x) => <div key={x.key}><dt>{x.text}</dt><dd dir="ltr" data-down={x.points < 0 || undefined}>{signed(x.points)}</dd></div>)}
-    </dl>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
+import { signed } from "@/lib/format";
 
 /** בחירה אחת מתוך כמה כפתורים */
 export function Segmented<T extends string | number | null>({ label, options, value, onChange }: {
@@ -33,4 +34,14 @@ export function Modal({ open, onClose, className, label, children }: {
 /** טקסט ביניים: טוען, או תקלה עם ניסיון חוזר */
 export function Pending({ error, loading, failed, retry }: { error: boolean; loading: string; failed: string; retry?: () => void }) {
   return <p className="empty">{error ? <>{failed} {retry && <button className="link" onClick={retry}>לנסות שוב</button>}</> : loading}</p>;
+}
+
+/** שורות של טקסט ונקודות, עם סימן */
+export function Lines({ items, label }: { items: { key: string; text: ReactNode; points: number }[]; label: string }) {
+  if (!items.length) return null;
+  return (
+    <dl className="lines" aria-label={label}>
+      {items.map((x) => <div key={x.key}><dt>{x.text}</dt><dd dir="ltr" data-down={x.points < 0 || undefined}>{signed(x.points)}</dd></div>)}
+    </dl>
+  );
 }

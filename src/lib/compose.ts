@@ -61,6 +61,8 @@ export function compose(raw: RawBundle, opts: { entryId: number; now: string; de
       newsAt: e?.news ? e.news_added ?? null : null,
       form: Number(e?.form ?? 0),
       total: e?.total_points ?? 0,
+      seasonMinutes: e?.minutes ?? null,
+      starts: e?.starts ?? null,
       ownerId: o?.owner ?? null,
       locked: o?.status === "l",
       phase: f ? phaseOf(f) : "none",

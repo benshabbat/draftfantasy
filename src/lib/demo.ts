@@ -1,5 +1,5 @@
 import * as D from "./demo-data";
-import { RULES } from "./rules";
+import { pointsOf } from "./season";
 import type { NewsItem, Pos, RawBundle, RawExplain, RawFixture, RawFixtureStat, RawHistory, RawStats } from "./types";
 
 const rows = (s: string, sep: string | RegExp) => s.split(sep).map((r) => r.split("|"));
@@ -105,29 +105,32 @@ export function demoBundle(elapsed = sinceFirstVisit()): RawBundle {
   };
 }
 
-/** פירוט ניקוד לפי החוקים. באתר האמיתי הוא מגיע מוכן מ-FPL. */
+/** פירוט הניקוד. באתר האמיתי הוא מגיע מוכן מ-FPL. */
 function explain(s: Partial<RawStats>, type: Pos): RawExplain[number][0] {
-  const lines: [string, number, number][] = [
-    ["minutes", s.minutes ?? 0, (s.minutes ?? 0) >= RULES.fullGame ? 2 : 1],
-    ["goals_scored", s.goals_scored ?? 0, (s.goals_scored ?? 0) * RULES.goal[type]],
-    ["assists", s.assists ?? 0, (s.assists ?? 0) * RULES.assist],
-    ["saves", s.saves ?? 0, Math.floor((s.saves ?? 0) / 3)],
-    ["goals_conceded", s.goals_conceded ?? 0, type <= 2 ? -Math.floor((s.goals_conceded ?? 0) / 2) : 0],
-    ["yellow_cards", s.yellow_cards ?? 0, -(s.yellow_cards ?? 0)],
-    ["bonus", s.bonus ?? 0, s.bonus ?? 0],
-  ];
-  return lines.filter(([, , pts]) => pts !== 0).map(([stat, value, points]) => ({ name: stat, stat, value, points }));
+  return pointsOf({
+    minutes: s.minutes ?? 0, goals: s.goals_scored ?? 0, assists: s.assists ?? 0, saves: s.saves ?? 0, conceded: s.goals_conceded ?? 0,
+    yellow: s.yellow_cards ?? 0, bonus: s.bonus ?? 0, cleanSheet: 0, penSaved: 0, penMissed: 0, ownGoals: 0, red: 0, defActions: 0,
+  }, type).map((l) => ({ ...l, name: l.stat }));
 }
 
 export const demoNews = (): Omit<NewsItem, "players">[] =>
   D.NEWS.map(([sourceId, source, title, url, at]) => ({ id: url, sourceId, source, title, url, at }));
 
-export const demoHistory = (id: number): RawHistory => ({
-  history: id !== D.HISTORY_PLAYER ? [] : rows(D.HISTORY, "~").map((r) => {
-    const [event, minutes, starts, total_points, goals_scored, assists, clean_sheets, bonus, defensive_contribution] = r.slice(0, 9).map(Number) as number[];
-    return {
-      event: event!, minutes: minutes!, starts: starts!, total_points: total_points!, goals_scored: goals_scored!, assists: assists!, clean_sheets: clean_sheets!,
-      bonus: bonus!, defensive_contribution: defensive_contribution!, saves: 0, expected_goals: r[9]!, expected_assists: r[10]!, detail: r[11]!,
-    };
-  }),
-});
+export function demoHistory(id: number): RawHistory {
+  const { bootstrap } = demoBundle(0);
+  const team = bootstrap.elements.find((e) => e.id === id)?.team;
+  return {
+    fixtures: Object.entries(bootstrap.fixtures ?? {}).flatMap(([gw, list]) =>
+      list.filter((f) => f.team_h === team || f.team_a === team)
+        .map((f) => ({ event: Number(gw), opponent: f.team_h === team ? f.team_a : f.team_h, is_home: f.team_h === team, kickoff_time: f.kickoff_time }))),
+    history: id !== D.HISTORY_PLAYER ? [] : rows(D.HISTORY, "~").map((r) => {
+      const [event, minutes, starts, total_points, goals_scored, assists, clean_sheets, bonus, defensive_contribution, goals_conceded, bps, clearances_blocks_interceptions, recoveries, tackles] =
+        r.slice(0, 14).map(Number) as [number, number, number, number, number, number, number, number, number, number, number, number, number, number];
+      return {
+        event, minutes, starts, total_points, goals_scored, assists, clean_sheets, bonus, defensive_contribution, goals_conceded, bps,
+        clearances_blocks_interceptions, recoveries, tackles, saves: 0, yellow_cards: 0, red_cards: 0, own_goals: 0, penalties_saved: 0, penalties_missed: 0,
+        expected_goals: r[14]!, expected_assists: r[15]!, detail: r[16]!,
+      };
+    }),
+  };
+}

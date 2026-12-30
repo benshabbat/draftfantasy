@@ -9,4 +9,5 @@ export const RULES = {
   /** כמה פעולות הגנה צריך בשביל 2 נקודות. שוער לא מקבל. */
   defActions: { 1: 0, 2: 10, 3: 12, 4: 12 } as Record<Pos, number>,
   defPoints: 2,
+  penSaved: 5, penMissed: -2, ownGoal: -2, yellow: -1, red: -3,
 } as const;

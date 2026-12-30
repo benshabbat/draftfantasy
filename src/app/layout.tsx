@@ -5,6 +5,7 @@ import "@fontsource/ibm-plex-sans-hebrew/400.css";
 import "@fontsource/ibm-plex-sans-hebrew/500.css";
 import "@fontsource/ibm-plex-sans-hebrew/700.css";
 import "./globals.css";
+import { Compare } from "@/components/Compare";
 import { Header } from "@/components/Header";
 import { LeagueEffects } from "@/components/LeagueEffects";
 import { PlayerSheet } from "@/components/PlayerSheet";
@@ -54,6 +55,7 @@ async function League({ children }: { children: ReactNode }) {
       <LeagueEffects />
       <Header />
       <main><ViewTransition>{children}</ViewTransition></main>
+      <Compare />
       <PlayerSheet />
       <Search />
       <Toasts />

@@ -17,6 +17,9 @@ export interface PlayerLive {
   newsAt: string | null;
   form: number;
   total: number;
+  /** דקות והופעות בהרכב מתחילת העונה. null רק בהדגמה, כשאין נתון. */
+  seasonMinutes: number | null;
+  starts: number | null;
   ownerId: number | null;
   /** שחקן בלי בעלים שנעול עד סבב ה-waiver הבא */
   locked: boolean;
@@ -222,6 +225,17 @@ export interface PlayerGame {
   gw: number; opponent: string; home: boolean; score: string;
   minutes: number; started: boolean; points: number; goals: number; assists: number; cleanSheet: number; bonus: number;
   saves: number; defActions: number; xg: number; xa: number;
+  conceded: number; yellow: number; red: number; ownGoals: number; penSaved: number; penMissed: number; bps: number;
+  tackles: number; recoveries: number;
+  /** הרחקות, חסימות וחטיפות */
+  clearances: number;
+}
+
+/** כל מה שהחלון המלא של שחקן צריך */
+export interface PlayerDetails {
+  games: PlayerGame[];
+  /** כל המשחקים שנשארו העונה */
+  schedule: Upcoming[];
 }
 
 export type PlayerIdentity = Pick<PlayerLive, "id" | "code" | "name" | "team" | "type">;
@@ -308,7 +322,10 @@ export interface RawHistory {
     /** למשל "CRY (H) 2-0" */
     detail: string; event: number; minutes: number; starts: number; total_points: number; goals_scored: number; assists: number;
     clean_sheets: number; bonus: number; saves: number; defensive_contribution: number; expected_goals: string; expected_assists: string;
+    goals_conceded: number; yellow_cards: number; red_cards: number; own_goals: number; penalties_saved: number; penalties_missed: number; bps: number;
+    tackles: number; recoveries: number; clearances_blocks_interceptions: number;
   }[];
+  fixtures: { event: number | null; opponent: number; is_home: boolean; kickoff_time: string | null }[];
 }
 export interface RawTransaction { id: number; entry: number; element_in: number; element_out: number; kind: string; result: string; added: string }
 

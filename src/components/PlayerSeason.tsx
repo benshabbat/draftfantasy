@@ -1,51 +1,65 @@
 "use client";
 
+import { useState } from "react";
 import { summarize, type Season } from "@/lib/season";
-import type { PlayerGame, PlayerLive } from "@/lib/types";
+import type { PlayerGame, PlayerLive, Pos } from "@/lib/types";
 import { useLeague } from "@/stores/league-provider";
 import { Crest } from "./Crest";
+import { GameStory } from "./GameStory";
 
 const LAST = 8;
 
-/** העונה של השחקן: משחקים אחרונים, מספרים, ומה הם אומרים */
-export function PlayerSeason({ p }: { p: PlayerLive }) {
-  const games = useLeague((s) => s.history[p.id]);
-  const demo = useLeague((s) => s.data?.demo ?? false);
-  if (games === undefined) return <section><h3>העונה שלו</h3><p className="empty">טוען משחקים</p></section>;
-  if (!games?.length) {
-    return <section><h3>העונה שלו</h3><p className="empty">{demo ? "בהדגמה יש פירוט רק ל-Barry. בנתונים חיים הוא מופיע לכל שחקן." : games ? "עוד לא שיחק העונה." : "הפירוט לא נטען. אפשר לסגור ולפתוח שוב."}</p></section>;
-  }
-  const s = summarize(games, p.type);
+/** תקציר העונה בכרטיס: משחקים אחרונים ומה הם אומרים. הפירוט המלא בחלון נפרד. */
+export function PlayerSeason({ p, onMore }: { p: PlayerLive; onMore: () => void }) {
+  const d = useLeague((s) => s.details[p.id]);
   return (
-    <>
-      <section><h3>המשחקים האחרונים <small>האחרון מימין</small></h3><Bars games={games.slice(-LAST)} /></section>
-      <section>
-        <h3>העונה שלו</h3>
-        <Insight s={s} />
-        <dl className="season">{cells(s, p).map(([label, value, extra]) => <div key={label}><dt>{label}</dt><dd><b className="num">{value}</b>{extra && <small>{extra}</small>}</dd></div>)}</dl>
-      </section>
-    </>
+    <section>
+      <h3>המשחקים האחרונים {!!d?.games.length && <small>האחרון מימין</small>}</h3>
+      {d?.games.length ? <><Recent games={d.games.slice(-LAST)} type={p.type} /><Insight s={summarize(d.games, p.type)} /></> : <NoGames id={p.id} />}
+      <button className="solid more-btn" onClick={onMore}>כל המשחקים והדקות</button>
+    </section>
+  );
+}
+
+/** למה אין משחקים להציג */
+export function NoGames({ id }: { id: number }) {
+  const d = useLeague((s) => s.details[id]);
+  const demo = useLeague((s) => s.data?.demo ?? false);
+  return (
+    <p className="empty">
+      {d === undefined ? "טוען משחקים" : d === null ? "הפירוט לא נטען. אפשר לסגור ולפתוח שוב." : demo ? "בהדגמה יש היסטוריה רק ל-Barry. בנתונים חיים היא מופיעה לכל שחקן." : "עוד לא שיחק העונה."}
+    </p>
+  );
+}
+
+/** המספרים של העונה */
+export function SeasonGrid({ games, type }: { games: PlayerGame[]; type: Pos }) {
+  return (
+    <dl className="season">
+      {cells(summarize(games, type), type).map(([label, value, extra]) => <div key={label}><dt>{label}</dt><dd><b className="num">{value}</b>{extra && <small>{extra}</small>}</dd></div>)}
+    </dl>
   );
 }
 
 const one = (n: number) => n.toFixed(1);
 
-function cells(s: Season, p: PlayerLive): [label: string, value: string | number, extra?: string][] {
-  return [
-    ["ממוצע למשחק", one(s.average)],
-    ["5 אחרונים", one(s.last5)],
-    ["ממוצע בבית", one(s.home)],
-    ["ממוצע בחוץ", one(s.away)],
-    ["פתח בהרכב", s.starts, `מתוך ${s.played} ששיחק`],
-    ["דקות למשחק", s.played ? Math.round(s.minutes / s.played) : 0],
-    ...(p.type === 1 ? [["הצלות", s.saves] as [string, number]] : [
-      ["שערים", s.goals, `xG ${one(s.xg)}`] as [string, number, string],
-      ["בישולים", s.assists, `xA ${one(s.xa)}`] as [string, number, string],
-      ["פעולות הגנה", s.defHits, "משחקים עם 2 נק'"] as [string, number, string],
-    ]),
-    ...(p.type <= 3 ? [["שער נקי", s.cleanSheets] as [string, number]] : []),
+type Cell = [label: string, value: string | number, extra?: string];
+
+function cells(s: Season, type: Pos): Cell[] {
+  const list: (Cell | false)[] = [
+    ["דקות", s.minutes.toLocaleString("en"), `${s.played ? Math.round(s.minutes / s.played) : 0} למשחק`],
+    ["שיחק", s.played, `${s.starts} בהרכב`],
+    ["נק' למשחק", one(s.average), `${one(s.per90)} ל-90 דק'`],
+    ["5 אחרונים", one(s.last5), "נק' למשחק"],
+    ["בית", one(s.home), `${one(s.away)} בחוץ`],
+    type > 1 && ["שערים", s.goals, `xG ${one(s.xg)}`],
+    type > 1 && ["בישולים", s.assists, `xA ${one(s.xa)}`],
+    type < 4 && ["שער נקי", s.cleanSheets],
+    type === 1 && ["הצלות", s.saves],
+    type > 1 && ["פעולות הגנה", s.defHits, "משחקים עם 2 נק'"],
     ["בונוס", s.bonus],
   ];
+  return list.filter((c) => c !== false);
 }
 
 /** משפט אחד על מה שהמספרים מראים, רק כשהפער ברור */
@@ -59,22 +73,26 @@ function Insight({ s }: { s: Season }) {
   return text ? <p className="insight">{text}</p> : null;
 }
 
-function Bars({ games }: { games: PlayerGame[] }) {
+/** עמודה לכל משחק. לחיצה מסבירה מה הוא עשה בו. */
+function Recent({ games, type }: { games: PlayerGame[]; type: Pos }) {
+  const [gw, setGw] = useState<number | null>(null);
   const top = Math.max(6, ...games.map((g) => g.points));
+  const picked = games.find((g) => g.gw === gw) ?? games.at(-1)!;
   return (
-    <ol className="bars">
-      {games.map((g) => {
-        const did = [g.goals && `${g.goals} שערים`, g.assists && `${g.assists} בישולים`, g.bonus && `${g.bonus} בונוס`].filter(Boolean).join(", ");
-        const text = `מחזור ${g.gw}, ${g.home ? "בבית" : "בחוץ"} מול ${g.opponent}, ${g.score}. ${g.minutes} דקות, ${g.points} נקודות${did ? `, ${did}` : ""}`;
-        return (
-          <li key={`${g.gw}${g.opponent}`} title={text} aria-label={text} data-off={g.minutes === 0 || undefined}>
+    <>
+      <div className="bars" role="group" aria-label="בחירת משחק">
+        {games.map((g) => (
+          <button key={`${g.gw}${g.opponent}`} aria-pressed={g === picked} onClick={() => setGw(g.gw)} data-off={g.minutes === 0 || undefined}
+            aria-label={`מחזור ${g.gw}, ${g.home ? "בבית" : "בחוץ"} מול ${g.opponent}, ${g.minutes} דקות, ${g.points} נקודות`}>
             <b className="num">{g.minutes ? g.points : "–"}</b>
             <i style={{ height: `${(Math.max(0, g.points) / top) * 100}%` }} data-high={g.points >= 6 || undefined} />
             <Crest team={g.opponent} />
             <small>{g.home ? "בית" : "חוץ"}</small>
-          </li>
-        );
-      })}
-    </ol>
+            <small><bdi>{g.minutes}′</bdi></small>
+          </button>
+        ))}
+      </div>
+      <GameStory g={picked} type={type} heading />
+    </>
   );
 }

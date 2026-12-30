@@ -36,17 +36,21 @@ function Palette() {
   const pool = useLeague((s) => s.pool);
   const poolError = useLeague((s) => s.poolError);
   const data = useLeague((s) => s.data);
+  const comparing = useLeague((s) => s.searchFor === "compare");
+  const compare = useLeague((s) => s.compare);
+  const setCompare = useLeague((s) => s.setCompare);
   const openPlayer = useLeague((s) => s.openPlayer);
+  const pick = (id: number) => (comparing ? setCompare([...compare, id]) : openPlayer(id));
   const selectDuel = useLeague((s) => s.selectDuel);
   const close = useLeague((s) => s.closeSearch);
   const router = useRouter();
 
   const managers = data?.managers ?? {};
   const all = Object.values({ ...pool, ...data?.players });
-  const people = Object.entries(managers)
+  const people = comparing ? [] : Object.entries(managers)
     .filter(([, m]) => !m.isMe && matchRank({ name: m.manager.split(" ")[0]!, fullName: m.manager }, query) !== null)
     .map(([id, m]) => ({ entryId: Number(id), ...m }));
-  const players = searchPlayers(all, query);
+  const players = searchPlayers(comparing ? all.filter((p) => !compare.includes(p.id)) : all, query);
 
   const goManager = (entryId: number) => {
     const duel = data?.duels.find((d) => d.a.entryId === entryId || d.b.entryId === entryId);
@@ -54,7 +58,7 @@ function Palette() {
     close();
     router.push("/rivals");
   };
-  const actions = [...people.map((m) => () => goManager(m.entryId)), ...players.map((p) => () => openPlayer(p.id))];
+  const actions = [...people.map((m) => () => goManager(m.entryId)), ...players.map((p) => () => pick(p.id))];
   const active = Math.min(at, actions.length - 1);
 
   const onKey = (e: KeyboardEvent<HTMLInputElement>) => {
@@ -71,7 +75,7 @@ function Palette() {
     <div>
       <label>
         <Icon name="search" />
-        <input autoFocus type="text" dir="auto" value={query} onKeyDown={onKey} placeholder="שם של שחקן או מנג'ר, בעברית או באנגלית"
+        <input autoFocus type="text" dir="auto" value={query} onKeyDown={onKey} placeholder={comparing ? "את מי להוסיף להשוואה?" : "שם של שחקן או מנג'ר, בעברית או באנגלית"}
           onChange={(e) => { setQ(e.target.value); setAt(0); }}
           role="combobox" aria-expanded={actions.length > 0} aria-controls="search-results" aria-activedescendant={actions.length ? `hit-${active}` : undefined} aria-label="חיפוש" />
         <button className="icon-btn" onClick={close} aria-label="סגירה"><Icon name="close" /></button>
@@ -85,7 +89,7 @@ function Palette() {
         {players.map((p, k) => {
           const i = people.length + k;
           return (
-            <li key={p.id} id={`hit-${i}`} role="option" aria-selected={i === active} onClick={() => openPlayer(p.id)} onPointerMove={() => setAt(i)}>
+            <li key={p.id} id={`hit-${i}`} role="option" aria-selected={i === active} onClick={() => pick(p.id)} onPointerMove={() => setAt(i)}>
               <PlayerIcon player={p} /><PlayerLabel player={p} /><small><TeamName team={p.team} />, {p.total} נק&apos; העונה</small>
               <OwnerTag ownerId={p.ownerId} locked={p.locked} />
             </li>

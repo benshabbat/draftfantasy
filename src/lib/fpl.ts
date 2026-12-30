@@ -3,9 +3,9 @@ import { DEMO, ENTRY_ID, FPL_API, FPL_CLASSIC, LEAGUE_ID } from "./config";
 import { compose } from "./compose";
 import { demoBundle, demoHistory } from "./demo";
 import { buildMarket } from "./market";
-import { readHistory } from "./season";
+import { readHistory, readSchedule } from "./season";
 import type {
-  LiveState, Market, PlayerGame, PlayerLive, RawBootstrap, RawBundle, RawClassicElement, RawGame, RawHistory, RawLeague, RawLive, RawOwnership, RawPicks, RawTransaction,
+  LiveState, Market, PlayerDetails, PlayerLive, RawBootstrap, RawBundle, RawClassicElement, RawGame, RawHistory, RawLeague, RawLive, RawOwnership, RawPicks, RawTransaction,
 } from "./types";
 
 const SEC = 1000;
@@ -119,9 +119,11 @@ export async function getMarket(): Promise<{ market: Market; players: PlayerLive
   return { market, players: ids.flatMap((id) => players[id] ?? []) };
 }
 
-/** כל המשחקים של שחקן העונה. בהדגמה יש רק דוגמה אחת. */
-export const getHistory = async (id: number): Promise<PlayerGame[]> =>
-  readHistory(DEMO ? demoHistory(id) : await cached<RawHistory>(`/element-summary/${id}`, 5 * 60 * SEC));
+/** כל המשחקים של שחקן העונה, ומה נשאר לו. בהדגמה יש היסטוריה רק לשחקן אחד. */
+export async function getDetails(id: number): Promise<PlayerDetails> {
+  const [raw, { bootstrap }] = await Promise.all([DEMO ? demoHistory(id) : cached<RawHistory>(`/element-summary/${id}`, 5 * 60 * SEC), getNameIndex()]);
+  return { games: readHistory(raw), schedule: readSchedule(raw, bootstrap) };
+}
 
 export async function getNameIndex(): Promise<Pick<RawBundle, "bootstrap" | "ownership">> {
   if (DEMO) return demoBundle();

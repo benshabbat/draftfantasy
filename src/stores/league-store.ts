@@ -1,8 +1,9 @@
 import { devtools } from "zustand/middleware";
 import { createStore } from "zustand/vanilla";
 import { diff, type Change } from "@/lib/changes";
+import { MAX_COMPARE } from "@/lib/compare";
 import { share } from "@/lib/share";
-import type { LiveState, Market, NewsState, PlayerGame, PlayerLive } from "@/lib/types";
+import type { LiveState, Market, NewsState, PlayerDetails, PlayerLive } from "@/lib/types";
 import { settingsStore } from "./settings-store";
 
 /* ---------- נתונים חיים ---------- */
@@ -27,10 +28,12 @@ interface NewsSlice {
 /* ---------- חיפוש ---------- */
 interface SearchSlice {
   searchOpen: boolean;
+  /** מה לעשות עם מי שנבחר: לפתוח כרטיס, או להוסיף להשוואה */
+  searchFor: "open" | "compare";
   /** כל שחקני הליגה האנגלית. נטענים רק כשפותחים את החיפוש. */
   pool: Record<number, PlayerLive> | null;
   poolError: boolean;
-  openSearch: () => void;
+  openSearch: (goal?: "open" | "compare") => void;
   closeSearch: () => void;
   loadPool: () => Promise<void>;
 }
@@ -47,9 +50,9 @@ interface MarketSlice {
 /* ---------- מצב המסך ---------- */
 interface UiSlice {
   playerId: number | null;
-  /** המשחקים של שחקנים שנפתח להם כרטיס. null: לא נטען */
-  history: Record<number, PlayerGame[] | null>;
-  loadHistory: (id: number) => Promise<void>;
+  /** פירוט לשחקנים שנפתח להם כרטיס. null: לא נטען */
+  details: Record<number, PlayerDetails | null>;
+  loadDetails: (id: number) => Promise<void>;
   duelId: string | null;
   newsQuery: string;
   /** התוצאה הגדולה על המסך, אז אין צורך בקטנה שבכותרת */
@@ -58,6 +61,9 @@ interface UiSlice {
   openPlayer: (id: number) => void;
   closePlayer: () => void;
   selectDuel: (id: string) => void;
+  /** השחקנים בחלון ההשוואה. ריק: סגור. */
+  compare: number[];
+  setCompare: (ids: number[]) => void;
   setNewsQuery: (q: string) => void;
 }
 
@@ -124,10 +130,11 @@ export function createLeagueStore(initial: LiveState | null, photos: Record<stri
         refreshNews: () => load<NewsState>("/api/news", "newsError", (v, s) => ({ news: s.news ? share(s.news, v) : v })),
 
         searchOpen: false,
+        searchFor: "open",
         pool: null,
         poolError: false,
-        openSearch: () => {
-          set({ searchOpen: true, playerId: null }, false, "search/open");
+        openSearch: (searchFor = "open") => {
+          set({ searchOpen: true, searchFor, playerId: null }, false, "search/open");
           void get().loadPool();
         },
         closeSearch: () => set({ searchOpen: false }, false, "search/close"),
@@ -148,14 +155,20 @@ export function createLeagueStore(initial: LiveState | null, photos: Record<stri
         setScoreVisible: (scoreVisible) => { if (get().scoreVisible !== scoreVisible) set({ scoreVisible }, false, "ui/scoreVisible"); },
         openPlayer: (playerId) => {
           set({ playerId, searchOpen: false }, false, "ui/openPlayer");
-          void get().loadHistory(playerId);
+          void get().loadDetails(playerId);
         },
-        history: {},
-        loadHistory: async (id) => {
-          const games = await getJson<PlayerGame[]>(`/api/players/${id}`).catch(() => get().history[id] ?? null);
-          set((s) => ({ history: { ...s.history, [id]: games } }), false, "player/history");
+        details: {},
+        loadDetails: async (id) => {
+          const fresh = await getJson<PlayerDetails>(`/api/players/${id}`).catch(() => get().details[id] ?? null);
+          set((s) => ({ details: { ...s.details, [id]: fresh } }), false, "player/details");
         },
         closePlayer: () => set({ playerId: null }, false, "ui/closePlayer"),
+        compare: [],
+        setCompare: (ids) => {
+          const compare = [...new Set(ids)].slice(0, MAX_COMPARE);
+          set({ compare, searchOpen: false, playerId: null }, false, "ui/compare");
+          for (const id of compare) if (!get().details[id]) void get().loadDetails(id);
+        },
         selectDuel: (duelId) => set({ duelId }, false, "ui/selectDuel"),
         setNewsQuery: (newsQuery) => set({ newsQuery }, false, "ui/newsQuery"),
         };

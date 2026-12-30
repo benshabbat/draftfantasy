@@ -128,7 +128,7 @@ export function Watching() {
     return (
       <div className="empty">
         <p>שחקנים שתסמן בכוכב יופיעו כאן, גם אם הם פנויים או של יריב.</p>
-        <button className="ghost" onClick={openSearch}>חיפוש שחקן</button>
+        <button className="ghost" onClick={() => openSearch()}>חיפוש שחקן</button>
       </div>
     );
   }

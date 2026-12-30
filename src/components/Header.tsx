@@ -43,7 +43,7 @@ export function Header() {
             ))}
           </nav>
           <div className="top-tools">
-            <button className="search-btn" onClick={openSearch}><Icon name="search" /><span>חיפוש שחקן</span><kbd dir="ltr">Ctrl K</kbd></button>
+            <button className="search-btn" onClick={() => openSearch()}><Icon name="search" /><span>חיפוש שחקן</span><kbd dir="ltr">Ctrl K</kbd></button>
             <ThemePicker />
             <NotifyButton />
             <Status />

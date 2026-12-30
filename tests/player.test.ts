@@ -4,7 +4,7 @@ import { diff } from "@/lib/changes";
 import { compose } from "@/lib/compose";
 import { demoBundle, demoHistory } from "@/lib/demo";
 import { passes } from "@/lib/ownership";
-import { readHistory, summarize } from "@/lib/season";
+import { pointsOf, readHistory, readSchedule, resultOf, storyOf, summarize } from "@/lib/season";
 
 describe("הודעות הכשירות של FPL", () => {
   it.each([
@@ -31,6 +31,31 @@ describe("העונה של שחקן", () => {
     const s = summarize(games, 4);
     expect(s).toMatchObject({ played: 18, starts: 17, goals: 7, assists: 2, defHits: 0 });
     expect(s.last5).toBeCloseTo(3);
+    expect(s.minutes).toBe(1433);
+    expect(s.per90).toBeCloseTo((79 / 1433) * 90);
+  });
+  it("ניצחון והפסד לפי הצד שלו, כי התוצאה נכתבת מארחת קודם", () => {
+    expect([1, 2, 7, 8, 9].map((gw) => resultOf(games[gw - 1]!))).toEqual(["win", "draw", "loss", "loss", "win"]);
+  });
+  it("הפירוט מסתכם בדיוק לניקוד הרשמי, בכל אחד מ-18 המשחקים", () => {
+    for (const g of games) expect(pointsOf(g, 4).reduce((n, l) => n + l.points, 0)).toBe(g.points);
+  });
+  it("הסבר על משחק: מה עשה, ומה כמעט קרה", () => {
+    expect(storyOf(games[1]!, 4)).toEqual(["פתח בהרכב ושיחק 69 דקות.", "הגיע למצבים טובים (\u2066xG\u00a01.48\u2069) ולא כבש.", "3 פעולות הגנה (2 הרחקות, חסימות וחטיפות, חילוץ כדור)."]);
+    expect(storyOf(games[9]!, 4).slice(0, 3)).toEqual(["שיחק את כל המשחק.", "כבש 2 שערים.", "בישל שער."]);
+    expect(storyOf(games[17]!, 4)).toEqual(["נכנס מהספסל ושיחק 11 דקות."]);
+    expect(storyOf({ ...games[0]!, minutes: 0 }, 4)).toEqual(["לא שיחק."]);
+  });
+  it("מגן: פעולות הגנה, שער נקי וספיגות נספרים לפי העמדה", () => {
+    const g = { ...games[0]!, minutes: 90, goals: 0, bonus: 0, cleanSheet: 0, conceded: 3, defActions: 11, tackles: 3, clearances: 8, recoveries: 5, yellow: 1 };
+    expect(pointsOf(g, 2).map((l) => [l.stat, l.points])).toEqual([["minutes", 2], ["defensive_contribution", 2], ["goals_conceded", -1], ["yellow_cards", -1]]);
+    expect(storyOf(g, 2)).toContain("11 פעולות הגנה (3 תיקולים, 8 הרחקות, חסימות וחטיפות), ולכן קיבל 2 נקודות.");
+    expect(storyOf({ ...g, defActions: 9 }, 2).some((x) => x.endsWith("חסרה לו אחת ל-2 נקודות."))).toBe(true);
+  });
+  it("לוח המשחקים שנשאר, לפי הסדר", () => {
+    const list = readSchedule(demoHistory(249), demoBundle(0).bootstrap);
+    expect(list[0]).toMatchObject({ gw: 19, opponent: "LEE", home: false });
+    expect(list.map((x) => x.gw)).toEqual([...list.map((x) => x.gw)].sort((a, b) => a - b));
   });
 });
 
