@@ -8,19 +8,19 @@ interface Props {
   kind: "player" | "club";
   code?: number;
   local?: string;
-  alternate?: string;
-  children: ReactNode;
+  alternates?: (string | undefined)[];
+  children?: ReactNode;
 }
 
-/** קובץ אישי קודם ל-FPL, אחריו מקור חלופי אם קיים ולבסוף האיור. */
-export function FootballImage({ kind, code, local, alternate, children }: Props) {
+/** קובץ אישי קודם ל-FPL. רק כשיש כשל עוברים למקור הבא, ולבסוף לאיור. */
+export function FootballImage({ kind, code, local, alternates = [], children }: Props) {
   const [failed, setFailed] = useState<string[]>([]);
   const player = kind === "player";
   const remote = code && Number.isSafeInteger(code) && code > 0
     ? player ? `${CDN}/photos/players/110x140/${code}.png` : `${CDN}/badges/${code}.svg`
     : undefined;
-  const src = [local, remote, alternate].find((url) => url && !failed.includes(url));
-  if (!src) return children;
+  const src = [local, remote, ...alternates].find((url) => url && !failed.includes(url));
+  if (!src) return children ?? null;
 
   const fail = () => setFailed((prev) => prev.includes(src) ? prev : [...prev, src]);
   // תמונה מה-HTML הראשוני עלולה להיכשל עוד לפני ש-React חיבר את onError.

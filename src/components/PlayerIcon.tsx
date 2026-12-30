@@ -1,5 +1,6 @@
 "use client";
 
+import { playerPhotos } from "@/lib/player-photos";
 import { fold } from "@/lib/text";
 import type { PlayerIdentity } from "@/lib/types";
 import { useLeague, usePlayer } from "@/stores/league-provider";
@@ -10,7 +11,7 @@ import { Shirt } from "./Shirt";
 export function PlayerIcon({ player: p }: { player: PlayerIdentity }) {
   const photo = useLeague((s) => s.photos[p.id] ?? s.photos[fold(p.name)]);
   return (
-    <FootballImage kind="player" code={p.code} local={photo}>
+    <FootballImage kind="player" code={p.code} local={photo} alternates={playerPhotos(p.code)}>
       <Shirt team={p.team} type={p.type} />
     </FootballImage>
   );

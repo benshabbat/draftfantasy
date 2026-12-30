@@ -7,6 +7,7 @@ import { compose } from "@/lib/compose";
 import { espnBadge } from "@/lib/crests";
 import { demoBundle } from "@/lib/demo";
 import { TRANSFERS } from "@/lib/january";
+import { playerPhotos } from "@/lib/player-photos";
 import { LeagueStoreProvider } from "@/stores/league-provider";
 
 const initial = compose(demoBundle(0), { entryId: 716077, now: "2026-12-29T20:36:00Z" });
@@ -27,6 +28,34 @@ describe("תמונות שחקנים וסמלי קבוצות", () => {
     expect(render(icon, { ...photos, 399: "/players/399.webp" })).toContain('src="/players/399.webp"');
     expect(render(icon, photos)).toContain('src="/players/Cherki.png"');
     expect(render(crest, photos)).toContain('src="/teams/MCI.svg"');
+  });
+
+  it("תמונות חלופיות נטענות רק אחרי FPL, עם עדיפות ל-ESPN", () => {
+    const nelson = { ...player, name: "Nelson", id: 24, team: "ARS", code: 200641 };
+    const html = render(createElement(PlayerIcon, { player: nelson }));
+    expect(html).toContain("/110x140/200641.png");
+    expect(html).not.toContain("espncdn.com");
+    expect(html).not.toContain("fotmob.com");
+    expect(playerPhotos(nelson.code)).toEqual([
+      expect.stringContaining("a.espncdn.com/combiner/i?img=/i/headshots/soccer/players/full/227794.png"),
+      "https://images.fotmob.com/image_resources/playerimages/748382.png",
+    ]);
+  });
+
+  it("מבדיל בין שחקנים עם אותו שם משפחה ומוותר על קוד לא מוכר", () => {
+    expect(playerPhotos(445122)[0]).toContain("/282716.png"); // Jurriën Timber
+    expect(playerPhotos(450063)[0]).toContain("/282230.png"); // Quinten Timber
+    expect(playerPhotos(570929)[0]).toContain("/1630719.png"); // Whittaker
+    expect(playerPhotos(99999999)).toEqual([]);
+    expect(playerPhotos()).toEqual([]);
+  });
+
+  it("גם למועמדים שעדיין לא ב-FPL יש תמונות נפרדות", () => {
+    const arrivals = TRANSFERS.filter((t) => t.dir === "in");
+    const photos = arrivals.map((a) => playerPhotos(a.photos)[0]);
+    expect(photos).not.toContain(undefined);
+    expect(new Set(photos).size).toBe(arrivals.length);
+    expect(playerPhotos(arrivals.find((a) => a.name === "Oscar Gloukh")?.photos)[0]).toContain("/325609.png");
   });
 
   it("מציג סמל מחוץ לליגה ונותן עדיפות לקובץ אישי גם בשם עם סימני ניקוד", () => {

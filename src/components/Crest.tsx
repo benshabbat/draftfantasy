@@ -25,7 +25,7 @@ export function Crest({ team }: { team: string }) {
   const own = useLeague((s) => s.photos[`team:${fold(team)}`]);
   const code = useLeague((s) => s.data?.teamCodes?.[team]);
   return (
-    <FootballImage kind="club" code={code} local={own} alternate={espnBadge(team)}>
+    <FootballImage kind="club" code={code} local={own} alternates={[espnBadge(team)]}>
       <Shield team={team} />
     </FootballImage>
   );

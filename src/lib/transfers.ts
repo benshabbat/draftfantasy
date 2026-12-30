@@ -1,4 +1,5 @@
 import { TRANSFERS } from "./january";
+import type { PhotoIds } from "./player-photos";
 import { fold } from "./text";
 import type { NewsItem, Pos } from "./types";
 
@@ -13,6 +14,7 @@ export const STAGE_NAME: Record<Stage, string> = {
 export interface Transfer {
   dir: "in" | "move";
   name: string;
+  photos?: PhotoIds;
   /** מילים מהשם, באותיות קטנות ובלי סימנים. כולן צריכות להופיע בכותרת, או בשם שלו ב-FPL. */
   find: string;
   /** קיצור של קבוצה מהליגה כמו ב-FPL, או שם של קבוצה מחוץ לליגה */

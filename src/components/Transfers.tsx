@@ -4,10 +4,13 @@ import { useEffect, useState } from "react";
 import { fmtAgo, fmtDay } from "@/lib/format";
 import { TRANSFERS, UPDATED } from "@/lib/january";
 import { FILTERS, passes, type Filter } from "@/lib/ownership";
+import { playerPhotos } from "@/lib/player-photos";
+import { fold } from "@/lib/text";
 import { STAGE_NAME, track, trending, type Signal, type Tracked, type Transfer } from "@/lib/transfers";
 import { useFilterContext, useLeague, useLive, usePlayer } from "@/stores/league-provider";
 import { useSettings } from "@/stores/settings-store";
 import { TeamName } from "./Crest";
+import { FootballImage } from "./FootballImage";
 import { Icon } from "./icons";
 import { NewsBoard } from "./News";
 import { OwnerTag } from "./Owner";
@@ -73,12 +76,20 @@ function Tracker({ filter }: { filter: Filter }) {
 
 function TransferCard({ t, id, live }: { t: Transfer; id: number | null; live: Tracked }) {
   const p = usePlayer(id);
+  const local = useLeague((s) => s.photos[fold(t.name)]);
   const openPlayer = useLeague((s) => s.openPlayer);
   const latest = live.headlines[0];
   return (
     <li className="card">
       <header>
-        <strong>{p ? <button onClick={() => openPlayer(p.id)}><PlayerName id={p.id} name={t.name} /></button> : <><bdi>{t.name}</bdi> {t.type && <PosTag type={t.type} />}</>}</strong>
+        {p ? (
+          <strong><button onClick={() => openPlayer(p.id)}><PlayerName id={p.id} name={t.name} /></button></strong>
+        ) : (
+          <strong className="named">
+            <FootballImage kind="player" local={local} alternates={playerPhotos(t.photos)} />
+            <bdi>{t.name}</bdi> {t.type && <PosTag type={t.type} />}
+          </strong>
+        )}
         <span className="stage-tag" data-stage={t.stage}>{STAGE_NAME[t.stage]}</span>
         <Route t={t} />
         {p && <OwnerTag ownerId={p.ownerId} badge />}
