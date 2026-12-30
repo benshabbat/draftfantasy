@@ -432,9 +432,14 @@ kbd { font-family: inherit; font-size: .78rem; opacity: .75; }
 .arrival header .crest { width: 2.1rem; justify-self: center; }
 .arrival header div { display: grid; line-height: 1.35; }
 .arrival [data-stage] { font-size: .82rem; font-weight: 700; border-radius: 99px; padding: .1rem .7rem; background: var(--raise); white-space: nowrap; }
-.arrival [data-stage="agreed"] { background: var(--live); color: var(--live-ink); }
-.arrival [data-stage="advanced"] { background: var(--mine); color: var(--mine-ink); }
-.arrival [data-stage="unlikely"] { background: transparent; box-shadow: inset 0 0 0 1px var(--line-2); color: var(--mute); }
+.arrivals .segmented { box-shadow: none; border: 1px solid var(--line-2); margin-top: .9rem; }
+.arrival strong button { font: inherit; color: inherit; } .arrival strong button:hover { text-decoration: underline; text-underline-offset: 4px; }
+.arrival [data-tone="free"] { color: var(--live); font-weight: 700; } .arrival [data-tone="mine"] { color: var(--mine); font-weight: 700; }
+.sheet-move p { font-size: .93rem; } .sheet-move a { color: var(--mute); text-underline-offset: 3px; white-space: nowrap; }
+.arrival [data-stage="agreed"], .arrival [data-stage="official"] { background: var(--live); color: var(--live-ink); }
+.arrival [data-stage="advanced"], .arrival [data-stage="talks"] { background: var(--mine); color: var(--mine-ink); }
+.arrival [data-stage="wants_out"], .arrival [data-stage="for_sale"] { background: color-mix(in srgb, var(--down) 16%, transparent); color: var(--down); }
+.arrival [data-stage="unlikely"], .arrival [data-stage="stays"] { background: transparent; box-shadow: inset 0 0 0 1px var(--line-2); color: var(--mute); }
 .arrival p { margin-top: .4rem; font-size: .93rem; }
 .arrival .draft { color: var(--mute); }
 .arrival .src { display: flex; flex-wrap: wrap; gap: .2rem 1rem; font-size: .85rem; }

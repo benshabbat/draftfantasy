@@ -108,7 +108,7 @@ export async function getAllPlayers(): Promise<PlayerLive[]> {
 export async function getMarket(): Promise<{ market: Market; players: PlayerLive[] }> {
   const raw = DEMO ? demoBundle() : await loadBundle();
   const market = buildMarket(raw, ENTRY_ID);
-  const ids = new Set([...market.recommended, ...market.mine].map((r) => r.id).concat(market.newcomers, market.freeTakers, market.setPieces.flatMap((t) => [...t.penalties, ...t.corners, ...t.freeKicks])));
+  const ids = new Set([...market.recommended, ...market.mine].map((r) => r.id).concat(market.newcomers, Object.values(market.moves), market.freeTakers, market.setPieces.flatMap((t) => [...t.penalties, ...t.corners, ...t.freeKicks])));
   const state = compose(raw, { entryId: ENTRY_ID, now: new Date().toISOString(), extra: [...ids] });
   return { market, players: [...ids].flatMap((id) => state.players[id] ?? []) };
 }

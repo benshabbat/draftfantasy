@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { demoBundle } from "@/lib/demo";
-import { ARRIVALS } from "@/lib/january";
+import { ARRIVALS, moveFor, MOVES } from "@/lib/january";
 import { buildMarket, replacementFor } from "@/lib/market";
 import { dutiesByPlayer } from "@/lib/set-pieces";
 import { easeLevel, easeOf, teamStrength } from "@/lib/strength";
@@ -82,4 +82,25 @@ it("לכל הגעה יש מקור תקין וקבוצה מהליגה", () => {
     expect(teams.has(a.to)).toBe(true);
     expect(a.source.url).toMatch(/^https:\/\//);
   }
+});
+
+describe("עוזבים ועוברים", () => {
+  it("מקור תקין, קבוצה מהליגה ושם אחד לכל שחקן", () => {
+    const teams = new Set(raw.bootstrap.teams.map((t) => t.short_name));
+    for (const m of MOVES) {
+      expect(teams.has(m.from)).toBe(true);
+      expect(m.source.url).toMatch(/^https:\/\//);
+    }
+    expect(new Set(MOVES.map((m) => m.name)).size).toBe(MOVES.length);
+  });
+  it("מקושר לשחקן הנכון ב-FPL", () => {
+    expect(market.moves).toMatchObject({ "Malo Gusto": 144, "Eli Junior Kroupi": 78, "Lewis Hall": 449, "Cody Gakpo": 367, "Jean-Philippe Mateta": 223 });
+  });
+  it("לא מתבלבל בין שחקנים עם אותו שם משפחה", () => {
+    expect(moveFor({ name: "Dewsbury-Hall", fullName: "Kiernan Dewsbury-Hall", team: "EVE" })).toBeUndefined();
+    expect(moveFor({ name: "D.Fofana", fullName: "David Datro Fofana", team: "CHE" })).toBeUndefined();
+  });
+  it("אחרי מעבר בתוך הליגה עדיין מזהה, לפי הקבוצה החדשה", () => {
+    expect(moveFor({ name: "Carvalho", fullName: "Fábio Carvalho", team: "HUL" })?.from).toBe("BRE");
+  });
 });

@@ -1,4 +1,4 @@
-import { WINDOW } from "./january";
+import { moveFor, WINDOW } from "./january";
 import { dutiesByPlayer, dutyValue, setPieceTeams } from "./set-pieces";
 import { easeOf, teamStrength } from "./strength";
 import type { Market, Pos, RawBundle, RawElement, Recommendation } from "./types";
@@ -26,6 +26,7 @@ export function buildMarket(raw: RawBundle, entryId: number): Market {
   }
 
   const duties = dutiesByPlayer(raw);
+  const teamName = new Map(bootstrap.teams.map((t) => [t.id, t.short_name]));
 
   const rate = (e: RawElement) => {
     const form = Number(e.form);
@@ -65,6 +66,10 @@ export function buildMarket(raw: RawBundle, entryId: number): Market {
     mine: bootstrap.elements.filter((e) => owner.get(e.id) === entryId)
       .map((e) => ({ id: e.id, type: e.element_type as Pos, score: rate(e).score })),
     newcomers: active.filter((e) => (e.added ?? "") >= WINDOW.opens.slice(0, 10)).sort((a, b) => b.added!.localeCompare(a.added!)).map((e) => e.id),
+    moves: Object.fromEntries(bootstrap.elements.flatMap((e) => {
+      const m = moveFor({ name: e.web_name, fullName: `${e.first_name} ${e.second_name}`, team: teamName.get(e.team) ?? "" });
+      return m ? [[m.name, e.id]] : [];
+    })),
     setPieces: setPieceTeams(raw).map(({ acting: _, ...t }) => t),
     freeTakers: active.filter((e) => isFree(e) && (e.status === "a" || e.status === "d" || e.status === "n") && dutyValue(duties.get(e.id) ?? []) > 0)
       .map((e) => ({ id: e.id, score: rate(e).score })).sort((a, b) => b.score - a.score).map((x) => x.id),

@@ -2,11 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { fmtAgo, fmtDay, fmtTime } from "@/lib/format";
-import { ARRIVALS, STAGE_NAME, UPDATED, type Arrival } from "@/lib/january";
+import { ARRIVALS, MOVE_NAME, MOVES, STAGE_NAME, UPDATED, type Arrival, type Move } from "@/lib/january";
 import { replacementFor } from "@/lib/market";
 import { easeLevel } from "@/lib/strength";
 import { fold } from "@/lib/text";
-import type { Pos, Recommendation } from "@/lib/types";
+import type { NewsItem, Pos, Recommendation } from "@/lib/types";
 import { useLeague, useLive, usePlayer } from "@/stores/league-provider";
 import { useSettings } from "@/stores/settings-store";
 import { Crest, TeamName } from "./Crest";
@@ -66,7 +66,7 @@ export function MarketView() {
         <p className="how">הדירוג משלב כושר, ממוצע עונתי, דקות משחק, כדורים נייחים ושלושת המשחקים הבאים. אלה מספרים בלבד: כדאי לבדוק הרכבים ופציעות לפני שמחליטים.</p>
         </>}
       </div>
-      <Arrivals newcomers={market?.newcomers ?? []} />
+      <Transfers newcomers={market?.newcomers ?? []} moves={market?.moves ?? {}} />
     </div>
   );
 }
@@ -107,15 +107,27 @@ function Pick({ rec }: { rec: Recommendation }) {
   );
 }
 
-function Arrivals({ newcomers }: { newcomers: number[] }) {
+function Transfers({ newcomers, moves }: { newcomers: number[]; moves: Record<string, number> }) {
+  const [tab, setTab] = useState<"in" | "out">("in");
+  const mine = useLeague((s) => s.market?.mine) ?? [];
+  // קודם מי שנמצא אצלי, ואחריו לפי הסדר ברשימה
+  const isMine = (m: Move) => mine.some((x) => x.id === moves[m.name]);
+  const sorted = [...MOVES.filter(isMine), ...MOVES.filter((m) => !isMine(m))];
+
   return (
     <aside className="arrivals">
-      <h2>מגיעים בינואר</h2>
+      <h2>מעברים בינואר</h2>
       <p className="empty">החלון נפתח ב-1.1 ונסגר ב-2.2 ב-01:00. נכון ל-{fmtDay(`${UPDATED}T12:00:00Z`)}. עד חתימה אלה דיווחים, לא עובדות.</p>
-      {newcomers.length > 0 && (
-        <section><h3>כבר נוספו ל-FPL</h3>{newcomers.slice(0, 10).map((id) => <PlayerRow key={id} id={id} />)}</section>
-      )}
-      <ul>{ARRIVALS.map((a) => <ArrivalItem key={a.name} a={a} />)}</ul>
+      <div className="segmented" role="group" aria-label="סוג מעבר">
+        <button aria-pressed={tab === "in"} onClick={() => setTab("in")}>מגיעים לליגה</button>
+        <button aria-pressed={tab === "out"} onClick={() => setTab("out")}>עוזבים ועוברים</button>
+      </div>
+      {tab === "in" ? <>
+        {newcomers.length > 0 && (
+          <section><h3>כבר נוספו ל-FPL</h3>{newcomers.slice(0, 10).map((id) => <PlayerRow key={id} id={id} />)}</section>
+        )}
+        <ul>{ARRIVALS.map((a) => <ArrivalItem key={a.name} a={a} />)}</ul>
+      </> : <ul>{sorted.map((m) => <MoveItem key={m.name} m={m} id={moves[m.name] ?? null} />)}</ul>}
     </aside>
   );
 }
@@ -132,10 +144,38 @@ function ArrivalItem({ a }: { a: Arrival }) {
       </header>
       <p>{a.note}</p>
       <p className="draft">{a.draft}</p>
-      <p className="src">
-        <a href={a.source.url} target="_blank" rel="noreferrer">{a.source.name}</a>
-        {latest && <a href={latest.url} target="_blank" rel="noreferrer">כותרת חדשה{latest.at && `, ${fmtAgo(latest.at)}`}</a>}
-      </p>
+      <Source source={a.source} latest={latest} />
     </li>
+  );
+}
+
+function MoveItem({ m, id }: { m: Move; id: number | null }) {
+  const p = usePlayer(id);
+  const owner = useLeague((s) => (p?.ownerId ? s.data?.managers[p.ownerId] : undefined));
+  const openPlayer = useLeague((s) => s.openPlayer);
+  const latest = useLeague((s) => (id === null ? undefined : s.news?.items.find((i) => i.players.some((x) => x.id === id))));
+  return (
+    <li className="arrival" data-mine={owner?.isMe || undefined}>
+      <header>
+        <Crest team={m.from} />
+        <div>
+          <strong>{p ? <button onClick={() => openPlayer(p.id)}><bdi>{m.name}</bdi></button> : <bdi>{m.name}</bdi>} {p && <PosTag type={p.type} />}</strong>
+          <small><bdi>{m.from}</bdi>{m.to && <> ל-<bdi>{m.to}</bdi></>}{p && <>, <span data-tone={owner ? (owner.isMe ? "mine" : "league") : "free"}>{owner ? (owner.isMe ? "שלי" : <>של <bdi>{owner.manager}</bdi></>) : "פנוי"}</span></>}</small>
+        </div>
+        <span data-stage={m.stage}>{MOVE_NAME[m.stage]}</span>
+      </header>
+      <p>{m.note}</p>
+      <p className="draft">{m.draft}</p>
+      <Source source={m.source} latest={latest} />
+    </li>
+  );
+}
+
+function Source({ source, latest }: { source: { name: string; url: string }; latest: NewsItem | undefined }) {
+  return (
+    <p className="src">
+      <a href={source.url} target="_blank" rel="noreferrer">{source.name}</a>
+      {latest && <a href={latest.url} target="_blank" rel="noreferrer">כותרת חדשה{latest.at && `, ${fmtAgo(latest.at)}`}</a>}
+    </p>
   );
 }

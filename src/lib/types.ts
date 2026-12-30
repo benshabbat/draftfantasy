@@ -176,6 +176,8 @@ export interface Market {
   mine: { id: number; type: Pos; score: number }[];
   /** נוספו ל-FPL מאז שחלון ההעברות נפתח */
   newcomers: number[];
+  /** שם השחקן ברשימת המעברים, אל המספר שלו ב-FPL */
+  moves: Record<string, number>;
   setPieces: SetPieceTeam[];
   /** פנויים שבועטים עכשיו או שניים בתור, הכי משתלם ראשון */
   freeTakers: number[];

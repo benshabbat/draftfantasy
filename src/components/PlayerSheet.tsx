@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { fmtTime, signed, STAT_NAME, STATUS_NAME } from "@/lib/format";
+import { MOVE_NAME, moveFor } from "@/lib/january";
 import { pendingFor } from "@/lib/pending";
 import type { PlayerLive } from "@/lib/types";
 import { useLeague, usePlayer } from "@/stores/league-provider";
@@ -42,6 +43,7 @@ function Details({ p }: { p: PlayerLive }) {
   const kept = useSettings((s) => s.keep.includes(p.id));
   const toggleKeep = useSettings((s) => s.toggleKeep);
   const pending = pendingFor(p);
+  const move = moveFor(p);
   const played = p.phase !== "pre" && p.phase !== "none";
 
   return (
@@ -92,6 +94,13 @@ function Details({ p }: { p: PlayerLive }) {
               <li key={d.kind}><Icon name={d.kind} />{DUTY_NAME[d.kind]}<span data-acting={d.acting || undefined}>{d.acting ? (d.order === 1 ? "הבועט הראשון" : "בועט כרגע, במקום פצוע או מושעה") : `מקום ${d.order} בתור`}</span></li>
             ))}
           </ul>
+        </section>
+      )}
+
+      {move && (
+        <section className="sheet-move">
+          <h3>שוק ההעברות: {MOVE_NAME[move.stage]}</h3>
+          <p>{move.note} <a href={move.source.url} target="_blank" rel="noreferrer">{move.source.name}</a></p>
         </section>
       )}
 
