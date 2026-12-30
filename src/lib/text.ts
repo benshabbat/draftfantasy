@@ -1,6 +1,6 @@
 /** אותיות לטיניות בלי סימנים: Ødegaard הופך ל-odegaard */
 export const fold = (s: string) =>
-  s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ø/gi, "o").replace(/ı/g, "i").replace(/ß/g, "ss").replace(/ł/gi, "l").toLowerCase();
+  s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ø/gi, "o").replace(/ı/g, "i").replace(/ß/g, "ss").replace(/ł/gi, "l").replace(/æ/gi, "ae").replace(/đ/gi, "d").toLowerCase();
 
 /*
  * חיפוש שמות בעברית: גם "מרמוש" וגם "Marmoush" הופכים לשלד עיצורים אחד (mrms), ומשווים ביניהם.

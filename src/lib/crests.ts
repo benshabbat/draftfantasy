@@ -43,6 +43,8 @@ const ESPN_IDS: Record<string, number> = {
   HUL: 306, IPS: 373, LEE: 357, LIV: 364, MCI: 382, MUN: 360, NEW: 361, NFO: 393, SUN: 366, TOT: 367,
 };
 
+export const espnTeam = (team: string): number | undefined => ESPN_IDS[team];
+
 export function espnBadge(team: string): string | undefined {
   const id = ESPN_IDS[team];
   if (!Number.isSafeInteger(id)) return undefined;

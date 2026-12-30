@@ -1,6 +1,8 @@
 import * as D from "./demo-data";
+import { espnTeam } from "./crests";
 import { pointsOf } from "./season";
-import type { NewsItem, Pos, RawBundle, RawExplain, RawFixture, RawFixtureStat, RawHistory, RawStats } from "./types";
+import { readTimeline } from "./timeline";
+import type { NewsItem, Pos, RawBundle, RawExplain, RawFixture, RawFixtureStat, RawHistory, RawStats, Timelines } from "./types";
 
 const rows = (s: string, sep: string | RegExp) => s.split(sep).map((r) => r.split("|"));
 const PLAYED = new Map(D.PLAYED.split(" ").map((r) => {
@@ -123,6 +125,18 @@ function explain(s: Partial<RawStats>, type: Pos): RawExplain[number][0] {
 
 export const demoNews = (): Omit<NewsItem, "players">[] =>
   D.NEWS.map(([sourceId, source, title, url, at]) => ({ id: url, sourceId, source, title, url, at }));
+
+/** אותם אירועים שהיו מגיעים מ-ESPN, דרך אותה פונקציה */
+export function demoTimelines(raw: RawBundle): Timelines {
+  const goal = raw.live.fixtures.find((f) => f.id === 174)?.team_a_score;
+  const list = rows(`${D.TIMELINE}${goal ? `\n${D.TIMELINE_EXTRA}` : ""}`, "\n").map(([head, minute, team, text, names], i) => {
+    const [match, type] = head!.split("~") as [string, string];
+    return { match: Number(match), event: { id: `d${i}`, type: { type }, text: text!, clock: { value: Number(minute) * 60, displayValue: `${minute}'` }, team: { id: team! }, participants: names!.split(";").map((displayName) => ({ athlete: { displayName } })) } };
+  });
+  const code = new Map(raw.bootstrap.teams.map((t) => [t.id, espnTeam(t.short_name)]));
+  return Object.fromEntries(raw.live.fixtures.filter((f) => f.started).map((f) =>
+    [f.id, readTimeline(list.filter((x) => x.match === f.id).map((x) => x.event), f, raw.bootstrap.elements, (t) => code.get(t))]));
+}
 
 export function demoHistory(id: number): RawHistory {
   const { bootstrap } = demoBundle(0);

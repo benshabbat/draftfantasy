@@ -30,9 +30,10 @@ export function LeagueEffects() {
   // בזמן משחקים מתעדכנים כל 20 שניות, אחרת כל שתי דקות. טאב מוסתר ממשיך רק אם ביקשו התראות.
   useEffect(() => {
     const wanted = () => document.visibilityState === "visible" || settingsStore.getState().notify;
-    const tick = () => { if (wanted()) void store.getState().refresh(); };
+    const tick = () => { if (wanted()) { void store.getState().refresh(); void store.getState().loadTimelines(); } };
     const onShow = () => { if (document.visibilityState === "visible") tick(); };
     if (!store.getState().data) tick();
+    else void store.getState().loadTimelines();
     const t = setInterval(tick, live ? LIVE_MS : IDLE_MS);
     document.addEventListener("visibilitychange", onShow);
     return () => { clearInterval(t); document.removeEventListener("visibilitychange", onShow); };

@@ -8,6 +8,9 @@ export const FPL_API = "https://draft.premierleague.com/api";
 /** ה-FPL הרגיל. רק משם מגיעה רשימת הבועטים. */
 export const FPL_CLASSIC = "https://fantasy.premierleague.com/api/bootstrap-static/";
 
+/** משם מגיעים הדקה, התיאור והחילופים. FPL לא מפרסם אותם. */
+export const ESPN_API = "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1";
+
 export interface NewsSource {
   id: string;
   name: string;

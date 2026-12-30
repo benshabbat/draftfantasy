@@ -3,7 +3,7 @@ import { createStore } from "zustand/vanilla";
 import { diff, type Change } from "@/lib/changes";
 import { MAX_COMPARE } from "@/lib/compare";
 import { share } from "@/lib/share";
-import type { LiveState, Market, NewsState, PlayerDetails, PlayerLive } from "@/lib/types";
+import type { LiveState, Market, NewsState, PlayerDetails, PlayerLive, Timelines } from "@/lib/types";
 import { settingsStore } from "./settings-store";
 
 /* ---------- נתונים חיים ---------- */
@@ -15,6 +15,9 @@ interface LiveSlice {
   changes: Change[];
   toasts: Change[];
   refresh: () => Promise<void>;
+  /** מה קרה בכל משחק. ריק עד שנטען, או כשהמקור לא זמין. */
+  timelines: Timelines;
+  loadTimelines: () => Promise<void>;
   dismissToast: (id: string) => void;
 }
 
@@ -124,6 +127,12 @@ export function createLeagueStore(initial: LiveState | null, photos: Record<stri
           }
         },
         dismissToast: (id) => set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) }), false, "toast/dismiss"),
+
+        timelines: {},
+        loadTimelines: async () => {
+          const v = await getJson<{ timelines: Timelines; players: PlayerLive[] }>("/api/timeline").catch(() => null);
+          if (v) set((s) => ({ timelines: share(s.timelines, v.timelines), pool: { ...s.pool, ...byId(v.players) } }), false, "timeline/done");
+        },
 
         news: null,
         newsError: false,

@@ -1,39 +1,15 @@
 import "server-only";
-import { DEMO, ENTRY_ID, FPL_API, FPL_CLASSIC, LEAGUE_ID } from "./config";
+import { DEMO, ENTRY_ID, FPL_CLASSIC, LEAGUE_ID } from "./config";
 import { compose } from "./compose";
-import { demoBundle, demoHistory } from "./demo";
+import { demoBundle, demoHistory, demoTimelines } from "./demo";
+import { loadTimelines } from "./espn";
+import { cached, fetchJson, SEC } from "./http";
 import { buildMarket } from "./market";
 import { RECENT_ROUNDS, roundOf } from "./role";
 import { readHistory, readSchedule } from "./season";
 import type {
-  LiveState, Market, PlayerDetails, PlayerLive, RawBootstrap, RawBundle, RawClassicElement, RawGame, RawHistory, RawLeague, RawLive, RawOwnership, RawPicks, RawTransaction, RecentRound,
+  LiveState, Market, PlayerDetails, PlayerLive, RawBootstrap, RawBundle, RawClassicElement, RawGame, RawHistory, RawLeague, RawLive, RawOwnership, RawPicks, RawTransaction, RecentRound, Timelines,
 } from "./types";
-
-const SEC = 1000;
-
-/* מטמון קטן בזיכרון: כמה טאבים פתוחים לא יכפילו את הבקשות ל-FPL, ובקשות מקבילות מתאחדות לאחת. */
-const cache = new Map<string, { at: number; value: Promise<unknown> }>();
-
-function cached<T>(path: string, ttl: number, load = () => fetchJson<T>(path)): Promise<T> {
-  const hit = cache.get(path);
-  if (hit && Date.now() - hit.at < ttl) return hit.value as Promise<T>;
-  const value = load();
-  cache.set(path, { at: Date.now(), value });
-  value.catch(() => {
-    if (cache.get(path)?.value === value) cache.delete(path);
-  });
-  return value;
-}
-
-async function fetchJson<T>(path: string, timeout = 10 * SEC): Promise<T> {
-  const res = await fetch(path.startsWith("https:") ? path : FPL_API + path, {
-    cache: "no-store",
-    headers: { accept: "application/json", "user-agent": "draftfantasy (personal league dashboard)" },
-    signal: AbortSignal.timeout(timeout),
-  });
-  if (!res.ok) throw new Error(`FPL ${res.status} ${path}`);
-  return (await res.json()) as T;
-}
 
 export const getBootstrap = () => cached<RawBootstrap>("/bootstrap-static", 5 * 60 * SEC);
 export const getOwnership = () => cached<RawOwnership>(`/league/${LEAGUE_ID}/element-status`, 60 * SEC);
@@ -128,6 +104,15 @@ export async function getMarket(): Promise<{ market: Market; players: PlayerLive
   ])];
   const { players } = stateOf(raw, ids);
   return { market, players: ids.flatMap((id) => players[id] ?? []) };
+}
+
+/** מה קרה בכל משחק במחזור: שערים, בישולים, כרטיסים וחילופים, עם פרטי השחקנים */
+export async function getTimelines(): Promise<{ timelines: Timelines; players: PlayerLive[] }> {
+  const raw = await bundle();
+  const timelines = DEMO ? demoTimelines(raw) : await loadTimelines(raw);
+  const ids = [...new Set(Object.values(timelines).flat().flatMap((e) => [e.who.id, e.other?.id ?? null]))].filter((id) => id !== null);
+  const { players } = stateOf(raw, ids);
+  return { timelines, players: ids.flatMap((id) => players[id] ?? []) };
 }
 
 /** כל המשחקים של שחקן העונה, ומה נשאר לו. בהדגמה יש היסטוריה רק לשחקן אחד. */

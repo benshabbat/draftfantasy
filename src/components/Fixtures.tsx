@@ -4,11 +4,13 @@ import Link from "next/link";
 import { useState } from "react";
 import { dayKey, fmtDay, fmtTime } from "@/lib/format";
 import { toneOf } from "@/lib/ownership";
+import { isGoal } from "@/lib/timeline";
 import type { Fixture, MatchEvent } from "@/lib/types";
 import { useLeague, useLive, useMyDuel, useOwner, usePlayer } from "@/stores/league-provider";
 import { Crest } from "./Crest";
 import { PlayerIcon, PlayerName } from "./PlayerIcon";
 import { PosTag } from "./PosTag";
+import { MatchTimeline } from "./Timeline";
 import { Segmented } from "./ui";
 
 export function FixtureStrip() {
@@ -56,6 +58,9 @@ function Match({ f }: { f: Fixture }) {
   const players = useLive((d) => d.players);
   const managers = useLive((d) => d.managers);
   const rivalId = useMyDuel()?.b.entryId;
+  const events = useLeague((s) => s.timelines[f.id]);
+  // שני המקורות לא תמיד מתעדכנים באותו רגע. כשהשערים לא מסתדרים עם התוצאה מציגים את מה ש-FPL נותן.
+  const told = events !== undefined && events.length > 0 && events.filter((e) => isGoal(e.kind)).length === (f.homeScore ?? 0) + (f.awayScore ?? 0);
   const goals = f.events.filter((e) => e.kind !== "assist" && e.kind !== "yellow");
   const tones = Map.groupBy(f.owned, (id) => toneOf(players[id]?.ownerId, managers, rivalId));
   const duel = [...(tones.get("mine") ?? []), ...(tones.get("rival") ?? [])];
@@ -71,7 +76,7 @@ function Match({ f }: { f: Fixture }) {
         </div>
         <span>{f.awayName}</span><Crest team={f.away} />
       </div>
-      {goals.length > 0 && (
+      {told ? <MatchTimeline f={f} events={events} /> : goals.length > 0 && (
         <div className="scorers"><Events list={goals.filter((e) => e.side === "h")} /><Events list={goals.filter((e) => e.side === "a")} /></div>
       )}
       <div className="owned">
