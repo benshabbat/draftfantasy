@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { dayKey, fmtDay, fmtTime, XI_NAME } from "@/lib/format";
+import { byRelevance } from "@/lib/fixtures";
 import { toneOf } from "@/lib/ownership";
 import { isGoal } from "@/lib/timeline";
 import type { Fixture, MatchEvent } from "@/lib/types";
@@ -18,7 +19,7 @@ export function FixtureStrip() {
   const fixtures = useLive((d) => d.fixtures);
   return (
     <div className="strip" role="group" aria-label="משחקי המחזור">
-      {fixtures.map((f) => (
+      {byRelevance(fixtures).map((f) => (
         <Link key={f.id} href={{ pathname: "/matches", hash: `m${f.id}` }} data-phase={f.phase}>
           <span><Crest team={f.home} /><bdi>{f.home}</bdi><b className="num">{f.homeScore ?? ""}</b></span>
           <span><Crest team={f.away} /><bdi>{f.away}</bdi><b className="num">{f.awayScore ?? ""}</b></span>
@@ -37,7 +38,7 @@ export function FixtureList() {
   const [show, setShow] = useState<Show>("all");
   const ids = new Set([...(duel?.a.slots ?? []), ...(duel?.b.slots ?? [])].map((s) => s.id));
   const list = fixtures.filter((f) => show === "all" || (show === "live" ? f.phase === "live" : f.owned.some((id) => ids.has(id))));
-  const days = [...Map.groupBy(list, (f) => dayKey(f.kickoff))];
+  const groups = [...Map.groupBy(byRelevance(list), (f) => (f.phase === "pre" ? dayKey(f.kickoff) : f.phase))];
   const liveCount = fixtures.filter((f) => f.phase === "live").length;
 
   return (
@@ -45,10 +46,10 @@ export function FixtureList() {
       <Segmented<Show> label="סינון משחקים" value={show} onChange={setShow}
         options={[{ id: "all", label: "הכול" }, { id: "live", label: liveCount ? `בלייב (${liveCount})` : "בלייב" }, { id: "duel", label: "מהעימות שלי" }]} />
       {fixtures.some((f) => f.phase === "pre") && <p className="xi-hint">ההרכבים מופיעים כאן כשהם מתפרסמים, כ-75 דקות לפני כל משחק.</p>}
-      {!days.length && <p className="empty">{show === "live" ? "אין כרגע משחקים בלייב." : "אין משחקים להצגה."}</p>}
-      {days.map(([k, day]) => (
+      {!groups.length && <p className="empty">{show === "live" ? "אין כרגע משחקים בלייב." : "אין משחקים להצגה."}</p>}
+      {groups.map(([k, day]) => (
         <section key={k} className="day">
-          <h2>{fmtDay(day[0]!.kickoff)}</h2>
+          <h2 data-live={k === "live" || undefined}>{k === "live" ? "עכשיו במשחק" : k === "done" ? "הסתיימו" : fmtDay(day[0]!.kickoff)}</h2>
           <div className="matches">{day.map((f) => <Match key={f.id} f={f} />)}</div>
         </section>
       ))}
@@ -64,7 +65,9 @@ function Match({ f }: { f: Fixture }) {
   const lineup = useLeague((s) => s.lineups[f.id]);
   const [picked, setPicked] = useState<"story" | "xi" | null>(null);
   // לפני הבעיטה ההרכב הוא החדשות. אחריה, מה שקרה.
-  const view = lineup ? picked ?? (f.phase === "pre" ? "xi" : "story") : "story";
+  // משחק שהסתיים מתחיל סגור, עם הכובשים והעימות בלבד.
+  const view = f.phase === "done" ? picked : lineup ? picked ?? (f.phase === "pre" ? "xi" : "story") : "story";
+  const pick = (v: "story" | "xi" | null) => setPicked(f.phase === "done" && v === picked ? null : v);
   // שני המקורות לא תמיד מתעדכנים באותו רגע. כשהשערים לא מסתדרים עם התוצאה מציגים את מה ש-FPL נותן.
   const told = events !== undefined && events.length > 0 && events.filter((e) => isGoal(e.kind)).length === (f.homeScore ?? 0) + (f.awayScore ?? 0);
   const goals = f.events.filter((e) => e.kind !== "assist" && e.kind !== "yellow");
@@ -82,16 +85,16 @@ function Match({ f }: { f: Fixture }) {
         </div>
         <span>{f.awayName}</span><Crest team={f.away} />
       </div>
-      {lineup && <Segmented label="מה להציג" options={[{ id: "story", label: f.phase === "pre" ? "השחקנים שלנו" : "מה קרה" }, { id: "xi", label: "הרכבים" }]} value={view} onChange={setPicked} />}
+      {(lineup || f.phase === "done") && <Segmented<"story" | "xi" | null> label="מה להציג" options={[{ id: "story" as const, label: f.phase === "pre" ? "השחקנים שלנו" : "מה קרה" }, ...(lineup ? [{ id: "xi" as const, label: "הרכבים" }] : [])]} value={view} onChange={pick} />}
       {view === "xi" && lineup ? <MatchXI f={f} lineup={lineup} events={events ?? []} /> : <>
-      {told ? <MatchTimeline f={f} events={events} /> : goals.length > 0 && (
+      {told && view ? <MatchTimeline f={f} events={events} /> : goals.length > 0 && (
         <div className="scorers"><Events list={goals.filter((e) => e.side === "h")} /><Events list={goals.filter((e) => e.side === "a")} /></div>
       )}
       <div className="owned">
         {duel.map((id) => <OwnedTag key={id} id={id} />)}
         {duel.length === 0 && <span className="empty">אף שחקן מהעימות שלך</span>}
       </div>
-      {rest.length > 0 && (
+      {view && rest.length > 0 && (
         <details>
           <summary>{rest.length === 1 ? "עוד שחקן אחד של הליגה" : `עוד ${rest.length} שחקנים של הליגה`}</summary>
           <div className="owned">{rest.map((id) => <OwnedTag key={id} id={id} />)}</div>

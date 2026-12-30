@@ -210,7 +210,7 @@ kbd { font-family: inherit; font-size: .78rem; opacity: .75; }
 .score number-flow-react { --number-flow-mask-height: .06em; }
 .team-head { min-width: 0; }
 .team-head h2 { font-size: 1.45rem; line-height: 1.2; letter-spacing: -.015em; }
-.team-head h2 .named { gap: .55rem; max-width: 100%; } .team-head h2 bdi { min-width: 0; }
+.team-head h2 .named { gap: .55rem; max-width: 100%; } .team-head h2 bdi { min-width: 0; text-align: right; } .team-head[data-side="rival"] h2 bdi { text-align: left; }
 .team-head .mbadge { width: 1.9rem; height: 1.9rem; font-size: .85rem; }
 .team-head p { color: var(--mute); font-size: .88rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .team-head p { text-align: right; } .team-head[data-side="rival"], .team-head[data-side="rival"] p { text-align: left; }
@@ -300,6 +300,7 @@ kbd { font-family: inherit; font-size: .78rem; opacity: .75; }
 .chip-shirt .pos { position: absolute; top: -.25rem; inset-inline-end: -1rem; font-size: .66rem; padding: 0 .3rem; border-radius: 5px; box-shadow: 0 1px 3px #04201766; }
 .plate .crest { width: .8rem; }
 .sheet-team { display: flex; align-items: center; gap: .6rem; margin-block: .15rem .3rem; } .sheet-team .pos { font-size: .85rem; } .sheet-team .crest { width: 1.3rem; }
+.table .named bdi { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .duel-line .named, .table .named { min-width: 0; max-width: 100%; gap: .5rem; }
 .duel-line bdi { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .duel-line b { font-size: 1.35rem; line-height: 1.2; text-align: end; }
@@ -365,7 +366,7 @@ kbd { font-family: inherit; font-size: .78rem; opacity: .75; }
 .page h1 { margin-bottom: 1rem; }
 .page > .empty { margin-top: 1.5rem; }
 .day { margin-top: 1.8rem; }
-.day h2 { margin-bottom: .7rem; color: var(--mute); font-weight: 500; }
+.day h2 { margin-bottom: .7rem; color: var(--mute); font-weight: 500; } .day h2[data-live] { display: flex; align-items: center; gap: .5rem; color: var(--live); font-weight: 700; } .day h2[data-live]::before { content: ""; width: .6rem; height: .6rem; border-radius: 50%; background: currentColor; }
 .matches { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 27rem), 1fr)); gap: .8rem; align-items: start; }
 .match { box-shadow: var(--lift); background: var(--panel); border-radius: 18px; padding: 1.1rem 1.2rem; scroll-margin-top: calc(var(--top) + 1rem); }
 .match:target { box-shadow: inset 0 0 0 1.5px var(--text); }
@@ -376,16 +377,16 @@ kbd { font-family: inherit; font-size: .78rem; opacity: .75; }
 .match-score .num i { color: var(--mute); }
 .match-score time { grid-column: 1 / -1; font-size: 1.7rem; }
 .match-score small { grid-column: 1 / -1; font: 500 .82rem/1.4 "IBM Plex Sans Hebrew", sans-serif; }
-.match[data-phase="live"] .match-score small { color: var(--live); }
+.match[data-phase="live"] .match-score small { color: var(--live); font-weight: 700; } .match[data-phase="live"] { box-shadow: var(--lift), inset 0 3px 0 var(--live); }
 .scorers { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; margin-top: .4rem; font-size: .9rem; color: var(--mute); }
 .scorers ul:last-child { text-align: end; }
 .owned { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .9rem; }
-.owned button { display: inline-flex; align-items: center; gap: .4rem; border-radius: 99px; padding: .15rem .75rem; font-size: .9rem; font-weight: 500; background: var(--tone); color: var(--ink); transition: filter .15s; }
+.owned button { display: inline-flex; align-items: center; gap: .4rem; border-radius: 99px; padding: .15rem .3rem .15rem .75rem; padding-inline: .75rem .3rem; font-size: .9rem; font-weight: 500; background: color-mix(in srgb, var(--tone) 13%, var(--panel)); color: var(--text); transition: filter .15s; }
 .owned button:hover { filter: brightness(1.12); }
 .owned .shirt { width: 1.3rem; margin-inline-start: -.3rem; }
-.owned button b { font-size: 1.1rem; line-height: 1; }
-.owned [data-tone="league"] { background: var(--raise); color: var(--text); }
-.owned [data-off] { background: transparent; color: var(--tone); box-shadow: inset 0 0 0 1.5px var(--tone); }
+.owned button b { display: grid; place-items: center; min-width: 1.6rem; height: 1.6rem; padding-inline: .35rem; border-radius: 99px; background: var(--tone); color: var(--ink); font-size: 1.1rem; line-height: 1; } .owned button:not(:has(b)) { padding-inline-end: .75rem; }
+.owned [data-tone="league"] { background: var(--raise); } .owned [data-tone="league"] b { background: var(--panel); color: var(--text); }
+.owned [data-off] { background: transparent; color: var(--mute); box-shadow: inset 0 0 0 1px var(--line-2); } .owned [data-off] b { background: transparent; color: var(--mute); }
 .owned [data-off][data-tone="league"] { box-shadow: inset 0 0 0 1px var(--line-2); }
 /* מה קרה במשחק */
 .told-match { margin-top: .7rem; }
@@ -393,7 +394,7 @@ kbd { font-family: inherit; font-size: .78rem; opacity: .75; }
 .ev-list li { display: grid; grid-template-columns: 2.7rem 2.1rem 1.2rem minmax(0, 1fr); gap: .5rem; align-items: start; padding: .35rem 0; }
 .ev-list li + li { border-top: 1px solid var(--line); }
 .ev-list .crest { width: 1.2rem; margin-top: .1rem; }
-.ev-min { font-size: 1.1rem; line-height: 1.3; } .ev-score { color: var(--mute); font-size: 1.1rem; line-height: 1.3; } .ev-score b { color: var(--text); }
+.ev-min { font-size: 1.1rem; line-height: 1.3; } .ev-score { display: inline-flex; align-items: baseline; gap: .1rem; color: var(--mute); font-size: 1.1rem; line-height: 1.3; } .ev-score b { color: var(--text); }
 .ev-extra { margin-top: .3rem; font-size: .88rem; color: var(--mute); }
 .ev-badge { display: grid; place-items: center; width: 1.5rem; height: 1.5rem; color: var(--mute); } .ev-badge .icon { width: 1.2rem; height: 1.2rem; }
 .ev-badge:is([data-kind="goal"], [data-kind="penalty"], [data-kind="own"]) { color: var(--live); } .ev-badge[data-kind="penMissed"] { color: var(--down); }

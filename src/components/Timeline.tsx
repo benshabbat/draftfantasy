@@ -46,7 +46,8 @@ export function MatchTimeline({ f, events }: { f: Fixture; events: TimelineEvent
   const rest = events.filter((e) => !isGoal(e.kind));
   const extra = extraAssists(events, f.events.filter((e) => e.kind === "assist").flatMap((e) => players[e.playerId] ?? []));
   const subs = rest.filter((e) => e.kind === "sub").length;
-  const other = rest.length - subs;
+  const missed = rest.filter((e) => e.kind === "penMissed").length;
+  const other = rest.length - subs - missed;
   return (
     <div className="told-match">
       {goals.length > 0 && (
@@ -57,7 +58,7 @@ export function MatchTimeline({ f, events }: { f: Fixture; events: TimelineEvent
       {extra.length > 0 && <p className="ev-extra">ב-FPL קיבלו בישול גם: {extra.map((id) => <PlayerName key={id} id={id} name={players[id]!.name} />)}</p>}
       {rest.length > 0 && (
         <details open={f.phase === "live"}>
-          <summary>{[subs > 0 && (subs === 1 ? "חילוף אחד" : `${subs} חילופים`), other > 0 && (other === 1 ? "כרטיס אחד" : `${other} כרטיסים`)].filter(Boolean).join(", ")}</summary>
+          <summary>{[subs > 0 && (subs === 1 ? "חילוף אחד" : `${subs} חילופים`), other > 0 && (other === 1 ? "כרטיס אחד" : `${other} כרטיסים`), missed > 0 && (missed === 1 ? "פנדל שהוחמץ" : `${missed} פנדלים שהוחמצו`)].filter(Boolean).join(", ")}</summary>
           <ol className="ev-list">
             {rest.map((e) => <li key={e.id}><Minute e={e} /><Badge kind={e.kind} /><Crest team={e.side === "h" ? f.home : f.away} /><p><Told e={e} /></p></li>)}
           </ol>
