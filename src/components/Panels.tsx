@@ -6,6 +6,7 @@ import { pendingFor } from "@/lib/pending";
 import type { Duel, Side } from "@/lib/types";
 import { useLeague, useLive, useMyDuel } from "@/stores/league-provider";
 import { useSettings } from "@/stores/settings-store";
+import { ManagerBadge } from "./Crest";
 import { PlayerName } from "./PlayerIcon";
 import { PlayerRow } from "./PlayerRow";
 
@@ -16,7 +17,7 @@ export function DuelList({ duels, selected, onSelect }: { duels: Duel[]; selecte
         const lead = Math.sign(d.a.projected - d.b.projected);
         const line = (s: Side, win: boolean) => (
           <span className="duel-line" data-lead={win || undefined} data-me={s.isMe || undefined}>
-            <bdi>{s.manager}</bdi>{s.toPlay > 0 && <small>נשארו {s.toPlay}</small>}<b className="num">{s.projected}</b>
+            <span className="named"><ManagerBadge entryId={s.entryId} /><bdi>{s.manager}</bdi></span>{s.toPlay > 0 && <small>נשארו {s.toPlay}</small>}<b className="num">{s.projected}</b>
           </span>
         );
         const body = <>{line(d.a, lead > 0)}{line(d.b, lead < 0)}</>;
@@ -82,7 +83,7 @@ export function LeagueTable() {
         <tbody>
           {table.map((r, i) => (
             <tr key={r.leagueEntryId} data-me={r.isMe || undefined}>
-              <td>{i + 1}</td><th scope="row"><bdi>{r.manager}</bdi></th><td>{r.won}-{r.drawn}-{r.lost}</td><td>{r.pointsFor}</td><td><b className="num">{r.total}</b></td>
+              <td>{i + 1}</td><th scope="row"><span className="named"><ManagerBadge entryId={r.entryId} /><bdi>{r.manager}</bdi></span></th><td>{r.won}-{r.drawn}-{r.lost}</td><td>{r.pointsFor}</td><td><b className="num">{r.total}</b></td>
             </tr>
           ))}
         </tbody>
@@ -98,7 +99,7 @@ export function Moves() {
     <ul className="moves">
       {moves.slice(0, 14).map((m) => (
         <li key={m.id} data-me={m.isMe || undefined}>
-          <span><strong><bdi>{m.manager}</bdi></strong><small>{m.kind === "waiver" ? "waiver" : "שחקן פנוי"}, {fmtAgo(m.at)}</small></span>
+          <span><strong className="named"><ManagerBadge entryId={m.entryId} /><bdi>{m.manager}</bdi></strong><small>{m.kind === "waiver" ? "waiver" : "שחקן פנוי"}, {fmtAgo(m.at)}</small></span>
           <p><b className="in"><PlayerName id={m.inId} name={m.inName} /></b> במקום <PlayerName id={m.outId} name={m.outName} /></p>
         </li>
       ))}
@@ -113,7 +114,7 @@ export function NextUp() {
     <dl className="next">
       {n.waivers && <div><dt>ה-waiver הבא</dt><dd>{fmtDay(n.waivers)}, {fmtTime(n.waivers)}</dd></div>}
       {n.deadline && <div><dt>נעילת הרכב, מחזור {n.gw}</dt><dd>{fmtDay(n.deadline)}, {fmtTime(n.deadline)}</dd></div>}
-      {n.opponent && <div><dt>היריב הבא</dt><dd><bdi>{n.opponent}</bdi></dd></div>}
+      {n.opponent && <div><dt>היריב הבא</dt><dd><span className="named">{n.opponentEntryId !== null && <ManagerBadge entryId={n.opponentEntryId} />}<bdi>{n.opponent}</bdi></span></dd></div>}
     </dl>
   );
 }

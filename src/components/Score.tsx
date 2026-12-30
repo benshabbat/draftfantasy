@@ -2,6 +2,7 @@
 
 import NumberFlow from "@number-flow/react";
 import { useEffect, useRef } from "react";
+import { ManagerBadge } from "./Crest";
 import { effectiveXI } from "@/lib/autosub";
 import { signed } from "@/lib/format";
 import type { Duel, Side } from "@/lib/types";
@@ -42,7 +43,7 @@ function TeamHead({ side, tone }: { side: Side; tone: Tone }) {
   const phases = effectiveXI(side.slots).map((s) => players[s.id]?.phase ?? "none").sort((x, y) => order[x] - order[y]);
   return (
     <div className="team-head" data-side={tone}>
-      <h2><bdi>{side.manager}</bdi></h2>
+      <h2 className="named"><ManagerBadge entryId={side.entryId} /><bdi>{side.manager}</bdi></h2>
       <p><bdi>{side.team}</bdi></p>
       {/* 11 מקטעים, אחד לכל שחקן: סיים, משחק, עוד לא התחיל */}
       <div className="progress" aria-hidden>{phases.map((p, i) => <i key={i} data-phase={p === "none" ? "done" : p} />)}</div>

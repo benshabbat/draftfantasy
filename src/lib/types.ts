@@ -110,6 +110,7 @@ export interface Fixture {
 }
 
 export interface TableRow {
+  entryId: number;
   leagueEntryId: number;
   manager: string;
   team: string;
@@ -124,6 +125,7 @@ export interface TableRow {
 
 export interface Move {
   id: number;
+  entryId: number;
   manager: string;
   isMe: boolean;
   outId: number;
@@ -156,7 +158,7 @@ export interface LiveState {
   freeAgents: number[];
   /** המשחקים הבאים של כל קבוצה, לפי מספר קבוצה */
   upcoming: Record<number, Upcoming[]>;
-  next: { gw: number; waivers: string | null; deadline: string | null; opponent: string | null } | null;
+  next: { gw: number; waivers: string | null; deadline: string | null; opponent: string | null; opponentEntryId: number | null } | null;
 }
 
 export interface Recommendation {

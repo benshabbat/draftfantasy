@@ -9,11 +9,12 @@ import { fold } from "@/lib/text";
 import type { Pos, Recommendation } from "@/lib/types";
 import { useLeague, useLive, usePlayer } from "@/stores/league-provider";
 import { useSettings } from "@/stores/settings-store";
+import { Crest, TeamName } from "./Crest";
 import { Icon } from "./icons";
 import { DutyBadges, SetPieceBoard } from "./SetPieces";
 import { PlayerIcon, PlayerName } from "./PlayerIcon";
 import { PlayerRow } from "./PlayerRow";
-import { Shirt } from "./Shirt";
+import { PosTag } from "./PosTag";
 
 const POSITIONS: { type: Pos; label: string; empty: string }[] = [
   { type: 4, label: "התקפה", empty: "אין חלוץ פנוי ששווה להמליץ עליו כרגע." },
@@ -86,8 +87,8 @@ function Pick({ rec }: { rec: Recommendation }) {
       <button className="pick-main" onClick={() => openPlayer(p.id)}>
         <PlayerIcon player={p} />
         <span className="pick-name">
-          <strong><bdi>{p.name}</bdi></strong>
-          <small><bdi>{p.team}</bdi>, כושר {p.form.toFixed(1)}, {p.total} נק&apos; העונה</small>
+          <strong><bdi>{p.name}</bdi> <PosTag type={p.type} /></strong>
+          <small><TeamName team={p.team} />, כושר {p.form.toFixed(1)}, {p.total} נק&apos; העונה</small>
         </span>
         <span className="tags">
           <DutyBadges duties={p.duties} />
@@ -97,7 +98,7 @@ function Pick({ rec }: { rec: Recommendation }) {
       </button>
       <ul className="run" aria-label="המשחקים הבאים">
         {upcoming?.slice(0, 3).map((u) => (
-          <li key={u.gw} data-ease={easeLevel(rec.type <= 2 ? u.easeDef : u.easeAtk)}><bdi>{u.opponent}</bdi><small>{u.home ? "בית" : "חוץ"}</small></li>
+          <li key={u.gw} data-ease={easeLevel(rec.type <= 2 ? u.easeDef : u.easeAtk)}><Crest team={u.opponent} /><bdi>{u.opponent}</bdi><small>{u.home ? "בית" : "חוץ"}</small></li>
         ))}
       </ul>
       <p className="swap">{out ? <>במקום <PlayerName id={out.id} name={out.name} /></> : "לא עדיף על מי שיש לך"}</p>
@@ -125,8 +126,8 @@ function ArrivalItem({ a }: { a: Arrival }) {
   return (
     <li className="arrival">
       <header>
-        <Shirt team={a.to} type={a.type} />
-        <div><strong><bdi>{a.name}</bdi></strong><small><bdi>{a.from}</bdi> ל-<bdi>{a.to}</bdi></small></div>
+        <Crest team={a.to} />
+        <div><strong><bdi>{a.name}</bdi> <PosTag type={a.type} /></strong><small><bdi>{a.from}</bdi> ל-<bdi>{a.to}</bdi></small></div>
         <span data-stage={a.stage}>{STAGE_NAME[a.stage]}</span>
       </header>
       <p>{a.note}</p>

@@ -1,9 +1,11 @@
 "use client";
 
-import { fmtTime } from "@/lib/format";
+import { fmtTime, POS_NAME } from "@/lib/format";
 import type { PlayerLive, Slot } from "@/lib/types";
 import { useLeague, usePlayer } from "@/stores/league-provider";
+import { Crest } from "./Crest";
 import { PlayerIcon } from "./PlayerIcon";
+import { PosTag } from "./PosTag";
 
 export function PlayerChip({ slot, side }: { slot: Slot; side: "mine" | "rival" }) {
   const p = usePlayer(slot.id);
@@ -19,18 +21,19 @@ export function PlayerChip({ slot, side }: { slot: Slot; side: "mine" | "rival" 
     <button
       className="chip" data-side={side} data-phase={p.phase} data-dim={waiting || unused || slot.sub === "out" || undefined}
       onClick={() => openPlayer(p.id)}
-      aria-label={`${p.name}, ${waiting ? "עוד לא שיחק" : `${p.points} נקודות`}${flag ? `, ${flag}` : ""}`}
+      aria-label={`${p.name}, ${POS_NAME[p.type]}, ${waiting ? "עוד לא שיחק" : `${p.points} נקודות`}${flag ? `, ${flag}` : ""}`}
     >
       <span className="chip-shirt">
         <PlayerIcon player={p} />
         {/* key גורם למספר לקפוץ כשהניקוד משתנה */}
         {!waiting && <b key={p.points}>{p.points}</b>}
+        <PosTag type={p.type} />
         <Pips player={p} />
       </span>
       <span className="plate">
         <strong dir="ltr">{p.name}</strong>
         <small>
-          {flag ?? (p.phase === "pre" && p.kickoff ? <><bdi>{p.opponent}</bdi> {fmtTime(p.kickoff)}</>
+          {flag ?? (p.phase === "pre" && p.kickoff ? <><Crest team={p.opponent} /><bdi>{p.opponent}</bdi> {fmtTime(p.kickoff)}</>
             : p.phase === "live" ? <bdi>{p.minutes}′</bdi> : p.phase === "none" ? "לא משחק" : "סיים")}
         </small>
       </span>

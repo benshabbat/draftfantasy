@@ -11,6 +11,7 @@ import { PlayerSheet } from "@/components/PlayerSheet";
 import { Loading } from "@/components/Ready";
 import { Search } from "@/components/Search";
 import { Toasts } from "@/components/Toasts";
+import { CrestDefs } from "@/components/Crest";
 import { ShirtDefs } from "@/components/Shirt";
 import { getLiveState } from "@/lib/fpl";
 import { DEFAULT_THEME, themeScript } from "@/lib/themes";
@@ -49,6 +50,7 @@ async function League({ children }: { children: ReactNode }) {
   return (
     <LeagueStoreProvider initial={initial} photos={photos}>
       <ShirtDefs />
+      <CrestDefs />
       <LeagueEffects />
       <Header />
       <main><ViewTransition>{children}</ViewTransition></main>

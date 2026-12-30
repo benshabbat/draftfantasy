@@ -1,16 +1,17 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { fmtTime, POS_NAME, signed, STAT_NAME, STATUS_NAME } from "@/lib/format";
+import { fmtTime, signed, STAT_NAME, STATUS_NAME } from "@/lib/format";
 import { pendingFor } from "@/lib/pending";
 import type { PlayerLive } from "@/lib/types";
 import { useLeague, usePlayer } from "@/stores/league-provider";
 import { useSettings } from "@/stores/settings-store";
+import { Crest, TeamName } from "./Crest";
 import { Icon } from "./icons";
 import { DUTY_NAME } from "@/lib/set-pieces";
 import { easeLevel } from "@/lib/strength";
 import { PlayerIcon } from "./PlayerIcon";
-import { Shirt } from "./Shirt";
+import { PosTag } from "./PosTag";
 
 /** מגירה מהצד במחשב, גיליון מלמטה בטלפון */
 export function PlayerSheet() {
@@ -53,7 +54,7 @@ function Details({ p }: { p: PlayerLive }) {
         <PlayerIcon player={p} />
         <div>
           <h2><bdi>{p.name}</bdi></h2>
-          <p>{POS_NAME[p.type]}, <bdi>{p.team}</bdi></p>
+          <p className="sheet-team"><PosTag type={p.type} /><TeamName team={p.team} /></p>
         </div>
         <span className="owner" data-tone={owner ? (owner.isMe ? "mine" : "league") : "free"}>{owner ? (owner.isMe ? "שלי" : <>של <bdi>{owner.manager}</bdi></>) : p.locked ? "פנוי, נעול עד ה-waiver" : "פנוי"}</span>
       </header>
@@ -68,7 +69,7 @@ function Details({ p }: { p: PlayerLive }) {
 
       {p.opponent && (
         <section>
-          <h3>{p.home ? "בבית" : "בחוץ"} נגד <bdi>{p.opponent}</bdi>{p.phase === "pre" && p.kickoff ? `, ב-${fmtTime(p.kickoff)}` : ""}</h3>
+          <h3>{p.home ? "בבית" : "בחוץ"} נגד <TeamName team={p.opponent} />{p.phase === "pre" && p.kickoff ? `, ב-${fmtTime(p.kickoff)}` : ""}</h3>
           {p.breakdown.length > 0 && (
             <dl className="lines" aria-label="ממה מורכב הניקוד">
               {p.breakdown.map((l) => (
@@ -108,7 +109,7 @@ function Details({ p }: { p: PlayerLive }) {
           <h3>המשחקים הבאים</h3>
           <ol className="upcoming">
             {upcoming.slice(0, 3).map((u) => (
-              <li key={`${u.gw}${u.opponent}`} data-ease={easeLevel(p.type <= 2 ? u.easeDef : u.easeAtk)}><small>מחזור {u.gw}</small><Shirt team={u.opponent} type={3} /><strong><bdi>{u.opponent}</bdi></strong><span>{u.home ? "בבית" : "בחוץ"}</span></li>
+              <li key={`${u.gw}${u.opponent}`} data-ease={easeLevel(p.type <= 2 ? u.easeDef : u.easeAtk)}><small>מחזור {u.gw}</small><Crest team={u.opponent} /><strong><bdi>{u.opponent}</bdi></strong><span>{u.home ? "בבית" : "בחוץ"}</span></li>
             ))}
           </ol>
         </section>

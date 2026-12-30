@@ -179,6 +179,7 @@ export function compose(raw: RawBundle, opts: { entryId: number; now: string; de
       const e = league.league_entries.find((x) => x.entry_id === t.entry);
       return {
         id: t.id,
+        entryId: t.entry,
         manager: e ? nameOf(e.id) : "",
         isMe: t.entry === opts.entryId,
         outId: t.element_out,
@@ -216,6 +217,8 @@ export function compose(raw: RawBundle, opts: { entryId: number; now: string; de
     ...fixtures.flatMap((f) => f.events.map((e) => e.playerId)),
   ]);
 
+  const rivalId = nextMatch && mine ? (nextMatch.league_entry_1 === mine.id ? nextMatch.league_entry_2 : nextMatch.league_entry_1) : null;
+
   return {
     demo: opts.demo ?? false,
     updatedAt: opts.now,
@@ -231,7 +234,7 @@ export function compose(raw: RawBundle, opts: { entryId: number; now: string; de
     ),
     duels,
     fixtures,
-    table: buildTable(league.league_entries.map((e) => e.id), league.standings, duels, nameOf, (id) => entries.get(id)?.entry_name ?? "", mine?.id ?? null),
+    table: buildTable(league.league_entries.map((e) => e.id), league.standings, duels, nameOf, (id) => entries.get(id)?.entry_name ?? "", (id) => entries.get(id)?.entry_id ?? 0, mine?.id ?? null),
     moves,
     freeAgents,
     upcoming,
@@ -240,7 +243,8 @@ export function compose(raw: RawBundle, opts: { entryId: number; now: string; de
           gw: nextId,
           waivers: nextEvent?.waivers_time ?? null,
           deadline: nextEvent?.deadline_time ?? null,
-          opponent: nextMatch && mine ? nameOf(nextMatch.league_entry_1 === mine.id ? nextMatch.league_entry_2 : nextMatch.league_entry_1) : null,
+          opponent: rivalId === null ? null : nameOf(rivalId),
+          opponentEntryId: rivalId === null ? null : entries.get(rivalId)?.entry_id ?? null,
         }
       : null,
   };
@@ -253,13 +257,14 @@ function buildTable(
   duels: Duel[],
   manager: (id: number) => string,
   team: (id: number) => string,
+  entry: (id: number) => number,
   me: number | null,
 ): TableRow[] {
   const rows = new Map<number, TableRow>(
     ids.map((id) => {
       const s = standings.find((x) => x.league_entry === id);
       return [id, {
-        leagueEntryId: id, manager: manager(id), team: team(id), isMe: id === me,
+        leagueEntryId: id, entryId: entry(id), manager: manager(id), team: team(id), isMe: id === me,
         won: s?.matches_won ?? 0, drawn: s?.matches_drawn ?? 0, lost: s?.matches_lost ?? 0,
         pointsFor: s?.points_for ?? 0, pointsAgainst: s?.points_against ?? 0, total: s?.total ?? 0,
       }];

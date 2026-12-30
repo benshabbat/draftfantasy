@@ -5,8 +5,9 @@ import { useState } from "react";
 import { dayKey, fmtDay, fmtTime } from "@/lib/format";
 import type { Fixture, MatchEvent } from "@/lib/types";
 import { useLeague, useLive, useMyDuel, usePlayer } from "@/stores/league-provider";
+import { Crest } from "./Crest";
 import { PlayerIcon, PlayerName } from "./PlayerIcon";
-import { Shirt } from "./Shirt";
+import { PosTag } from "./PosTag";
 
 export function FixtureStrip() {
   const fixtures = useLive((d) => d.fixtures);
@@ -14,8 +15,8 @@ export function FixtureStrip() {
     <div className="strip" role="group" aria-label="משחקי המחזור">
       {fixtures.map((f) => (
         <Link key={f.id} href={{ pathname: "/matches", hash: `m${f.id}` }} data-phase={f.phase}>
-          <span><Shirt team={f.home} type={3} /><bdi>{f.home}</bdi><b className="num">{f.homeScore ?? ""}</b></span>
-          <span><Shirt team={f.away} type={3} /><bdi>{f.away}</bdi><b className="num">{f.awayScore ?? ""}</b></span>
+          <span><Crest team={f.home} /><bdi>{f.home}</bdi><b className="num">{f.homeScore ?? ""}</b></span>
+          <span><Crest team={f.away} /><bdi>{f.away}</bdi><b className="num">{f.awayScore ?? ""}</b></span>
           <small>{f.phase === "live" ? <bdi>{f.minute}′</bdi> : f.phase === "done" ? "סיום" : fmtTime(f.kickoff)}</small>
         </Link>
       ))}
@@ -65,12 +66,12 @@ function Match({ f }: { f: Fixture }) {
   return (
     <article id={`m${f.id}`} className="match" data-phase={f.phase}>
       <div className="match-score">
-        <Shirt team={f.home} type={3} /><span>{f.homeName}</span>
+        <Crest team={f.home} /><span>{f.homeName}</span>
         <div className="num">
           {f.phase === "pre" ? <time>{fmtTime(f.kickoff)}</time> : <><b>{f.homeScore}</b><i>:</i><b>{f.awayScore}</b></>}
           <small>{f.phase === "live" ? <>דקה <bdi>{f.minute}</bdi></> : f.phase === "done" ? "סיום" : ""}</small>
         </div>
-        <span>{f.awayName}</span><Shirt team={f.away} type={3} />
+        <span>{f.awayName}</span><Crest team={f.away} />
       </div>
       {goals.length > 0 && (
         <div className="scorers"><Events list={goals.filter((e) => e.side === "h")} /><Events list={goals.filter((e) => e.side === "a")} /></div>
@@ -97,7 +98,7 @@ function OwnedTag({ id, tone }: { id: number; tone: "mine" | "rival" | "league" 
   if (!p) return null;
   return (
     <button data-tone={tone} data-off={(p.phase !== "pre" && p.minutes === 0) || undefined} onClick={() => openPlayer(id)}>
-      <PlayerIcon player={p} /><bdi>{p.name}</bdi>{tone === "league" && <small><bdi>{owner?.manager}</bdi></small>}{p.phase !== "pre" && <b className="num">{p.points}</b>}
+      <PlayerIcon player={p} /><bdi>{p.name}</bdi><PosTag type={p.type} />{tone === "league" && <small><bdi>{owner?.manager}</bdi></small>}{p.phase !== "pre" && <b className="num">{p.points}</b>}
     </button>
   );
 }

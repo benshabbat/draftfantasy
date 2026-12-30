@@ -11,3 +11,5 @@ next-env.d.ts
 # תמונות פרטיות של שחקנים
 /public/players/*
 !/public/players/README.txt
+/public/teams/*
+!/public/teams/README.txt

@@ -4,9 +4,10 @@ import { useState } from "react";
 import { DUTIES, DUTY_NAME } from "@/lib/set-pieces";
 import type { Duty, DutyKind, SetPieceTeam } from "@/lib/types";
 import { useLeague, usePlayer } from "@/stores/league-provider";
+import { Crest, TeamName } from "./Crest";
 import { Icon } from "./icons";
 import { PlayerIcon } from "./PlayerIcon";
-import { Shirt } from "./Shirt";
+import { PosTag } from "./PosTag";
 
 /** סימון קצר ליד שם: מה הוא בועט ובאיזה מקום בתור. מלא = בועט כרגע. */
 export function DutyBadges({ duties }: { duties: Duty[] }) {
@@ -61,7 +62,7 @@ function Taker({ id, kind }: { id: number; kind: DutyKind | null }) {
   return (
     <button className="taker" onClick={() => openPlayer(id)}>
       <PlayerIcon player={p} />
-      <span><strong><bdi>{p.name}</bdi></strong><small><bdi>{p.team}</bdi>, כושר {p.form.toFixed(1)}</small></span>
+      <span><strong><bdi>{p.name}</bdi> <PosTag type={p.type} /></strong><small><TeamName team={p.team} />, כושר {p.form.toFixed(1)}</small></span>
       <DutyBadges duties={kind ? p.duties.filter((d) => d.kind === kind) : p.duties} />
     </button>
   );
@@ -70,7 +71,7 @@ function Taker({ id, kind }: { id: number; kind: DutyKind | null }) {
 function Club({ t, kinds }: { t: SetPieceTeam; kinds: DutyKind[] }) {
   return (
     <article className="club">
-      <h3><Shirt team={t.team} type={3} />{t.name}</h3>
+      <h3><Crest team={t.team} />{t.name}</h3>
       <dl>
         {kinds.map((k) => (
           <div key={k}>
@@ -92,7 +93,7 @@ function ClubTaker({ id, kind }: { id: number; kind: DutyKind }) {
   return (
     <button onClick={() => openPlayer(id)} data-tone={owner ? (owner.isMe ? "mine" : "league") : "free"} data-out={out || undefined}
       data-acting={p.duties.some((d) => d.kind === kind && d.acting) || undefined}>
-      <bdi>{p.name}</bdi> <small>{out ? "לא כשיר" : owner ? (owner.isMe ? "שלי" : <bdi>{owner.manager}</bdi>) : "פנוי"}</small>
+      <bdi>{p.name}</bdi> <PosTag type={p.type} /> <small>{out ? "לא כשיר" : owner ? (owner.isMe ? "שלי" : <bdi>{owner.manager}</bdi>) : "פנוי"}</small>
     </button>
   );
 }

@@ -4,8 +4,10 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { matchRank, searchPlayers } from "@/lib/text";
 import { useLeague } from "@/stores/league-provider";
+import { ManagerBadge, TeamName } from "./Crest";
 import { Icon } from "./icons";
 import { PlayerIcon } from "./PlayerIcon";
+import { PosTag } from "./PosTag";
 
 export function Search() {
   const open = useLeague((s) => s.searchOpen);
@@ -85,7 +87,7 @@ function Palette() {
       <ul id="search-results" role="listbox" aria-label="תוצאות">
         {people.map((m, i) => (
           <li key={m.entryId} id={`hit-${i}`} role="option" aria-selected={i === active} onClick={() => goManager(m.entryId)} onPointerMove={() => setAt(i)}>
-            <Icon name="rivals" /><strong><bdi>{m.manager}</bdi></strong><small><bdi>{m.team}</bdi></small><span>לסגל</span>
+            <ManagerBadge entryId={m.entryId} /><strong><bdi>{m.manager}</bdi></strong><small><bdi>{m.team}</bdi></small><span>לסגל</span>
           </li>
         ))}
         {players.map((p, k) => {
@@ -93,7 +95,7 @@ function Palette() {
           const o = p.ownerId ? managers[p.ownerId] : null;
           return (
             <li key={p.id} id={`hit-${i}`} role="option" aria-selected={i === active} onClick={() => openPlayer(p.id)} onPointerMove={() => setAt(i)}>
-              <PlayerIcon player={p} /><strong><bdi>{p.name}</bdi></strong><small><bdi>{p.team}</bdi>, {p.total} נק&apos; העונה</small>
+              <PlayerIcon player={p} /><strong><bdi>{p.name}</bdi> <PosTag type={p.type} /></strong><small><TeamName team={p.team} />, {p.total} נק&apos; העונה</small>
               <span data-tone={o ? (o.isMe ? "mine" : "league") : "free"}>{o ? (o.isMe ? "שלי" : <bdi>{o.manager}</bdi>) : p.locked ? "פנוי, נעול" : "פנוי"}</span>
             </li>
           );
