@@ -27,6 +27,9 @@ const ABROAD: Record<string, Crest> = {
   Milan: { a: "#c8202c", b: "#17171b", pattern: "stripes" }, "RB Leipzig": { a: "#f7f7f7", b: "#d8213f", pattern: "chevron" },
   Leverkusen: { a: "#d9232e", b: "#17171b", pattern: "quarters" }, "Al-Ahli": { a: "#0c7a4d", b: "#f7f7f7", pattern: "half" },
   "Al-Nassr": { a: "#f3cf2c", b: "#1d4d9e", pattern: "peak" }, Trabzonspor: { a: "#7d1f3a", b: "#5cb3e4", pattern: "stripes" },
+  Freiburg: { a: "#17171b", b: "#d2242f", pattern: "half" }, Stuttgart: { a: "#f7f7f7", b: "#d2242f", pattern: "band" }, Bayern: { a: "#c8202c", b: "#1c5fb8", pattern: "quarters" },
+  Barcelona: { a: "#1d4d9e", b: "#a3213f", pattern: "stripes" }, "Dinamo Zagreb": { a: "#1c5fb8", b: "#f7f7f7", pattern: "sash" }, Galatasaray: { a: "#a3213f", b: "#f0b63a", pattern: "half" },
+  "Fenerbahçe": { a: "#1b2a5c", b: "#f3cf2c", pattern: "stripes" },
   Sporting: { a: "#0f7a4a", b: "#f7f7f7", pattern: "hoops" }, PSG: { a: "#1b2a5c", b: "#d2242f", pattern: "band" },
   Roma: { a: "#8e1f2f", b: "#f0b63a", pattern: "band" }, Augsburg: { a: "#f7f7f7", b: "#b3222f", pattern: "hoops" },
   "Atlético Madrid": { a: "#d2242f", b: "#f7f7f7", pattern: "stripes" },
@@ -41,6 +44,7 @@ const ESPN_IDS: Record<string, number> = {
   "Saint-Étienne": 178, Espanyol: 88, Monaco: 174, Frankfurt: 125, Ajax: 139,
   Inter: 110, Juventus: 111, "Real Madrid": 86, Milan: 103, "RB Leipzig": 11420,
   Leverkusen: 131, "Al-Ahli": 8346, "Al-Nassr": 817, Trabzonspor: 997, "Atlético Madrid": 1068, Roma: 104, Augsburg: 3841, Sporting: 2250, PSG: 160,
+  Freiburg: 126, Stuttgart: 134, Bayern: 132, Barcelona: 83, "Dinamo Zagreb": 597, Galatasaray: 432, "Fenerbahçe": 436,
   ARS: 359, AVL: 362, BOU: 349, BRE: 337, BHA: 331, CHE: 363, COV: 388, CRY: 384, EVE: 368, FUL: 370,
   HUL: 306, IPS: 373, LEE: 357, LIV: 364, MCI: 382, MUN: 360, NEW: 361, NFO: 393, SUN: 366, TOT: 367,
 };

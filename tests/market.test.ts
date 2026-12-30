@@ -149,7 +149,7 @@ describe("עדכונים על הסגלים ותור ה-waiver", () => {
   Object.assign(el(641), { status: "u", news: "Has joined Ajax on loan for the rest of the season", news_added: "2026-12-30T09:00:00Z" });
   Object.assign(el(411), { status: "a", news: "", chance_of_playing_next_round: 100, news_added: "2026-12-30T07:00:00Z" });
   const m = buildMarket(b, 716077);
-  const of = (id: number) => m.updates.filter((u) => u.playerId === id && u.kind !== "claim").map((u) => [u.kind, u.text]);
+  const of = (id: number) => m.updates.filter((u) => u.playerId === id && u.kind !== "claim" && u.kind !== "transfer").map((u) => [u.kind, u.text]);
 
   it("פציעה, עזיבה וחזרה לכשירות, בעברית", () => {
     expect(of(224)).toEqual([["out", "פציעה בברך, צפוי לחזור ב-15.1"]]);
