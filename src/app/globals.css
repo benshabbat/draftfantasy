@@ -328,6 +328,7 @@ kbd { font-family: inherit; font-size: .78rem; opacity: .75; }
 .table td:first-child { color: var(--mute); }
 .table td b { font-size: 1.3rem; line-height: 1; }
 .table [data-me] { color: var(--mine); }
+.standings th, .standings td { padding-inline: .3rem; } .standings tbody th { width: 100%; max-width: none; white-space: normal; } .standings .named bdi { white-space: normal; line-height: 1.25; text-align: right; }
 .moves li { padding: .6rem 0; }
 .moves li + li { border-top: 1px solid var(--line); }
 .moves li > span { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
@@ -835,7 +836,7 @@ dialog[open]::backdrop { opacity: 1; }
 @media (max-width: 1080px) {
   .split { grid-template-columns: minmax(0, 1fr); }
   .round > .panel { order: -1; }
-  .narrow-only { display: block; margin-top: .8rem; } .narrow-only .segmented { display: flex; } .narrow-only button { flex: 1; text-align: center; }
+  .narrow-only { display: block; margin-top: .8rem; } .narrow-only > .panel { margin-top: .8rem; padding-inline: .8rem; } .narrow-only .standings :is(th, td) { padding-inline: .2rem; } .rivals[data-view="table"] > :is(.picker, .stage) { display: none; } .narrow-only .segmented { display: flex; } .narrow-only button { flex: 1; text-align: center; }
   .pitchside[data-view="games"] > .panel, .pitchside[data-view="feed"] > div { display: none; }
   .stage { grid-template-columns: minmax(0, 1fr); }
   .pitch { min-height: 29rem; }

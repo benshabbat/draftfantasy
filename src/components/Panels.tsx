@@ -73,21 +73,32 @@ export function Changes() {
   });
 }
 
+/** עמודה לכל מספר. "1-0-0" ברצף נקרא הפוך בעברית, וניצחון נראה כמו הפסד. */
 export function LeagueTable() {
   const table = useLive((d) => d.table);
+  const gw = useLive((d) => d.gw);
+  const over = useLive((d) => d.fixtures.every((f) => f.phase === "done"));
+  const official = useLive((d) => d.duels.every((x) => x.finished));
   return (
-    <div className="scroll-x">
-      <table className="table">
-        <thead><tr><th scope="col"><span className="sr">מקום</span></th><th scope="col">מנג&apos;ר</th><th scope="col" title="ניצחון, תיקו, הפסד">נ-ת-ה</th><th scope="col">בעד</th><th scope="col">נק&apos;</th></tr></thead>
+    <>
+      <h2>{over ? `הטבלה אחרי מחזור ${gw}` : "הטבלה אם המחזור נגמר עכשיו"}</h2>
+      <table className="table standings">
+        <thead><tr>
+          <th scope="col"><span className="sr">מקום</span></th><th scope="col">מנג&apos;ר</th>
+          <th scope="col" title="ניצחונות">נצ&apos;</th><th scope="col" title="תוצאות תיקו">ת&apos;</th><th scope="col" title="הפסדים">הפ&apos;</th>
+          <th scope="col" title="נקודות שצבר">בעד</th><th scope="col" title="נקודות שצברו נגדו">נגד</th><th scope="col">נק&apos;</th>
+        </tr></thead>
         <tbody>
           {table.map((r, i) => (
             <tr key={r.leagueEntryId} data-me={r.isMe || undefined}>
-              <td>{i + 1}</td><th scope="row"><ManagerName entryId={r.entryId} /></th><td>{r.won}-{r.drawn}-{r.lost}</td><td>{r.pointsFor}</td><td><b className="num">{r.total}</b></td>
+              <td>{i + 1}</td><th scope="row"><ManagerName entryId={r.entryId} /></th>
+              <td>{r.won}</td><td>{r.drawn}</td><td>{r.lost}</td><td>{r.pointsFor}</td><td>{r.pointsAgainst}</td><td><b className="num">{r.total}</b></td>
             </tr>
           ))}
         </tbody>
       </table>
-    </div>
+      {over && !official && <p className="xi-hint">FPL עוד לא סגרו את המחזור. הטבלה כוללת בונוסים וחילופים אוטומטיים צפויים, ועוד יכול להיות תיקון קטן.</p>}
+    </>
   );
 }
 
