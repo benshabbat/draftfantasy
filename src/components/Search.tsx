@@ -1,19 +1,19 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useState, type KeyboardEvent } from "react";
 import { matchRank, searchPlayers } from "@/lib/text";
 import { useLeague } from "@/stores/league-provider";
 import { ManagerBadge, TeamName } from "./Crest";
 import { Icon } from "./icons";
-import { PlayerIcon } from "./PlayerIcon";
-import { PosTag } from "./PosTag";
+import { OwnerTag } from "./Owner";
+import { PlayerIcon, PlayerLabel } from "./PlayerIcon";
+import { Modal } from "./ui";
 
 export function Search() {
   const open = useLeague((s) => s.searchOpen);
   const openSearch = useLeague((s) => s.openSearch);
   const close = useLeague((s) => s.closeSearch);
-  const ref = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
     const onKey = (e: globalThis.KeyboardEvent) => {
@@ -24,16 +24,8 @@ export function Search() {
     return () => window.removeEventListener("keydown", onKey);
   }, [openSearch]);
 
-  useEffect(() => {
-    const d = ref.current;
-    if (open && !d?.open) d?.showModal();
-    if (!open && d?.open) d.close();
-  }, [open]);
-
   return (
-    <dialog ref={ref} className="search" onClose={close} onClick={(e) => e.target === e.currentTarget && close()} aria-label="חיפוש שחקן">
-      {open && <Palette />}
-    </dialog>
+    <Modal open={open} onClose={close} className="search" label="חיפוש שחקן">{open && <Palette />}</Modal>
   );
 }
 
@@ -92,11 +84,10 @@ function Palette() {
         ))}
         {players.map((p, k) => {
           const i = people.length + k;
-          const o = p.ownerId ? managers[p.ownerId] : null;
           return (
             <li key={p.id} id={`hit-${i}`} role="option" aria-selected={i === active} onClick={() => openPlayer(p.id)} onPointerMove={() => setAt(i)}>
-              <PlayerIcon player={p} /><strong><bdi>{p.name}</bdi> <PosTag type={p.type} /></strong><small><TeamName team={p.team} />, {p.total} נק&apos; העונה</small>
-              <span data-tone={o ? (o.isMe ? "mine" : "league") : "free"}>{o ? (o.isMe ? "שלי" : <bdi>{o.manager}</bdi>) : p.locked ? "פנוי, נעול" : "פנוי"}</span>
+              <PlayerIcon player={p} /><PlayerLabel player={p} /><small><TeamName team={p.team} />, {p.total} נק&apos; העונה</small>
+              <OwnerTag ownerId={p.ownerId} locked={p.locked} />
             </li>
           );
         })}

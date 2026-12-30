@@ -2,7 +2,9 @@
 
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { useStore } from "zustand";
+import { toneOf, type FilterContext } from "@/lib/ownership";
 import type { LiveState } from "@/lib/types";
+import { useSettings } from "./settings-store";
 import { createLeagueStore, type LeagueStore, type LeagueStoreApi } from "./league-store";
 
 const StoreContext = createContext<LeagueStoreApi | null>(null);
@@ -33,3 +35,19 @@ export function useLive<T>(selector: (d: LiveState) => T): T {
 export const usePlayer = (id: number | null) =>
   useLeague((s) => (id === null ? undefined : s.data?.players[id] ?? s.pool?.[id]));
 export const useMyDuel = () => useLive((d) => d.duels.find((x) => x.a.isMe));
+
+/** מי מחזיק בשחקן, ובאיזה צבע להציג את זה */
+export function useOwner(ownerId: number | null | undefined) {
+  const managers = useLeague((s) => s.data?.managers) ?? {};
+  const rival = useLeague((s) => s.data?.duels.find((x) => x.a.isMe)?.b.entryId);
+  return { owner: ownerId ? managers[ownerId] : undefined, tone: toneOf(ownerId, managers, rival) };
+}
+
+/** מה שהסינון המשותף צריך לדעת על הליגה */
+export function useFilterContext(): FilterContext {
+  return {
+    managers: useLeague((s) => s.data?.managers) ?? {},
+    nextRival: useLeague((s) => s.data?.next?.opponentEntryId ?? null),
+    watch: useSettings((s) => s.watch),
+  };
+}

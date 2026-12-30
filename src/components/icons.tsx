@@ -14,6 +14,7 @@ const PATHS = {
   corners: <path d="M7 21V3.5l10 4.2-10 4.2M3.5 21c.8-2.4 6.2-2.4 7 0" />,
   freeKicks: <><circle cx="6.5" cy="17.5" r="3" /><path d="M11 15.5C13 8 17 5.5 20.5 5.5M16.5 3.5l4 2-2.6 3.6" /></>,
   penalties: <><path d="M3.5 13V5h17v8" /><circle cx="12" cy="17.8" r="2.7" /></>,
+  fire: <path d="M12 3c.5 3.2 5.5 5.3 5.5 10.5a5.5 5.5 0 0 1-11 0c0-2.3 1.2-3.7 2.2-4.8.2 1.5.9 2.3 1.7 2.5C10 8.3 10.5 5.3 12 3z" />,
   close: <path d="m6 6 12 12M18 6 6 18" />,
 } satisfies Record<string, ReactNode>;
 

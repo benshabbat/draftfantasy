@@ -8,6 +8,7 @@ const config: NextConfig = {
   /** ממואיזציה אוטומטית, אז אין useMemo ו-useCallback בקוד */
   reactCompiler: true,
   typedRoutes: true,
+  redirects: async () => [{ source: "/news", destination: "/transfers", permanent: false }],
 };
 
 export default config;

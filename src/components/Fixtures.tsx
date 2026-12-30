@@ -3,11 +3,13 @@
 import Link from "next/link";
 import { useState } from "react";
 import { dayKey, fmtDay, fmtTime } from "@/lib/format";
+import { toneOf } from "@/lib/ownership";
 import type { Fixture, MatchEvent } from "@/lib/types";
-import { useLeague, useLive, useMyDuel, usePlayer } from "@/stores/league-provider";
+import { useLeague, useLive, useMyDuel, useOwner, usePlayer } from "@/stores/league-provider";
 import { Crest } from "./Crest";
 import { PlayerIcon, PlayerName } from "./PlayerIcon";
 import { PosTag } from "./PosTag";
+import { Segmented } from "./ui";
 
 export function FixtureStrip() {
   const fixtures = useLive((d) => d.fixtures);
@@ -37,11 +39,8 @@ export function FixtureList() {
 
   return (
     <>
-      <div className="segmented" role="group" aria-label="סינון משחקים">
-        {([["all", "הכול"], ["live", liveCount ? `בלייב (${liveCount})` : "בלייב"], ["duel", "מהעימות שלי"]] as [Show, string][]).map(([id, label]) => (
-          <button key={id} aria-pressed={show === id} onClick={() => setShow(id)}>{label}</button>
-        ))}
-      </div>
+      <Segmented<Show> label="סינון משחקים" value={show} onChange={setShow}
+        options={[{ id: "all", label: "הכול" }, { id: "live", label: liveCount ? `בלייב (${liveCount})` : "בלייב" }, { id: "duel", label: "מהעימות שלי" }]} />
       {!days.length && <p className="empty">{show === "live" ? "אין כרגע משחקים בלייב." : "אין משחקים להצגה."}</p>}
       {days.map(([k, day]) => (
         <section key={k} className="day">
@@ -58,10 +57,9 @@ function Match({ f }: { f: Fixture }) {
   const managers = useLive((d) => d.managers);
   const rivalId = useMyDuel()?.b.entryId;
   const goals = f.events.filter((e) => e.kind !== "assist" && e.kind !== "yellow");
-  const ownerOf = (id: number) => players[id]?.ownerId ?? 0;
-  const mine = f.owned.filter((id) => managers[ownerOf(id)]?.isMe);
-  const rival = f.owned.filter((id) => ownerOf(id) === rivalId);
-  const rest = f.owned.filter((id) => !mine.includes(id) && !rival.includes(id));
+  const tones = Map.groupBy(f.owned, (id) => toneOf(players[id]?.ownerId, managers, rivalId));
+  const duel = [...(tones.get("mine") ?? []), ...(tones.get("rival") ?? [])];
+  const rest = tones.get("league") ?? [];
 
   return (
     <article id={`m${f.id}`} className="match" data-phase={f.phase}>
@@ -77,23 +75,22 @@ function Match({ f }: { f: Fixture }) {
         <div className="scorers"><Events list={goals.filter((e) => e.side === "h")} /><Events list={goals.filter((e) => e.side === "a")} /></div>
       )}
       <div className="owned">
-        {mine.map((id) => <OwnedTag key={id} id={id} tone="mine" />)}
-        {rival.map((id) => <OwnedTag key={id} id={id} tone="rival" />)}
-        {mine.length + rival.length === 0 && <span className="empty">אף שחקן מהעימות שלך</span>}
+        {duel.map((id) => <OwnedTag key={id} id={id} />)}
+        {duel.length === 0 && <span className="empty">אף שחקן מהעימות שלך</span>}
       </div>
       {rest.length > 0 && (
         <details>
           <summary>{rest.length === 1 ? "עוד שחקן אחד של הליגה" : `עוד ${rest.length} שחקנים של הליגה`}</summary>
-          <div className="owned">{rest.map((id) => <OwnedTag key={id} id={id} tone="league" />)}</div>
+          <div className="owned">{rest.map((id) => <OwnedTag key={id} id={id} />)}</div>
         </details>
       )}
     </article>
   );
 }
 
-function OwnedTag({ id, tone }: { id: number; tone: "mine" | "rival" | "league" }) {
+function OwnedTag({ id }: { id: number }) {
   const p = usePlayer(id);
-  const owner = useLeague((s) => (p?.ownerId ? s.data?.managers[p.ownerId] : undefined));
+  const { owner, tone } = useOwner(p?.ownerId);
   const openPlayer = useLeague((s) => s.openPlayer);
   if (!p) return null;
   return (

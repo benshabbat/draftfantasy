@@ -7,7 +7,8 @@ import { Crest } from "./Crest";
 import { PlayerIcon } from "./PlayerIcon";
 import { PosTag } from "./PosTag";
 
-export function PlayerChip({ slot, side }: { slot: Slot; side: "mine" | "rival" }) {
+/** order: המקום בתור העלייה מהספסל. 0 כשאין. */
+export function PlayerChip({ slot, side, order = 0 }: { slot: Slot; side: "mine" | "rival"; order?: number }) {
   const p = usePlayer(slot.id);
   const openPlayer = useLeague((s) => s.openPlayer);
   if (!p) return null;
@@ -21,7 +22,7 @@ export function PlayerChip({ slot, side }: { slot: Slot; side: "mine" | "rival" 
     <button
       className="chip" data-side={side} data-phase={p.phase} data-dim={waiting || unused || slot.sub === "out" || undefined}
       onClick={() => openPlayer(p.id)}
-      aria-label={`${p.name}, ${p.team}, ${POS_NAME[p.type]}, ${waiting ? "עוד לא שיחק" : `${p.points} נקודות`}${flag ? `, ${flag}` : ""}`}
+      aria-label={`${p.name}, ${p.team}, ${POS_NAME[p.type]}, ${waiting ? "עוד לא שיחק" : `${p.points} נקודות`}${flag ? `, ${flag}` : ""}${order ? `, מחליף מספר ${order}` : ""}`}
     >
       <span className="chip-shirt">
         <PlayerIcon player={p} />
@@ -30,6 +31,7 @@ export function PlayerChip({ slot, side }: { slot: Slot; side: "mine" | "rival" 
         {!waiting && <b key={p.points}>{p.points}</b>}
         <PosTag type={p.type} />
         <Pips player={p} />
+        {order > 0 && slot.sub === null && <em title={`מקום ${order} בתור העלייה מהספסל`}>{order}</em>}
       </span>
       <span className="plate">
         <strong dir="ltr">{p.name}</strong>

@@ -6,7 +6,7 @@ import { PlayerIcon, PlayerName } from "@/components/PlayerIcon";
 import { compose } from "@/lib/compose";
 import { espnBadge } from "@/lib/crests";
 import { demoBundle } from "@/lib/demo";
-import { ARRIVALS, MOVES } from "@/lib/january";
+import { TRANSFERS } from "@/lib/january";
 import { LeagueStoreProvider } from "@/stores/league-provider";
 
 const initial = compose(demoBundle(0), { entryId: 716077, now: "2026-12-29T20:36:00Z" });
@@ -39,7 +39,7 @@ describe("תמונות שחקנים וסמלי קבוצות", () => {
 
   it("לכל מועדון במעברים ובליגה יש סמל ייחודי גם בלי FPL", () => {
     const clubs = new Set(Object.keys(initial.teamCodes));
-    for (const { from, to } of [...ARRIVALS, ...MOVES]) {
+    for (const { from, to } of TRANSFERS) {
       clubs.add(from);
       if (to) clubs.add(to);
     }

@@ -1,4 +1,4 @@
-import type { RawBootstrap, Strength } from "./types";
+import type { RawBootstrap, Strength, Upcoming } from "./types";
 
 /** ממוצע 0, סטיית תקן 1 */
 function normalize(totals: Record<number, number>): Record<number, number> {
@@ -31,3 +31,18 @@ export function easeOf(s: Strength, opponent: number, home: boolean): { easeDef:
 }
 
 export const easeLevel = (n: number): "easy" | "mid" | "hard" => (n >= 0.2 ? "easy" : n <= -0.25 ? "hard" : "mid");
+
+/** המשחקים הבאים של כל קבוצה לפי הסדר, עם רמת הקושי */
+export function upcomingByTeam(b: RawBootstrap): Record<number, Upcoming[]> {
+  const strength = teamStrength(b);
+  const short = new Map(b.teams.map((t) => [t.id, t.short_name]));
+  const out: Record<number, Upcoming[]> = {};
+  for (const [event, list] of Object.entries(b.fixtures ?? {}).sort(([x], [y]) => Number(x) - Number(y))) {
+    for (const f of list) {
+      for (const [team, opponent, home] of [[f.team_h, f.team_a, true], [f.team_a, f.team_h, false]] as const) {
+        (out[team] ??= []).push({ gw: Number(event), opponent: short.get(opponent) ?? "?", home, kickoff: f.kickoff_time, ...easeOf(strength, opponent, home) });
+      }
+    }
+  }
+  return out;
+}

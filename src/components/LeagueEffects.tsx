@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect } from "react";
+import { changeTitle } from "@/lib/changes";
 import { useLeague, useLeagueApi } from "@/stores/league-provider";
 import { settingsStore } from "@/stores/settings-store";
 
 const LIVE_MS = 20_000;
 const IDLE_MS = 120_000;
-const NEWS_MS = 5 * 60_000;
+/** חדשות, המלצות ועדכונים על הסגלים */
+const SLOW_MS = 5 * 60_000;
 
 /** כל תופעות הלוואי במקום אחד: ריענון, כותרת הטאב והתראות. לא מצייר כלום. */
 export function LeagueEffects() {
@@ -37,8 +39,9 @@ export function LeagueEffects() {
   }, [store, live]);
 
   useEffect(() => {
-    void store.getState().refreshNews();
-    const t = setInterval(() => void store.getState().refreshNews(), NEWS_MS);
+    const load = () => { const s = store.getState(); void s.refreshNews(); void s.loadMarket(); };
+    load();
+    const t = setInterval(load, SLOW_MS);
     return () => clearInterval(t);
   }, [store]);
 
@@ -55,7 +58,7 @@ export function LeagueEffects() {
         const fresh = s.changes.slice(0, s.changes.findIndex((c) => c === prev.changes[0]) >>> 0);
         for (const c of fresh.filter((x) => x.tone === "mine" || x.tone === "rival" || watch.includes(x.playerId)).slice(0, 3)) {
           try {
-            new Notification(c.text, { body: `${c.detail}, ${c.points} נקודות במחזור`, tag: c.id });
+            new Notification(changeTitle(c), { body: c.points === null ? c.detail : `${c.detail}, ${c.points} נקודות במחזור`, tag: c.id });
           } catch {
             // בחלק מהטלפונים אי אפשר ליצור התראה מתוך הדף
           }

@@ -2,7 +2,7 @@ import { devtools } from "zustand/middleware";
 import { createStore } from "zustand/vanilla";
 import { diff, type Change } from "@/lib/changes";
 import { share } from "@/lib/share";
-import type { LiveState, Market, NewsState, PlayerLive } from "@/lib/types";
+import type { LiveState, Market, NewsState, PlayerGame, PlayerLive } from "@/lib/types";
 import { settingsStore } from "./settings-store";
 
 /* ---------- נתונים חיים ---------- */
@@ -47,6 +47,9 @@ interface MarketSlice {
 /* ---------- מצב המסך ---------- */
 interface UiSlice {
   playerId: number | null;
+  /** המשחקים של שחקנים שנפתח להם כרטיס. null: לא נטען */
+  history: Record<number, PlayerGame[] | null>;
+  loadHistory: (id: number) => Promise<void>;
   duelId: string | null;
   newsQuery: string;
   /** התוצאה הגדולה על המסך, אז אין צורך בקטנה שבכותרת */
@@ -67,11 +70,23 @@ async function getJson<T>(url: string): Promise<T> {
   return (await res.json()) as T;
 }
 
+const byId = (list: PlayerLive[]) => Object.fromEntries(list.map((p) => [p.id, p]));
+
 /** store לכל בקשה, ולא משתנה גלובלי, כדי שנתונים לא יזלגו בין גולשים בשרת. */
 export function createLeagueStore(initial: LiveState | null, photos: Record<string, string> = {}) {
   return createStore<LeagueStore>()(
     devtools(
-      (set, get) => ({
+      (set, get) => {
+        /** טעינה ברקע. בתקלה הנתונים האחרונים נשארים, ורק הדגל נדלק. */
+        const load = async <T,>(url: string, flag: "newsError" | "poolError" | "marketError", done: (v: T, s: LeagueStore) => Partial<LeagueStore>) => {
+          try {
+            const v = await getJson<T>(url);
+            set((s) => ({ ...done(v, s), [flag]: false }), false, `${url}/done`);
+          } catch {
+            set({ [flag]: true }, false, `${url}/failed`);
+          }
+        };
+        return {
         data: initial,
         error: false,
         refreshing: false,
@@ -106,15 +121,7 @@ export function createLeagueStore(initial: LiveState | null, photos: Record<stri
 
         news: null,
         newsError: false,
-        refreshNews: async () => {
-          try {
-            const fresh = await getJson<NewsState>("/api/news");
-            const prev = get().news;
-            set({ news: prev ? share(prev, fresh) : fresh, newsError: false }, false, "news/done");
-          } catch {
-            set({ newsError: true }, false, "news/failed");
-          }
-        },
+        refreshNews: () => load<NewsState>("/api/news", "newsError", (v, s) => ({ news: s.news ? share(s.news, v) : v })),
 
         searchOpen: false,
         pool: null,
@@ -124,37 +131,35 @@ export function createLeagueStore(initial: LiveState | null, photos: Record<stri
           void get().loadPool();
         },
         closeSearch: () => set({ searchOpen: false }, false, "search/close"),
-        loadPool: async () => {
-          try {
-            const list = await getJson<PlayerLive[]>("/api/players");
-            set({ pool: Object.fromEntries(list.map((p) => [p.id, p])), poolError: false }, false, "search/pool");
-          } catch {
-            set({ poolError: true }, false, "search/failed");
-          }
-        },
+        loadPool: () => load<PlayerLive[]>("/api/players", "poolError", (v, s) => ({ pool: { ...s.pool, ...byId(v) } })),
 
         market: null,
         marketError: false,
         photos,
-        loadMarket: async () => {
-          try {
-            const { market, players } = await getJson<{ market: Market; players: PlayerLive[] }>("/api/market");
-            set((s) => ({ market, marketError: false, pool: { ...s.pool, ...Object.fromEntries(players.map((p) => [p.id, p])) } }), false, "market/done");
-          } catch {
-            set({ marketError: true }, false, "market/failed");
-          }
-        },
+        loadMarket: () => load<{ market: Market; players: PlayerLive[] }>("/api/market", "marketError", ({ market, players }, s) => ({
+          market: s.market ? share(s.market, market) : market,
+          pool: { ...s.pool, ...byId(players) },
+        })),
 
         playerId: null,
         duelId: null,
         newsQuery: "",
         scoreVisible: false,
         setScoreVisible: (scoreVisible) => { if (get().scoreVisible !== scoreVisible) set({ scoreVisible }, false, "ui/scoreVisible"); },
-        openPlayer: (playerId) => set({ playerId, searchOpen: false }, false, "ui/openPlayer"),
+        openPlayer: (playerId) => {
+          set({ playerId, searchOpen: false }, false, "ui/openPlayer");
+          void get().loadHistory(playerId);
+        },
+        history: {},
+        loadHistory: async (id) => {
+          const games = await getJson<PlayerGame[]>(`/api/players/${id}`).catch(() => get().history[id] ?? null);
+          set((s) => ({ history: { ...s.history, [id]: games } }), false, "player/history");
+        },
         closePlayer: () => set({ playerId: null }, false, "ui/closePlayer"),
         selectDuel: (duelId) => set({ duelId }, false, "ui/selectDuel"),
         setNewsQuery: (newsQuery) => set({ newsQuery }, false, "ui/newsQuery"),
-      }),
+        };
+      },
       { name: "league", enabled: process.env.NODE_ENV === "development" },
     ),
   );

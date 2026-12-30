@@ -1,6 +1,6 @@
 import * as D from "./demo-data";
 import { RULES } from "./rules";
-import type { NewsItem, Pos, RawBundle, RawExplain, RawFixture, RawFixtureStat, RawStats } from "./types";
+import type { NewsItem, Pos, RawBundle, RawExplain, RawFixture, RawFixtureStat, RawHistory, RawStats } from "./types";
 
 const rows = (s: string, sep: string | RegExp) => s.split(sep).map((r) => r.split("|"));
 let startedAt: number | null = null;
@@ -18,7 +18,7 @@ export function demoBundle(elapsed = sinceFirstVisit()): RawBundle {
   const elements = rows(`${D.ELEMENTS}\n${D.EXTRA.replaceAll("~", "\n")}`, "\n").map((r) => ({
     id: Number(r[0]), code: D.PLAYER_CODES[Number(r[0])], web_name: r[1]!,
     first_name: D.FIRST_NAMES[Number(r[0])] ?? "", second_name: r[1]!.replace(/^[A-Z]\./, ""),
-    team: Number(r[2]), element_type: Number(r[3]), status: r[4]!, news: "", form: r[5]!, total_points: Number(r[6]),
+    team: Number(r[2]), element_type: Number(r[3]), status: r[4]!, news: D.STATUS_NEWS[Number(r[0])]?.[0] ?? "", news_added: D.STATUS_NEWS[Number(r[0])]?.[1] ?? null, form: r[5]!, total_points: Number(r[6]),
     minutes: D.MINUTES[Number(r[0])]?.[0], starts: D.MINUTES[Number(r[0])]?.[1],
   }));
   const teamOf = new Map(elements.map((e) => [String(e.id), e.team]));
@@ -81,7 +81,7 @@ export function demoBundle(elapsed = sinceFirstVisit()): RawBundle {
     },
     league: {
       league: { id: 179546, name: "Farmers league + Playoff" },
-      league_entries: entries.map(({ squad: _, ...e }) => e),
+      league_entries: entries.map(({ squad: _, ...e }, i) => ({ ...e, waiver_pick: i + 1 })),
       matches: rows(D.MATCHES, "~").map((r) => ({
         event: Number(r[0]), league_entry_1: Number(r[1]), league_entry_2: Number(r[2]), finished: false, started: r[0] === "18",
       })),
@@ -121,3 +121,13 @@ function explain(s: Partial<RawStats>, type: Pos): RawExplain[number][0] {
 
 export const demoNews = (): Omit<NewsItem, "players">[] =>
   D.NEWS.map(([sourceId, source, title, url, at]) => ({ id: url, sourceId, source, title, url, at }));
+
+export const demoHistory = (id: number): RawHistory => ({
+  history: id !== D.HISTORY_PLAYER ? [] : rows(D.HISTORY, "~").map((r) => {
+    const [event, minutes, starts, total_points, goals_scored, assists, clean_sheets, bonus, defensive_contribution] = r.slice(0, 9).map(Number) as number[];
+    return {
+      event: event!, minutes: minutes!, starts: starts!, total_points: total_points!, goals_scored: goals_scored!, assists: assists!, clean_sheets: clean_sheets!,
+      bonus: bonus!, defensive_contribution: defensive_contribution!, saves: 0, expected_goals: r[9]!, expected_assists: r[10]!, detail: r[11]!,
+    };
+  }),
+});

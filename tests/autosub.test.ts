@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { effectiveXI, projectSubs, type SubInfo } from "@/lib/autosub";
+import { benchPlan, effectiveXI, projectSubs, type SubInfo } from "@/lib/autosub";
 import type { Phase, Pos } from "@/lib/types";
 
 /** 4-4-2: שוער 1, מגנים 2-5, קשרים 6-9, חלוצים 10-11. ספסל: שוער 12 ואז לפי הפרמטר. */
@@ -43,5 +43,35 @@ describe("חילופים אוטומטיים", () => {
     expect(a.find((s) => s.sub === "in")?.id).toBe(14);
     const b = projectSubs(...Object.values(squad([2, 3, 4], { 7: out, 13: { ...out, phase: "pre" } })) as [never, never]);
     expect(b.find((s) => s.sub === "in")).toMatchObject({ id: 13, pending: true });
+  });
+});
+
+describe("סדר העלייה מהספסל", () => {
+  const wait = { minutes: 0, points: 0, phase: "pre" as const };
+  const plan = (r: ReturnType<typeof squad>) => benchPlan(projectSubs(r.picks, r.info), r.info).map((b) => [b.slot.id, b.order, b.state]);
+
+  it("הראשון מכסה את כולם, והבאים מחכים לחסר נוסף", () => {
+    expect(plan(squad([2, 3, 4], { 7: wait, 10: wait, 13: wait, 14: wait, 15: wait }))).toEqual([
+      [12, null, { kind: "idle" }],
+      [13, 1, { kind: "covers", ids: [7, 10], all: true }],
+      [14, 2, { kind: "waits" }],
+      [15, 3, { kind: "waits" }],
+    ]);
+  });
+  it("3 מגנים בלבד: במקום מגן נכנס רק מגן, גם אם הוא אחרון בתור", () => {
+    // מגן 5 כבר הוחלף בקשר 13, אז נשארו בדיוק 3 מגנים
+    expect(plan(squad([3, 3, 2], { 5: out, 2: wait, 7: wait, 14: wait, 15: wait })).slice(1)).toEqual([
+      [13, 1, { kind: "in", for: 5, pending: false }],
+      [14, 2, { kind: "covers", ids: [7], all: false }],
+      [15, 3, { kind: "covers", ids: [2], all: false }],
+    ]);
+  });
+  it("מחליף שלא שיחק מדולג, ושוער רק במקום שוער", () => {
+    expect(plan(squad([2, 3, 4], { 1: wait, 7: wait, 13: out }))).toEqual([
+      [12, null, { kind: "covers", ids: [1], all: false }],
+      [13, 1, { kind: "skipped" }],
+      [14, 2, { kind: "covers", ids: [7], all: true }],
+      [15, 3, { kind: "waits" }],
+    ]);
   });
 });

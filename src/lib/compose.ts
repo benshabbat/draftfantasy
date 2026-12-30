@@ -1,6 +1,6 @@
 import { effectiveXI, projectSubs } from "./autosub";
 import { dutiesByPlayer } from "./set-pieces";
-import { easeOf, teamStrength } from "./strength";
+import { upcomingByTeam } from "./strength";
 import type {
   Duel, Fixture, LiveState, MatchEvent, Move, Phase, PlayerLive, Pos, RawBundle, RawFixture, Side, TableRow,
 } from "./types";
@@ -58,6 +58,7 @@ export function compose(raw: RawBundle, opts: { entryId: number; now: string; de
       type: (e?.element_type ?? 3) as Pos,
       status: e?.status ?? "a",
       news: e?.news ?? "",
+      newsAt: e?.news ? e.news_added ?? null : null,
       form: Number(e?.form ?? 0),
       total: e?.total_points ?? 0,
       ownerId: o?.owner ?? null,
@@ -199,16 +200,6 @@ export function compose(raw: RawBundle, opts: { entryId: number; now: string; de
     ? league.matches.find((m) => m.event === nextId && (m.league_entry_1 === mine.id || m.league_entry_2 === mine.id))
     : undefined;
 
-  const strength = teamStrength(bootstrap);
-  const upcoming: LiveState["upcoming"] = {};
-  for (const [event, list] of Object.entries(bootstrap.fixtures ?? {}).sort(([a], [b]) => Number(a) - Number(b))) {
-    for (const f of list) {
-      for (const [team, opponent, home] of [[f.team_h, f.team_a, true], [f.team_a, f.team_h, false]] as const) {
-        (upcoming[team] ??= []).push({ gw: Number(event), opponent: short(opponent), home, kickoff: f.kickoff_time, ...easeOf(strength, opponent, home) });
-      }
-    }
-  }
-
   const shown = new Set<number>([
     ...ownedIds,
     ...freeAgents,
@@ -239,7 +230,7 @@ export function compose(raw: RawBundle, opts: { entryId: number; now: string; de
     table: buildTable(league.league_entries.map((e) => e.id), league.standings, duels, nameOf, (id) => entries.get(id)?.entry_name ?? "", (id) => entries.get(id)?.entry_id ?? 0, mine?.id ?? null),
     moves,
     freeAgents,
-    upcoming,
+    upcoming: upcomingByTeam(bootstrap),
     next: nextId
       ? {
           gw: nextId,

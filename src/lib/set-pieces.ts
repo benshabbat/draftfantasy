@@ -1,9 +1,8 @@
+import { canPlay } from "./availability";
 import type { Duty, DutyKind, RawBundle, SetPieceTeam } from "./types";
 
 export const DUTIES: DutyKind[] = ["penalties", "corners", "freeKicks"];
 export const DUTY_NAME: Record<DutyKind, string> = { penalties: "פנדלים", corners: "קרנות", freeKicks: "בעיטות חופשיות" };
-
-const playable = (status: string) => status === "a" || status === "d";
 
 /** תור הבועטים של כל קבוצה, ומי בפועל בועט עכשיו: הראשון בתור שלא פצוע או מושעה. */
 export function setPieceTeams(raw: RawBundle): (SetPieceTeam & { acting: Record<DutyKind, number | null> })[] {
@@ -13,7 +12,7 @@ export function setPieceTeams(raw: RawBundle): (SetPieceTeam & { acting: Record<
     const queue = (kind: DutyKind) =>
       squad.filter((e) => orders[e.id]![kind]).sort((a, b) => orders[a.id]![kind]! - orders[b.id]![kind]!);
     const [penalties, corners, freeKicks] = [queue("penalties"), queue("corners"), queue("freeKicks")];
-    const acting = (q: typeof squad) => q.find((e) => playable(e.status))?.id ?? null;
+    const acting = (q: typeof squad) => q.find((e) => canPlay(e.status))?.id ?? null;
     return {
       teamId: t.id, team: t.short_name, name: t.name,
       penalties: penalties.map((e) => e.id), corners: corners.map((e) => e.id), freeKicks: freeKicks.map((e) => e.id),

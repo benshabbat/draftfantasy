@@ -52,11 +52,13 @@ function Half({ side, tone }: { side: Side; tone: Tone }) {
 }
 
 function Bench({ side, tone }: { side: Side; tone: Tone }) {
+  const players = useLive((d) => d.players);
   const on = new Set(effectiveXI(side.slots).map((s) => s.id));
+  const queue = side.slots.filter((s) => !s.starter && players[s.id]?.type !== 1).map((s) => s.id);
   return (
     <div className="bench" data-side={tone}>
       <h3>{side.isMe ? "הספסל שלי" : <>הספסל של <bdi>{side.manager}</bdi></>}</h3>
-      <div>{side.slots.filter((s) => !on.has(s.id)).map((s) => <PlayerChip key={s.id} slot={s} side={tone} />)}</div>
+      <div>{side.slots.filter((s) => !on.has(s.id)).map((s) => <PlayerChip key={s.id} slot={s} side={tone} order={queue.indexOf(s.id) + 1} />)}</div>
     </div>
   );
 }

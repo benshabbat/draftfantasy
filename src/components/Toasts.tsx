@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import type { Change } from "@/lib/changes";
+import { changeTitle, type Change } from "@/lib/changes";
 import { useLeague, usePlayer } from "@/stores/league-provider";
 import { PlayerIcon } from "./PlayerIcon";
 import { PosTag } from "./PosTag";
@@ -22,8 +22,8 @@ function Toast({ change: c }: { change: Change }) {
   return (
     <button className="toast" data-tone={c.tone} onClick={() => { dismiss(c.id); openPlayer(c.playerId); }}>
       {p && <PlayerIcon player={p} />}
-      <span><strong>{c.text}</strong><small>{p && <PosTag type={p.type} />} {c.detail}</small></span>
-      <b className="num">{c.points}</b>
+      <span><strong>{changeTitle(c)}</strong><small>{p && <PosTag type={p.type} />} {c.detail}</small></span>
+      {c.points !== null && <b className="num">{c.points}</b>}
     </button>
   );
 }

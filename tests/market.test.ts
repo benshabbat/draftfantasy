@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { demoBundle } from "@/lib/demo";
-import { ARRIVALS, moveFor, MOVES } from "@/lib/january";
+import { TRANSFERS } from "@/lib/january";
 import { hasCrest } from "@/lib/crests";
-import { buildMarket, replacementFor } from "@/lib/market";
+import { buildMarket, hotPicks, replacementFor } from "@/lib/market";
 import { dutiesByPlayer } from "@/lib/set-pieces";
 import { easeLevel, easeOf, teamStrength } from "@/lib/strength";
+import { readSignal, track, transferFor, trending } from "@/lib/transfers";
+import type { NewsItem } from "@/lib/types";
 
 const raw = demoBundle(0);
 const market = buildMarket(raw, 716077);
@@ -39,11 +41,11 @@ describe("המלצות", () => {
     b.bootstrap.elements.find((e) => e.id === 401)!.status = "i";
     expect(buildMarket(b, 716077).recommended.some((r) => r.id === 401)).toBe(false);
   });
-  it("מי שנוסף אחרי פתיחת החלון מופיע כמצטרף חדש", () => {
+  it("מי שנוסף אחרי פתיחת החלון מופיע כעדכון", () => {
     const b = structuredClone(raw);
     b.bootstrap.elements[0]!.added = "2027-01-04T10:00:00Z";
     b.bootstrap.elements[1]!.added = "2026-12-27T10:00:00Z";
-    expect(buildMarket(b, 716077).newcomers).toEqual([b.bootstrap.elements[0]!.id]);
+    expect(buildMarket(b, 716077).updates.filter((u) => u.kind === "new").map((u) => u.playerId)).toEqual([b.bootstrap.elements[0]!.id]);
   });
 });
 
@@ -77,35 +79,79 @@ describe("קושי משחקים", () => {
   });
 });
 
-it("לכל הגעה יש מקור תקין וקבוצה מהליגה", () => {
-  const teams = new Set(raw.bootstrap.teams.map((t) => t.short_name));
-  for (const a of ARRIVALS) {
-    expect(teams.has(a.to)).toBe(true);
-    expect(a.source.url).toMatch(/^https:\/\//);
-  }
-});
+describe("מעברים", () => {
+  const me = { id: 716077, news: (title: string, at: string, players: number[] = []): NewsItem => ({
+    id: title, title, url: "https://a.com", source: "x", sourceId: "x", at,
+    players: players.map((id) => ({ id, name: "", team: "MCI", type: 3 as const, ownerId: null })),
+  }) };
+  const now = Date.parse("2026-12-30T12:00:00Z");
 
-describe("עוזבים ועוברים", () => {
-  it("מקור תקין, קבוצה מהליגה ושם אחד לכל שחקן", () => {
+  it("לכל מעבר מקור תקין, קבוצות עם סמל ושם אחד", () => {
     const teams = new Set(raw.bootstrap.teams.map((t) => t.short_name));
-    for (const m of MOVES) {
-      expect(teams.has(m.from)).toBe(true);
-      expect(m.source.url).toMatch(/^https:\/\//);
+    for (const t of TRANSFERS) {
+      expect(teams.has(t.dir === "in" ? t.to! : t.from)).toBe(true);
+      expect(t.source.url).toMatch(/^https:\/\//);
+      expect([t.from, t.to ?? t.from].every(hasCrest)).toBe(true);
+      expect(t.dir === "in").toBe(t.type !== undefined);
     }
-    expect(new Set(MOVES.map((m) => m.name)).size).toBe(MOVES.length);
-  });
-  it("לכל קבוצה במעברים יש סמל", () => {
-    const clubs = [...ARRIVALS, ...MOVES].flatMap((x) => [x.from, x.to ?? []].flat());
-    expect(clubs.filter((c) => !hasCrest(c))).toEqual([]);
+    expect(new Set(TRANSFERS.map((t) => t.name)).size).toBe(TRANSFERS.length);
   });
   it("מקושר לשחקן הנכון ב-FPL", () => {
-    expect(market.moves).toMatchObject({ "Malo Gusto": 144, "Eli Junior Kroupi": 78, "Lewis Hall": 449, "Cody Gakpo": 367, "Jean-Philippe Mateta": 223 });
+    expect(market.transferIds).toMatchObject({ "Malo Gusto": 144, "Eli Junior Kroupi": 78, "Lewis Hall": 449, "Cody Gakpo": 367, "Jean-Philippe Mateta": 223 });
   });
-  it("לא מתבלבל בין שחקנים עם אותו שם משפחה", () => {
-    expect(moveFor({ name: "Dewsbury-Hall", fullName: "Kiernan Dewsbury-Hall", team: "EVE" })).toBeUndefined();
-    expect(moveFor({ name: "D.Fofana", fullName: "David Datro Fofana", team: "CHE" })).toBeUndefined();
+  it("לא מתבלבל בין שחקנים עם אותו שם משפחה, ומזהה גם אחרי מעבר בתוך הליגה", () => {
+    expect(transferFor({ name: "Dewsbury-Hall", fullName: "Kiernan Dewsbury-Hall", team: "EVE" })).toBeUndefined();
+    expect(transferFor({ name: "D.Fofana", fullName: "David Datro Fofana", team: "CHE" })).toBeUndefined();
+    expect(transferFor({ name: "Carvalho", fullName: "Fábio Carvalho", team: "HUL" })?.from).toBe("BRE");
   });
-  it("אחרי מעבר בתוך הליגה עדיין מזהה, לפי הקבוצה החדשה", () => {
-    expect(moveFor({ name: "Carvalho", fullName: "Fábio Carvalho", team: "HUL" })?.from).toBe("BRE");
+  it("כותרות: חם מ-3 ב-3 ימים, ושם משפחה נפוץ לא נתפס לבד", () => {
+    const camara = TRANSFERS.find((t) => t.name === "Lamine Camara")!;
+    const items = [1, 2, 3].map((n) => me.news(`Lamine Camara talks ${n}`, `2026-12-${27 + n}T12:30:00Z`)).concat(me.news("Camara old", "2026-12-01T00:00:00Z"));
+    expect(track(camara, null, items, now)).toMatchObject({ fresh: 3, hot: true });
+    const scott = TRANSFERS.find((t) => t.name === "Alex Scott")!;
+    expect(track(scott, null, [me.news("Scott Parker sacked", "2026-12-30T00:00:00Z")], now).headlines).toEqual([]);
+  });
+  it("רמז מהכותרת: סגירה, עצירה או כלום", () => {
+    expect(readSignal("Here we go! Camara to Liverpool")).toBe("closing");
+    expect(readSignal("Leipzig rule out Nusa sale")).toBeNull();
+    expect(readSignal("Nusa move ruled out by Leipzig")).toBe("blocked");
+    expect(readSignal("Medical booked but deal collapsed")).toBe("blocked");
+    expect(readSignal("Liverpool interested in Camara")).toBeNull();
+  });
+  it("עולים בכותרות: רק מי שחוזר ועוד לא במעקב", () => {
+    const items = [me.news("a", "2026-12-30T10:00:00Z", [399, 144]), me.news("b", "2026-12-29T10:00:00Z", [399, 144]), me.news("c", "2026-12-29T09:00:00Z", [5])];
+    expect(trending(items, new Set([144]), now).map((t) => [t.player.id, t.count, t.latest.title])).toEqual([[399, 2, "a"]]);
+  });
+});
+
+describe("עדכונים על הסגלים ותור ה-waiver", () => {
+  const b = structuredClone(raw);
+  const el = (id: number) => b.bootstrap.elements.find((e) => e.id === id)!;
+  Object.assign(el(224), { status: "i", news: "Knee injury - Expected back 15 Jan", news_added: "2026-12-30T08:00:00Z" });
+  Object.assign(el(641), { status: "u", news: "Has joined Ajax on loan for the rest of the season", news_added: "2026-12-30T09:00:00Z" });
+  Object.assign(el(411), { status: "a", news: "", chance_of_playing_next_round: 100, news_added: "2026-12-30T07:00:00Z" });
+  const m = buildMarket(b, 716077);
+  const of = (id: number) => m.updates.filter((u) => u.playerId === id && u.kind !== "claim").map((u) => [u.kind, u.text]);
+
+  it("פציעה, עזיבה וחזרה לכשירות, בעברית", () => {
+    expect(of(224)).toEqual([["out", "פציעה בברך, צפוי לחזור ב-15.1"]]);
+    expect(of(641)).toEqual([["left", "עבר בהשאלה ל-\u2068Ajax\u2069"]]);
+    expect(of(411)).toEqual([["back", "FPL מסמן אותו שוב ככשיר"]]);
+  });
+  it("החדש ראשון, וחילופים של היריבים בפנים", () => {
+    const at = m.updates.map((u) => u.at ?? "");
+    expect(at).toEqual([...at].sort().reverse());
+    expect(m.updates.some((u) => u.kind === "claim" && u.ownerId === 716479)).toBe(true);
+  });
+  it("התור לפי FPL, ומי שנשאר בלי חלוצים מסומן", () => {
+    expect(m.race.map((r) => r.pick)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    expect(m.race[1]).toMatchObject({ entryId: 716077, needs: [4] });
+    expect(m.race[1]!.out).toEqual(expect.arrayContaining([224, 641]));
+  });
+  it("המלצות חמות: פצוע יוצא ראשון, כל אחת במקום שחקן אחר, ובלי מי ששמרתי", () => {
+    const hot = hotPicks(m, 716077, [78]);
+    expect([224, 641]).toContain(hot[0]!.out);
+    expect(new Set(hot.map((h) => h.out)).size).toBe(hot.length);
+    expect(hot.every((h) => h.gain > 0 && h.out !== 78)).toBe(true);
   });
 });

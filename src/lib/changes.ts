@@ -1,48 +1,54 @@
+import { canPlay, readAvailability } from "./availability";
+import { STATUS_NAME } from "./format";
+import { toneOf, type Tone } from "./ownership";
 import type { LiveState, PlayerLive } from "./types";
-
-export type Tone = "mine" | "rival" | "league" | "free";
 
 export interface Change {
   id: string;
   at: string;
-  text: string;
+  playerId: number;
+  name: string;
+  label: string;
   detail: string;
   tone: Tone;
-  points: number;
-  playerId: number;
+  /** null כשזה לא עדכון של ניקוד */
+  points: number | null;
 }
 
-const WATCH: [keyof PlayerLive, string][] = [
-  ["goals", "שער"],
-  ["assists", "בישול"],
-  ["red", "כרטיס אדום"],
-  ["penSaved", "פנדל נעצר"],
-  ["penMissed", "פנדל הוחמץ"],
-  ["ownGoals", "שער עצמי"],
+const EVENTS: [keyof PlayerLive, string][] = [
+  ["goals", "שער"], ["assists", "בישול"], ["red", "כרטיס אדום"], ["penSaved", "פנדל נעצר"], ["penMissed", "פנדל הוחמץ"], ["ownGoals", "שער עצמי"],
 ];
+const ORDER: Tone[] = ["mine", "rival", "league", "free"];
 
-/** מה השתנה בין שני עדכונים: שערים, בישולים ואירועים גדולים של שחקנים מהליגה. */
+export const changeTitle = (c: Change) => `${c.label}: ${c.name}`;
+
+/** מה השתנה בין שני עדכונים: אירועים במשחק, כשירות, ומי לקח או שחרר שחקן. */
 export function diff(prev: LiveState, next: LiveState): Change[] {
   if (prev.gw !== next.gw) return [];
-  const rival = next.duels.find((d) => d.a.isMe)?.b.entryId ?? null;
+  const rival = next.duels.find((d) => d.a.isMe)?.b.entryId;
+  const holder = (ownerId: number | null) => {
+    const o = ownerId === null ? null : next.managers[ownerId];
+    return o ? (o.isMe ? "שלך" : `של \u2068${o.manager}\u2069`) : "פנוי";
+  };
   const out: Change[] = [];
+
   for (const p of Object.values(next.players)) {
     const q = prev.players[p.id];
-    if (!q) continue;
-    for (const [k, label] of WATCH) {
-      if (Number(p[k]) <= Number(q[k])) continue;
-      const owner = p.ownerId === null ? null : next.managers[p.ownerId];
-      out.push({
-        id: `${p.id}-${k}-${p[k]}`,
-        at: next.updatedAt,
-        text: `${label}: ${p.name}`,
-        detail: owner ? (owner.isMe ? "שלך" : `של \u2068${owner.manager}\u2069`) : "פנוי",
-        tone: owner?.isMe ? "mine" : p.ownerId === null ? "free" : p.ownerId === rival ? "rival" : "league",
-        points: p.points,
-        playerId: p.id,
-      });
+    const add = (key: string, label: string, detail = holder(p.ownerId), points: number | null = null) =>
+      out.push({ id: `${p.id}-${key}`, at: next.updatedAt, playerId: p.id, name: p.name, label, detail, points, tone: toneOf(p.ownerId, next.managers, rival) });
+
+    if (!q) {
+      if (p.ownerId !== null) add(`owner-${p.ownerId}`, "הצטרף לסגל");
+      continue;
+    }
+    for (const [k, label] of EVENTS) if (Number(p[k]) > Number(q[k])) add(`${k}-${p[k]}`, label, undefined, p.points);
+    if (p.ownerId !== q.ownerId) {
+      add(`owner-${p.ownerId}`, p.ownerId === null ? "שוחרר" : "הצטרף לסגל", p.ownerId === null ? `היה ${holder(q.ownerId)}, ועכשיו פנוי` : undefined);
+    }
+    if (p.status !== q.status) {
+      const why = readAvailability(p.news).text;
+      add(`status-${p.status}`, p.status === "a" ? "חזר לכשירות" : canPlay(p.status) ? "בספק" : STATUS_NAME[p.status] ?? "עדכון", [holder(p.ownerId), why].filter(Boolean).join(", "));
     }
   }
-  const order: Tone[] = ["mine", "rival", "league", "free"];
-  return out.sort((a, b) => order.indexOf(a.tone) - order.indexOf(b.tone));
+  return out.sort((a, b) => ORDER.indexOf(a.tone) - ORDER.indexOf(b.tone));
 }

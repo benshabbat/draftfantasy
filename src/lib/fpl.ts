@@ -1,10 +1,11 @@
 import "server-only";
 import { DEMO, ENTRY_ID, FPL_API, FPL_CLASSIC, LEAGUE_ID } from "./config";
 import { compose } from "./compose";
-import { demoBundle } from "./demo";
+import { demoBundle, demoHistory } from "./demo";
 import { buildMarket } from "./market";
+import { readHistory } from "./season";
 import type {
-  LiveState, Market, PlayerLive, RawBootstrap, RawBundle, RawClassicElement, RawGame, RawLeague, RawLive, RawOwnership, RawPicks, RawTransaction,
+  LiveState, Market, PlayerGame, PlayerLive, RawBootstrap, RawBundle, RawClassicElement, RawGame, RawHistory, RawLeague, RawLive, RawOwnership, RawPicks, RawTransaction,
 } from "./types";
 
 const SEC = 1000;
@@ -91,27 +92,36 @@ async function loadBundle(): Promise<RawBundle> {
   };
 }
 
+const bundle = async () => (DEMO ? demoBundle() : loadBundle());
+const stateOf = (raw: RawBundle, extra: number[]) => compose(raw, { entryId: ENTRY_ID, now: new Date().toISOString(), demo: DEMO, extra });
+
 /** extra: שחקנים שצריך להוסיף גם אם הם לא בליגה, למשל כאלה שבמעקב */
-export async function getLiveState(extra: number[] = []): Promise<LiveState> {
-  const raw = DEMO ? demoBundle() : await loadBundle();
-  return compose(raw, { entryId: ENTRY_ID, now: new Date().toISOString(), demo: DEMO, extra });
-}
+export const getLiveState = async (extra: number[] = []): Promise<LiveState> => stateOf(await bundle(), extra);
 
 /** כל שחקני הליגה האנגלית, לחיפוש. בלי מי שעזב. */
 export async function getAllPlayers(): Promise<PlayerLive[]> {
-  const raw = DEMO ? demoBundle() : await loadBundle();
-  const extra = raw.bootstrap.elements.filter((e) => e.status !== "u").map((e) => e.id);
-  return Object.values(compose(raw, { entryId: ENTRY_ID, now: new Date().toISOString(), extra }).players);
+  const raw = await bundle();
+  return Object.values(stateOf(raw, raw.bootstrap.elements.filter((e) => e.status !== "u").map((e) => e.id)).players);
 }
 
-/** המלצות, יחד עם פרטי השחקנים שמופיעים בהן */
+/** המלצות ועדכונים, יחד עם פרטי השחקנים שמופיעים בהם */
 export async function getMarket(): Promise<{ market: Market; players: PlayerLive[] }> {
-  const raw = DEMO ? demoBundle() : await loadBundle();
+  const raw = await bundle();
   const market = buildMarket(raw, ENTRY_ID);
-  const ids = new Set([...market.recommended, ...market.mine].map((r) => r.id).concat(market.newcomers, Object.values(market.moves), market.freeTakers, market.setPieces.flatMap((t) => [...t.penalties, ...t.corners, ...t.freeKicks])));
-  const state = compose(raw, { entryId: ENTRY_ID, now: new Date().toISOString(), extra: [...ids] });
-  return { market, players: [...ids].flatMap((id) => state.players[id] ?? []) };
+  const ids = [...new Set([
+    ...[...market.recommended, ...market.mine].map((r) => r.id),
+    ...market.updates.map((u) => u.playerId),
+    ...market.freeTakers,
+    ...Object.values(market.transferIds),
+    ...market.setPieces.flatMap((t) => [...t.penalties, ...t.corners, ...t.freeKicks]),
+  ])];
+  const { players } = stateOf(raw, ids);
+  return { market, players: ids.flatMap((id) => players[id] ?? []) };
 }
+
+/** כל המשחקים של שחקן העונה. בהדגמה יש רק דוגמה אחת. */
+export const getHistory = async (id: number): Promise<PlayerGame[]> =>
+  readHistory(DEMO ? demoHistory(id) : await cached<RawHistory>(`/element-summary/${id}`, 5 * 60 * SEC));
 
 export async function getNameIndex(): Promise<Pick<RawBundle, "bootstrap" | "ownership">> {
   if (DEMO) return demoBundle();

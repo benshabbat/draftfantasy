@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { changeTitle } from "@/lib/changes";
 import { compose } from "@/lib/compose";
 import { demoBundle } from "@/lib/demo";
 import { pendingFor } from "@/lib/pending";
@@ -20,7 +21,7 @@ describe("league store", () => {
     await store.getState().refresh();
     const s = store.getState();
     expect(s.data!.duels[0]!.a.score).toBe(19);
-    expect(s.toasts.map((t) => t.text)).toEqual(["שער: Cherki", "בישול: Haaland"]);
+    expect(s.toasts.map(changeTitle)).toEqual(["שער: Cherki", "בישול: Haaland"]);
   });
 
   it("שחקן שלא השתנה שומר על אותה הפניה, אז הרכיב שלו לא מתרנדר", async () => {
@@ -54,7 +55,7 @@ describe("league store", () => {
     settingsStore.getState().toggleWatch(401);
     const loud = createLeagueStore(snap());
     await loud.getState().refresh();
-    expect(loud.getState().toasts.map((t) => t.text)).toEqual(["שער: Marmoush"]);
+    expect(loud.getState().toasts.map(changeTitle)).toEqual(["שער: Marmoush"]);
   });
 });
 

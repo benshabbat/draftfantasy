@@ -6,7 +6,7 @@ import { pendingFor } from "@/lib/pending";
 import type { Duel, Side } from "@/lib/types";
 import { useLeague, useLive, useMyDuel } from "@/stores/league-provider";
 import { useSettings } from "@/stores/settings-store";
-import { ManagerBadge } from "./Crest";
+import { ManagerName, OwnerTag } from "./Owner";
 import { PlayerName } from "./PlayerIcon";
 import { PlayerRow } from "./PlayerRow";
 
@@ -17,7 +17,7 @@ export function DuelList({ duels, selected, onSelect }: { duels: Duel[]; selecte
         const lead = Math.sign(d.a.projected - d.b.projected);
         const line = (s: Side, win: boolean) => (
           <span className="duel-line" data-lead={win || undefined} data-me={s.isMe || undefined}>
-            <span className="named"><ManagerBadge entryId={s.entryId} /><bdi>{s.manager}</bdi></span>{s.toPlay > 0 && <small>נשארו {s.toPlay}</small>}<b className="num">{s.projected}</b>
+            <ManagerName entryId={s.entryId} />{s.toPlay > 0 && <small>נשארו {s.toPlay}</small>}<b className="num">{s.projected}</b>
           </span>
         );
         const body = <>{line(d.a, lead > 0)}{line(d.b, lead < 0)}</>;
@@ -59,7 +59,7 @@ export function Changes() {
   const managers = useLive((d) => d.managers);
   const rival = useMyDuel()?.b.entryId;
   if (changes.length) {
-    return changes.slice(0, 12).map((c) => <PlayerRow key={`${c.id}${c.at}`} id={c.playerId} note={<>{c.text.split(":")[0]}, {c.detail}, {fmtTime(c.at)}</>} />);
+    return changes.slice(0, 12).map((c) => <PlayerRow key={`${c.id}${c.at}`} id={c.playerId} note={<>{c.label}, {c.detail}, {fmtTime(c.at)}</>} />);
   }
   // לפני שקרה משהו חדש: מי כבר כבש או בישל, קודם אצלי, אחר כך אצל היריב
   const rank = (owner: number) => (managers[owner]?.isMe ? 0 : owner === rival ? 1 : 2);
@@ -69,8 +69,7 @@ export function Changes() {
   if (!rows.length) return <p className="empty">שערים ובישולים יופיעו כאן ברגע שהם קורים.</p>;
   return rows.slice(0, 8).map((p) => {
     const did = [p.goals && (p.goals > 1 ? `${p.goals} שערים` : "שער"), p.assists && (p.assists > 1 ? `${p.assists} בישולים` : "בישול")].filter(Boolean).join(" ו");
-    const o = managers[p.ownerId!];
-    return <PlayerRow key={p.id} id={p.id} note={<>{did}, {o?.isMe ? "שלי" : <bdi>{o?.manager}</bdi>}</>} />;
+    return <PlayerRow key={p.id} id={p.id} note={<>{did}, <OwnerTag ownerId={p.ownerId} /></>} />;
   });
 }
 
@@ -83,7 +82,7 @@ export function LeagueTable() {
         <tbody>
           {table.map((r, i) => (
             <tr key={r.leagueEntryId} data-me={r.isMe || undefined}>
-              <td>{i + 1}</td><th scope="row"><span className="named"><ManagerBadge entryId={r.entryId} /><bdi>{r.manager}</bdi></span></th><td>{r.won}-{r.drawn}-{r.lost}</td><td>{r.pointsFor}</td><td><b className="num">{r.total}</b></td>
+              <td>{i + 1}</td><th scope="row"><ManagerName entryId={r.entryId} /></th><td>{r.won}-{r.drawn}-{r.lost}</td><td>{r.pointsFor}</td><td><b className="num">{r.total}</b></td>
             </tr>
           ))}
         </tbody>
@@ -99,7 +98,7 @@ export function Moves() {
     <ul className="moves">
       {moves.slice(0, 14).map((m) => (
         <li key={m.id} data-me={m.isMe || undefined}>
-          <span><strong className="named"><ManagerBadge entryId={m.entryId} /><bdi>{m.manager}</bdi></strong><small>{m.kind === "waiver" ? "waiver" : "שחקן פנוי"}, {fmtAgo(m.at)}</small></span>
+          <span><strong><ManagerName entryId={m.entryId} /></strong><small>{m.kind === "waiver" ? "waiver" : "שחקן פנוי"}, {fmtAgo(m.at)}</small></span>
           <p><b className="in"><PlayerName id={m.inId} name={m.inName} /></b> במקום <PlayerName id={m.outId} name={m.outName} /></p>
         </li>
       ))}
@@ -114,7 +113,7 @@ export function NextUp() {
     <dl className="next">
       {n.waivers && <div><dt>ה-waiver הבא</dt><dd>{fmtDay(n.waivers)}, {fmtTime(n.waivers)}</dd></div>}
       {n.deadline && <div><dt>נעילת הרכב, מחזור {n.gw}</dt><dd>{fmtDay(n.deadline)}, {fmtTime(n.deadline)}</dd></div>}
-      {n.opponent && <div><dt>היריב הבא</dt><dd><span className="named">{n.opponentEntryId !== null && <ManagerBadge entryId={n.opponentEntryId} />}<bdi>{n.opponent}</bdi></span></dd></div>}
+      {n.opponentEntryId !== null && <div><dt>היריב הבא</dt><dd><ManagerName entryId={n.opponentEntryId} /></dd></div>}
     </dl>
   );
 }

@@ -13,6 +13,8 @@ export interface PlayerLive {
   /** a זמין, d בספק, i פצוע, s מושעה, u עזב, n לא כשיר */
   status: string;
   news: string;
+  /** מתי FPL עדכן את ההודעה */
+  newsAt: string | null;
   form: number;
   total: number;
   ownerId: number | null;
@@ -63,6 +65,8 @@ export interface Slot {
   sub: SubMark;
   /** המחליף עוד לא שיחק, אז החילוף לא ודאי */
   pending: boolean;
+  /** במקום מי הוא נכנס, או מי נכנס במקומו */
+  swap: number | null;
 }
 
 export interface Side {
@@ -178,13 +182,46 @@ export interface Market {
   recommended: Recommendation[];
   /** הציון של השחקנים שלי, כדי להציע את מי להחליף */
   mine: { id: number; type: Pos; score: number }[];
-  /** נוספו ל-FPL מאז שחלון ההעברות נפתח */
-  newcomers: number[];
   /** שם השחקן ברשימת המעברים, אל המספר שלו ב-FPL */
-  moves: Record<string, number>;
+  transferIds: Record<string, number>;
+  /** מה חדש אצל כל מי שבליגה, האחרון ראשון */
+  updates: Update[];
+  /** תור ה-waiver, הראשון בתור ראשון */
+  race: RaceRow[];
   setPieces: SetPieceTeam[];
   /** פנויים שבועטים עכשיו או שניים בתור, הכי משתלם ראשון */
   freeTakers: number[];
+}
+
+export type UpdateKind = "out" | "doubt" | "back" | "left" | "transfer" | "claim" | "new";
+
+/** עדכון אחד על שחקן */
+export interface Update {
+  id: string;
+  kind: UpdateKind;
+  playerId: number;
+  ownerId: number | null;
+  at: string | null;
+  /** ריק כש-FPL לא פירט */
+  text: string;
+  source?: { name: string; url: string };
+}
+
+/** מצב הסגל של מנג'ר לקראת ה-waiver */
+export interface RaceRow {
+  entryId: number;
+  pick: number | null;
+  out: number[];
+  doubt: number[];
+  /** עמדות שבהן כמעט לא נשארו לו שחקנים כשירים */
+  needs: Pos[];
+}
+
+/** משחק אחד בהיסטוריה של שחקן */
+export interface PlayerGame {
+  gw: number; opponent: string; home: boolean; score: string;
+  minutes: number; started: boolean; points: number; goals: number; assists: number; cleanSheet: number; bonus: number;
+  saves: number; defActions: number; xg: number; xa: number;
 }
 
 export type PlayerIdentity = Pick<PlayerLive, "id" | "code" | "name" | "team" | "type">;
@@ -222,6 +259,8 @@ export interface RawElement {
   total_points: number;
   minutes?: number;
   starts?: number;
+  chance_of_playing_next_round?: number | null;
+  news_added?: string | null;
   /** מתי השחקן נוסף למשחק */
   added?: string;
 }
@@ -253,7 +292,7 @@ export interface RawFixture {
 /** [[שורות ניקוד, מספר משחק], ...] */
 export type RawExplain = [{ name: string; points: number; value: number; stat: string }[], number][];
 export interface RawLive { elements: Record<string, { stats: Partial<RawStats>; explain?: RawExplain }>; fixtures: RawFixture[] }
-export interface RawLeagueEntry { id: number; entry_id: number | null; entry_name: string; player_first_name: string; player_last_name: string }
+export interface RawLeagueEntry { id: number; entry_id: number | null; entry_name: string; player_first_name: string; player_last_name: string; waiver_pick?: number | null }
 export interface RawMatch { event: number; finished: boolean; started: boolean; league_entry_1: number; league_entry_2: number }
 export interface RawStanding {
   league_entry: number; matches_won: number; matches_drawn: number; matches_lost: number;
@@ -263,6 +302,14 @@ export interface RawLeague { league: { id: number; name: string }; league_entrie
 export interface RawOwnership { element_status: { element: number; owner: number | null; status: string }[] }
 export interface RawPick { element: number; position: number }
 export interface RawPicks { picks: RawPick[]; subs?: { element_in: number; element_out: number }[] }
+/** רק השדות שבשימוש מתוך element-summary */
+export interface RawHistory {
+  history: {
+    /** למשל "CRY (H) 2-0" */
+    detail: string; event: number; minutes: number; starts: number; total_points: number; goals_scored: number; assists: number;
+    clean_sheets: number; bonus: number; saves: number; defensive_contribution: number; expected_goals: string; expected_assists: string;
+  }[];
+}
 export interface RawTransaction { id: number; entry: number; element_in: number; element_out: number; kind: string; result: string; added: string }
 
 export interface RawBundle {

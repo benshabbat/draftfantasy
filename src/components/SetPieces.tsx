@@ -3,11 +3,14 @@
 import { useState } from "react";
 import { DUTIES, DUTY_NAME } from "@/lib/set-pieces";
 import type { Duty, DutyKind, SetPieceTeam } from "@/lib/types";
-import { useLeague, usePlayer } from "@/stores/league-provider";
+import { canPlay } from "@/lib/availability";
+import { useLeague, useOwner, usePlayer } from "@/stores/league-provider";
 import { Crest, TeamName } from "./Crest";
 import { Icon } from "./icons";
-import { PlayerIcon } from "./PlayerIcon";
+import { OwnerTag } from "./Owner";
+import { PlayerIcon, PlayerLabel } from "./PlayerIcon";
 import { PosTag } from "./PosTag";
+import { Segmented } from "./ui";
 
 /** סימון קצר ליד שם: מה הוא בועט ובאיזה מקום בתור. מלא = בועט כרגע. */
 export function DutyBadges({ duties }: { duties: Duty[] }) {
@@ -35,10 +38,7 @@ export function SetPieceBoard() {
 
   return (
     <>
-      <div className="segmented" role="group" aria-label="סוג הבעיטה">
-        <button aria-pressed={kind === null} onClick={() => setKind(null)}>הכול</button>
-        {DUTIES.map((k) => <button key={k} aria-pressed={kind === k} onClick={() => setKind(k)}>{DUTY_NAME[k]}</button>)}
-      </div>
+      <Segmented<DutyKind | null> label="סוג הבעיטה" options={[{ id: null, label: "הכול" }, ...DUTIES.map((k) => ({ id: k, label: DUTY_NAME[k] }))]} value={kind} onChange={setKind} />
       <p className="legend">
         {DUTIES.map((k) => <span key={k}><Icon name={k} />{DUTY_NAME[k]}</span>)}
         <span>תג מלא: בועט כרגע. 2: שני בתור.</span>
@@ -62,7 +62,7 @@ function Taker({ id, kind }: { id: number; kind: DutyKind | null }) {
   return (
     <button className="taker" onClick={() => openPlayer(id)}>
       <PlayerIcon player={p} />
-      <span><strong><bdi>{p.name}</bdi> <PosTag type={p.type} /></strong><small><TeamName team={p.team} />, כושר {p.form.toFixed(1)}</small></span>
+      <span><PlayerLabel player={p} /><small><TeamName team={p.team} />, כושר {p.form.toFixed(1)}</small></span>
       <DutyBadges duties={kind ? p.duties.filter((d) => d.kind === kind) : p.duties} />
     </button>
   );
@@ -86,14 +86,14 @@ function Club({ t, kinds }: { t: SetPieceTeam; kinds: DutyKind[] }) {
 
 function ClubTaker({ id, kind }: { id: number; kind: DutyKind }) {
   const p = usePlayer(id);
-  const owner = useLeague((s) => (p?.ownerId ? s.data?.managers[p.ownerId] : undefined));
+  const { tone } = useOwner(p?.ownerId);
   const openPlayer = useLeague((s) => s.openPlayer);
   if (!p) return null;
-  const out = p.status !== "a" && p.status !== "d";
+  const out = !canPlay(p.status);
   return (
-    <button onClick={() => openPlayer(id)} data-tone={owner ? (owner.isMe ? "mine" : "league") : "free"} data-out={out || undefined}
+    <button onClick={() => openPlayer(id)} data-tone={tone} data-out={out || undefined}
       data-acting={p.duties.some((d) => d.kind === kind && d.acting) || undefined}>
-      <bdi>{p.name}</bdi> <PosTag type={p.type} /> <small>{out ? "לא כשיר" : owner ? (owner.isMe ? "שלי" : <bdi>{owner.manager}</bdi>) : "פנוי"}</small>
+      <bdi>{p.name}</bdi> <PosTag type={p.type} /> <small>{out ? "לא כשיר" : <OwnerTag ownerId={p.ownerId} />}</small>
     </button>
   );
 }

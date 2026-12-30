@@ -1,0 +1,140 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { fmtAgo, fmtDay } from "@/lib/format";
+import { TRANSFERS, UPDATED } from "@/lib/january";
+import { FILTERS, passes, type Filter } from "@/lib/ownership";
+import { STAGE_NAME, track, trending, type Signal, type Tracked, type Transfer } from "@/lib/transfers";
+import { useFilterContext, useLeague, useLive, usePlayer } from "@/stores/league-provider";
+import { useSettings } from "@/stores/settings-store";
+import { TeamName } from "./Crest";
+import { Icon } from "./icons";
+import { NewsBoard } from "./News";
+import { OwnerTag } from "./Owner";
+import { PlayerIcon, PlayerLabel, PlayerName } from "./PlayerIcon";
+import { PosTag } from "./PosTag";
+import { Segmented } from "./ui";
+import { UpdateList } from "./Updates";
+
+type View = "updates" | "tracker" | "news";
+const VIEWS: { id: View; label: string }[] = [{ id: "updates", label: "עדכונים" }, { id: "tracker", label: "מעקב מעברים" }, { id: "news", label: "כותרות" }];
+const SIGNAL_NAME: Record<NonNullable<Signal>, string> = { closing: "הכותרת מדברת על סגירה", blocked: "הכותרת מדברת על עצירה" };
+
+export function TransfersView() {
+  const [view, setView] = useState<View>("updates");
+  const filter = useSettings((s) => s.filter);
+  const setFilter = useSettings((s) => s.setFilter);
+  const loaded = useSettings((s) => s.loaded);
+  const markSeen = useSettings((s) => s.markSeen);
+  const ready = useLeague((s) => s.market !== null);
+  useEffect(() => { if (loaded && ready) markSeen(); }, [loaded, ready, markSeen]);
+
+  return (
+    <div className="split">
+      <div>
+        <h1>מעברים ועדכונים</h1>
+        <div className="toolbar">
+          <Segmented label="תצוגה" options={VIEWS} value={view} onChange={setView} />
+          <Segmented<Filter> label="של מי" options={FILTERS} value={filter} onChange={setFilter} />
+        </div>
+        {view === "updates" && <div className="panel"><UpdateList filter={filter} /></div>}
+        {view === "tracker" && <Tracker filter={filter} />}
+        {view === "news" && <div className="panel"><NewsBoard filter={filter} /></div>}
+      </div>
+      <Trending />
+    </div>
+  );
+}
+
+/** המעברים שנחקרו, עם מה שהכותרות אומרות עליהם עכשיו. הכי מדוברים קודם. */
+function Tracker({ filter }: { filter: Filter }) {
+  const items = useLeague((s) => s.news?.items) ?? [];
+  const ids = useLeague((s) => s.market?.transferIds) ?? {};
+  const players = useLeague((s) => s.data?.players) ?? {};
+  const pool = useLeague((s) => s.pool);
+  const now = useLive((d) => d.updatedAt);
+  const ctx = useFilterContext();
+
+  const rows = TRANSFERS.map((t) => {
+    const id = ids[t.name] ?? null;
+    const ownerId = id === null ? null : (players[id] ?? pool?.[id])?.ownerId ?? null;
+    return { t, id, ownerId, live: track(t, id, items, Date.parse(now)) };
+  })
+    .filter((r) => (r.id === null ? filter === "all" || filter === "free" : passes(filter, { id: r.id, ownerId: r.ownerId }, ctx)))
+    .sort((a, b) => Number(passes("mine", { id: 0, ownerId: b.ownerId }, ctx)) - Number(passes("mine", { id: 0, ownerId: a.ownerId }, ctx)) || b.live.fresh - a.live.fresh);
+
+  return (
+    <>
+      <p className="how">נחקר ב-{fmtDay(`${UPDATED}T12:00:00Z`)}, והכותרות חיות. החלון נפתח ב-1.1 ונסגר ב-2.2 ב-01:00. עד חתימה אלה דיווחים, לא עובדות.</p>
+      {rows.length ? <ul className="cards">{rows.map((r) => <TransferCard key={r.t.name} t={r.t} id={r.id} live={r.live} />)}</ul> : <p className="empty">אין מעבר שמתאים לסינון.</p>}
+    </>
+  );
+}
+
+function TransferCard({ t, id, live }: { t: Transfer; id: number | null; live: Tracked }) {
+  const p = usePlayer(id);
+  const openPlayer = useLeague((s) => s.openPlayer);
+  const latest = live.headlines[0];
+  return (
+    <li className="card">
+      <header>
+        <strong>{p ? <button onClick={() => openPlayer(p.id)}><PlayerName id={p.id} name={t.name} /></button> : <><bdi>{t.name}</bdi> {t.type && <PosTag type={t.type} />}</>}</strong>
+        <span className="stage-tag" data-stage={t.stage}>{STAGE_NAME[t.stage]}</span>
+        <Route t={t} />
+        {p && <OwnerTag ownerId={p.ownerId} badge />}
+      </header>
+      <p>{t.note}</p>
+      <p className="draft">{t.draft}</p>
+      {latest && (
+        <div className="headline">
+          <a href={latest.url} target="_blank" rel="noreferrer" dir="ltr" lang="en">{latest.title}</a>
+          <small>
+            {latest.source}{latest.at && `, ${fmtAgo(latest.at)}`}
+            {live.signal && <b data-signal={live.signal}>{SIGNAL_NAME[live.signal]}</b>}
+            {live.hot && <b data-signal="hot"><Icon name="fire" />{live.fresh} כותרות ב-3 ימים</b>}
+          </small>
+        </div>
+      )}
+      <p className="src"><a href={t.source.url} target="_blank" rel="noreferrer">{t.source.name}</a></p>
+    </li>
+  );
+}
+
+/** מאיזו קבוצה לאיזו, עם הסמלים */
+function Route({ t }: { t: Transfer }) {
+  return (
+    <span className="route">
+      <TeamName team={t.from} />
+      {t.stage !== "stays" && <><i role="img" aria-label="אל">←</i>{t.to ? <TeamName team={t.to} /> : <span className="unknown">עוד לא ידוע לאן</span>}</>}
+    </span>
+  );
+}
+
+/** מי חוזר בכותרות ועוד לא ברשימה */
+function Trending() {
+  const items = useLeague((s) => s.news?.items) ?? [];
+  const ids = useLeague((s) => s.market?.transferIds) ?? {};
+  const now = useLive((d) => d.updatedAt);
+  const openPlayer = useLeague((s) => s.openPlayer);
+  const list = trending(items, new Set(Object.values(ids)), Date.parse(now)).slice(0, 8);
+  return (
+    <aside className="panel">
+      <h2>עולים בכותרות</h2>
+      <p className="empty">שחקנים שהוזכרו לפחות פעמיים ב-3 הימים האחרונים ועוד לא במעקב.</p>
+      {list.length ? (
+        <ul className="feed">
+          {list.map(({ player: p, count, latest }) => (
+            <li key={p.id}>
+              <button onClick={() => openPlayer(p.id)}>
+                <PlayerIcon player={p} />
+                <span><PlayerLabel player={p} /><small><OwnerTag ownerId={p.ownerId} badge /></small></span>
+                <span className="feed-kind"><b>{count} כותרות</b></span>
+              </button>
+              <p dir="ltr" lang="en"><a href={latest.url} target="_blank" rel="noreferrer">{latest.title}</a></p>
+            </li>
+          ))}
+        </ul>
+      ) : <p>אין כרגע שם חדש שחוזר בכותרות.</p>}
+    </aside>
+  );
+}

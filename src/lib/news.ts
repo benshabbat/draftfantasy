@@ -5,6 +5,7 @@ import { DEMO, NEWS_SOURCES, type NewsSource } from "./config";
 import { demoNews } from "./demo";
 import { getNameIndex } from "./fpl";
 import { createMatcher } from "./match-players";
+import { ownerMap } from "./ownership";
 import type { NewsItem, NewsState, PlayerIdentity, Pos } from "./types";
 
 const TRANSFER_WORDS =
@@ -64,7 +65,7 @@ export async function getNews(): Promise<NewsState> {
   let match: (t: string) => number[] = () => [];
   // בחדשות מופיעים גם שחקנים פנויים שעדיין לא נטענו לחיפוש.
   const players = new Map<number, PlayerIdentity>();
-  const owners = new Map<number, number | null>();
+  let owners = new Map<number, number | null>();
   try {
     const { bootstrap, ownership } = await getNameIndex();
     match = createMatcher(bootstrap.elements);
@@ -72,7 +73,7 @@ export async function getNews(): Promise<NewsState> {
     for (const e of bootstrap.elements) {
       players.set(e.id, { id: e.id, code: e.code, name: e.web_name, team: teams.get(e.team) ?? "?", type: e.element_type as Pos });
     }
-    for (const o of ownership.element_status) owners.set(o.element, o.owner);
+    owners = ownerMap(ownership);
   } catch {
     // בלי רשימת השחקנים החדשות עדיין שוות, רק בלי שיוך לבעלים
   }

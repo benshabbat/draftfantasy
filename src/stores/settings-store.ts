@@ -1,9 +1,11 @@
 import { useStore } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { createStore } from "zustand/vanilla";
+import type { Filter } from "@/lib/ownership";
 import { DEFAULT_THEME, type ThemeId } from "@/lib/themes";
 
-export type NewsFilter = "all" | "mine" | "league" | "free" | "watch";
+/** ביקור חוזר תוך הזמן הזה נחשב אותו ביקור, כדי שהסימון "חדש" לא ייעלם מרענון */
+const VISIT_MS = 10 * 60_000;
 
 interface Settings {
   /** שחקנים שסימנתי למעקב */
@@ -11,7 +13,11 @@ interface Settings {
   /** שחקנים שלי שלא להציע להחליף */
   keep: number[];
   notify: boolean;
-  newsFilter: NewsFilter;
+  /** סינון עמוד המעברים */
+  filter: Filter;
+  /** מתי ראיתי את העדכונים לאחרונה, והביקור שלפניו. מה שחדש ממנו מסומן. */
+  seenAt: string | null;
+  newSince: string | null;
   theme: ThemeId;
   /** ההעדפות כבר נקראו מהדפדפן */
   loaded: boolean;
@@ -19,7 +25,8 @@ interface Settings {
   toggleWatch: (id: number) => void;
   toggleKeep: (id: number) => void;
   setNotify: (on: boolean) => void;
-  setNewsFilter: (f: NewsFilter) => void;
+  setFilter: (f: Filter) => void;
+  markSeen: () => void;
 }
 
 const toggle = (list: number[], id: number) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
@@ -31,21 +38,28 @@ export const settingsStore = createStore<Settings>()(
       watch: [],
       keep: [78], // Kroupi: נשאר, גם כשהמספרים אומרים אחרת
       notify: false,
-      newsFilter: "all",
+      filter: "all",
+      seenAt: null,
+      newSince: null,
       theme: DEFAULT_THEME,
       loaded: false,
       setTheme: (theme) => set({ theme }),
       toggleWatch: (id) => set((s) => ({ watch: toggle(s.watch, id) })),
       toggleKeep: (id) => set((s) => ({ keep: toggle(s.keep, id) })),
       setNotify: (notify) => set({ notify }),
-      setNewsFilter: (newsFilter) => set({ newsFilter }),
+      setFilter: (filter) => set({ filter }),
+      markSeen: () => set((s) => {
+        const now = Date.now();
+        const sameVisit = s.seenAt !== null && now - Date.parse(s.seenAt) < VISIT_MS;
+        return { seenAt: new Date(now).toISOString(), newSince: sameVisit ? s.newSince : s.seenAt };
+      }),
     }),
     {
       name: "draftfantasy",
       version: 1,
       storage: createJSONStorage(() => localStorage),
       skipHydration: true,
-      partialize: ({ watch, keep, notify, newsFilter, theme }) => ({ watch, keep, notify, newsFilter, theme }),
+      partialize: ({ watch, keep, notify, filter, seenAt, newSince, theme }) => ({ watch, keep, notify, filter, seenAt, newSince, theme }),
       onRehydrateStorage: () => () => settingsStore.setState({ loaded: true }),
     },
   ),

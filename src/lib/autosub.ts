@@ -30,6 +30,7 @@ export function projectSubs(raw: RawPicks, info: (id: number) => SubInfo): Slot[
     bench: p.position > 11 ? p.position - 11 : null,
     sub: null,
     pending: false,
+    swap: null,
   }));
 
   // אחרי סוף המחזור המשחק עצמו מפרסם את החילופים, ואז אין מה לנחש.
@@ -38,32 +39,72 @@ export function projectSubs(raw: RawPicks, info: (id: number) => SubInfo): Slot[
       const inn = slots.find((x) => x.id === s.element_in);
       const out = slots.find((x) => x.id === s.element_out);
       if (inn && out && !inn.starter && out.starter) {
-        inn.sub = "in";
-        out.sub = "out";
+        link(inn, out);
       }
     }
     return slots;
   }
 
-  const inXI = () => slots.filter((s) => (s.starter && s.sub !== "out") || s.sub === "in");
-
   for (const out of slots.filter((s) => s.starter && missed(info(s.id)))) {
-    const outType = info(out.id).type;
-    for (const cand of slots.filter((s) => !s.starter && s.sub === null)) {
-      const c = info(cand.id);
-      if (missed(c)) continue;
-      if ((outType === 1) !== (c.type === 1)) continue;
-      const shape = inXI().filter((s) => s.id !== out.id).map((s) => info(s.id).type);
-      if (!validShape([...shape, c.type])) continue;
-      cand.sub = "in";
-      out.sub = "out";
-      cand.pending = out.pending = c.minutes === 0;
-      break;
-    }
+    const cand = firstFit(out, slots, info);
+    if (!cand) continue;
+    link(cand, out);
+    cand.pending = out.pending = info(cand.id).minutes === 0;
   }
   return slots;
 }
 
+function link(inn: Slot, out: Slot) {
+  inn.sub = "in";
+  out.sub = "out";
+  inn.swap = out.id;
+  out.swap = inn.id;
+}
+
+/** הראשון בספסל שמותר לו להיכנס במקום השחקן הזה */
+function firstFit(out: Slot, slots: Slot[], info: (id: number) => SubInfo): Slot | undefined {
+  const outType = info(out.id).type;
+  const rest = effectiveXI(slots).filter((s) => s.id !== out.id).map((s) => info(s.id).type);
+  return slots.find((s) => {
+    if (s.starter || s.sub !== null) return false;
+    const c = info(s.id);
+    return !missed(c) && (outType === 1) === (c.type === 1) && validShape([...rest, c.type]);
+  });
+}
+
 export function effectiveXI(slots: Slot[]): Slot[] {
   return slots.filter((s) => (s.starter && s.sub !== "out") || s.sub === "in");
+}
+
+export interface BenchRow {
+  slot: Slot;
+  /** מקום בתור של שחקני השדה. null לשוער. */
+  order: number | null;
+  state:
+    | { kind: "in"; for: number; pending: boolean }
+    /** הקבוצה שלו סיימה והוא לא שיחק, אז מדלגים עליו */
+    | { kind: "skipped" }
+    /** ייכנס אם אחד מאלה לא ישחק. all: כל שחקן שדה שעוד לא שיחק. */
+    | { kind: "covers"; ids: number[]; all: boolean }
+    /** מישהו לפניו בתור לכל מי שעוד לא שיחק */
+    | { kind: "waits" }
+    /** כל מי שהוא יכול להחליף כבר שיחק */
+    | { kind: "idle" };
+}
+
+/** הספסל לפי סדר העלייה, ומי כל אחד יחליף אם שחקן אחד לא ישחק */
+export function benchPlan(slots: Slot[], info: (id: number) => SubInfo): BenchRow[] {
+  const open = slots.filter((s) => s.starter && s.sub === null && info(s.id).minutes === 0);
+  const fits = open.map((s) => ({ id: s.id, by: firstFit(s, slots, info)?.id }));
+  let order = 0;
+  return slots.filter((s) => !s.starter).map((slot): BenchRow => {
+    const keeper = info(slot.id).type === 1;
+    const row = { slot, order: keeper ? null : ++order };
+    if (slot.sub === "in") return { ...row, state: { kind: "in", for: slot.swap!, pending: slot.pending } };
+    if (missed(info(slot.id))) return { ...row, state: { kind: "skipped" } };
+    const relevant = open.filter((s) => (info(s.id).type === 1) === keeper);
+    if (!relevant.length) return { ...row, state: { kind: "idle" } };
+    const ids = fits.filter((f) => f.by === slot.id).map((f) => f.id);
+    return { ...row, state: ids.length ? { kind: "covers", ids, all: !keeper && ids.length === relevant.length } : { kind: "waits" } };
+  });
 }

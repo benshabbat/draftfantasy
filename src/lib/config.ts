@@ -19,5 +19,7 @@ export interface NewsSource {
 export const NEWS_SOURCES: NewsSource[] = [
   { id: "sky", name: "Sky Sports", url: "https://www.skysports.com/rss/12691", transfersOnly: true },
   { id: "f365", name: "Football365", url: "https://www.football365.com/feed", transfersOnly: false },
+  { id: "teamtalk", name: "TEAMtalk", url: "https://www.teamtalk.com/feed", transfersOnly: false },
+  { id: "ffs", name: "Fantasy Football Scout", url: "https://www.fantasyfootballscout.co.uk/feed/", transfersOnly: false },
   { id: "caughtoffside", name: "CaughtOffside", url: "https://www.caughtoffside.com/feed/", transfersOnly: false },
 ];

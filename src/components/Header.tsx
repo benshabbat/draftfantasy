@@ -15,7 +15,7 @@ const NAV = [
   { href: "/matches", label: "משחקים", icon: "matches" },
   { href: "/rivals", label: "יריבים", icon: "rivals" },
   { href: "/market", label: "שוק", icon: "market" },
-  { href: "/news", label: "חדשות", icon: "news" },
+  { href: "/transfers", label: "מעברים", icon: "news" },
 ] as const;
 
 export function Header() {
@@ -38,7 +38,7 @@ export function Header() {
             {NAV.map((n) => (
               <Link key={n.href} href={n.href} aria-current={path === n.href ? "page" : undefined}>
                 {path === n.href && <ViewTransition name="nav-pill" share="nav-pill" default="none"><i className="nav-pill" /></ViewTransition>}
-                <Icon name={n.icon} /><span>{n.label}</span>
+                <Icon name={n.icon} /><span>{n.label}</span>{n.href === "/transfers" && path !== n.href && <NewCount />}
               </Link>
             ))}
           </nav>
@@ -55,6 +55,13 @@ export function Header() {
       )}
     </>
   );
+}
+
+/** כמה עדכונים נוספו מאז הביקור האחרון בעמוד המעברים */
+function NewCount() {
+  const seenAt = useSettings((s) => s.seenAt);
+  const count = useLeague((s) => (seenAt ? s.market?.updates.filter((u) => u.at !== null && u.at > seenAt).length ?? 0 : 0));
+  return count > 0 ? <b className="badge" aria-label={`${count} עדכונים חדשים`}>{count}</b> : null;
 }
 
 function Status() {

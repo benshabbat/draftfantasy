@@ -1,0 +1,49 @@
+/** מי יכול לשחק, ומה כתוב בהודעה של FPL, בעברית. */
+
+/** a זמין, d בספק, i פצוע, s מושעה, u עזב, n לא כשיר למשחק הקרוב */
+export const canPlay = (status: string) => status === "a" || status === "d";
+
+const PARTS: Record<string, string> = {
+  thigh: "בירך", hamstring: "בשריר הירך האחורי", knee: "בברך", ankle: "בקרסול", calf: "בשוק", groin: "במפשעה", achilles: "בגיד אכילס",
+  back: "בגב", shoulder: "בכתף", foot: "בכף הרגל", hip: "באגן", muscle: "בשריר", head: "בראש", leg: "ברגל", toe: "בבוהן", wrist: "בפרק היד",
+  hand: "ביד", arm: "בזרוע", rib: "בצלעות", chest: "בחזה", neck: "בצוואר", quad: "בשריר הירך", quadriceps: "בשריר הירך", eye: "בעין", heel: "בעקב",
+};
+const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+
+function reasonOf(text: string): string | null {
+  const t = text.toLowerCase();
+  if (t.startsWith("knock")) return "חבלה";
+  if (t.includes("concussion")) return "זעזוע מוח";
+  if (t.includes("illness") || t.startsWith("ill")) return "מחלה";
+  if (t.includes("suspend")) return "מושעה";
+  if (t.includes("lack of match fitness")) return "חוסר כושר משחק";
+  const part = t.match(/^([a-z]+) (injury|problem|strain)/)?.[1];
+  return part ? (PARTS[part] ? `פציעה ${PARTS[part]}` : null) : null;
+}
+
+export interface Availability {
+  /** משפט בעברית, או ההודעה המקורית אם לא הצלחנו להבין אותה */
+  text: string;
+  translated: boolean;
+  /** יום וחודש, למשל 2.1 */
+  back: string | null;
+  /** הודעה רשמית של FPL שהשחקן עבר קבוצה */
+  joined: { club: string; loan: boolean } | null;
+}
+
+export function readAvailability(news: string): Availability {
+  const joined = news.match(/^has joined (.+?) (permanently|on (?:a )?.*loan.*)$/i);
+  if (joined) {
+    const [club, loan] = [joined[1]!, !/permanently/i.test(joined[2]!)];
+    return { text: `${loan ? "עבר בהשאלה" : "עבר"} ל-\u2068${club}\u2069`, translated: true, back: null, joined: { club, loan } };
+  }
+  const date = news.match(/(?:expected back|until|back on) (\d{1,2}) ([a-z]{3})/i);
+  const month = date ? MONTHS.indexOf(date[2]!.toLowerCase()) + 1 : 0;
+  const back = date && month ? `${date[1]}.${month}` : null;
+  const reason = reasonOf(news);
+  const chance = news.match(/(\d{1,3})% chance/)?.[1];
+  const when = back ? `צפוי לחזור ב-${back}` : chance ? `${chance}% סיכוי לשחק` : /unknown return/i.test(news) ? "לא ידוע מתי יחזור" : null;
+  const text = [reason, when].filter(Boolean).join(", ");
+  // בלי הסיבה עדיף להראות את המקור, כדי לא להעלים מידע
+  return reason ? { text, translated: true, back, joined: null } : { text: news, translated: false, back, joined: null };
+}
