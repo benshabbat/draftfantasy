@@ -5,7 +5,7 @@ import type { LineupPlayer, LineupSide, MatchLineup, RawElement, RawFixture, Tim
 export interface RawRoster {
   team: { id: string };
   formation?: string;
-  roster?: { starter?: boolean; jersey?: string; formationPlace?: string; athlete: { displayName: string }; position?: { abbreviation?: string } }[];
+  roster?: { starter?: boolean; jersey?: string; formationPlace?: string; athlete: { displayName: string }; position?: { abbreviation?: string }; stats?: { name: string; value: number }[] }[];
 }
 
 /** כמה גבוה התפקיד על המגרש, מהשוער לחלוץ */

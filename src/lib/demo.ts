@@ -3,7 +3,7 @@ import { espnTeam } from "./crests";
 import { readLineup } from "./match-lineup";
 import { pointsOf } from "./season";
 import { readTimeline } from "./timeline";
-import { readStats } from "./match-stats";
+import { readDefence, readShooters, readStats } from "./match-stats";
 import type { Lineups, NewsItem, Pos, RawBundle, RawExplain, RawFixture, RawFixtureStat, RawHistory, RawStats, Stats, Timelines } from "./types";
 
 const rows = (s: string, sep: string | RegExp) => s.split(sep).map((r) => r.split("|"));
@@ -150,7 +150,10 @@ export function demoStats(raw: RawBundle): Stats {
   }));
   return Object.fromEntries(raw.live.fixtures.filter((f) => f.started).flatMap((f) => {
     const stats = readStats(list.filter((x) => x.match === f.id), f, (t) => code.get(t));
-    return stats.length ? [[f.id, stats]] : [];
+    const mine = rows(D.SHOTS, "\n").filter(([match]) => Number(match) === f.id).map(([, id, list]) => ({ id: id!, list: list!.split(",").map((p) => p.split(";") as [string, string, string, string]) }));
+    const rosters = mine.map(({ id, list }) => ({ team: { id }, roster: list.map(([displayName, shots, target]) => ({ athlete: { displayName }, stats: [{ name: "totalShots", value: Number(shots) }, { name: "shotsOnTarget", value: Number(target) }] })) }));
+    const freeKicks = mine.flatMap(({ list }) => list.flatMap(([who, , , n]) => Array.from({ length: Number(n) }, () => ({ text: "", who }))));
+    return stats.length ? [[f.id, { teams: stats, shooters: readShooters(rosters, freeKicks, f, raw.bootstrap.elements, (t) => code.get(t)), defence: readDefence(raw, f) }]] : [];
   }));
 }
 

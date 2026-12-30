@@ -321,10 +321,17 @@ export const LINEUPS = `174|368|4-2-3-1|1;G;1;Jordan Pickford,4;CD-L;6;Jarrad Br
 180|331|4-2-3-1|1;G;1;Bart Verbruggen,4;CD-L;6;Pascal Struijk,44;CD-R;5;Luka Vuskovic,3;LB;3;Jaouen Hadjam,24;RB;2;Ferdi Kadioglu,8;AM;10;Jack Hinshelwood,14;LM;4;Chema Andrés,13;RM;8;Pascal Gross,19;F;9;Charalambos Kostoulas,29;AM-L;11;Maxim De Cuyper,25;AM-R;7;Diego Gómez/20;SUB;0;Costinha,27;SUB;0;Mats Wieffer,23;SUB;0;Jason Steele,15;SUB;0;Ibrahim Osman,26;SUB;0;Yasin Ayari,10;SUB;0;Georginio Rutter,11;SUB;0;Yankuba Minteh,30;SUB;0;Michael Svoboda,33;SUB;0;Matt O'Riley`;
 
 /** נתוני המשחקים של 29.12 מ-ESPN: משחק|קבוצה|ערכים לפי STAT_NAMES */
-export const STAT_NAMES = "possessionPct,totalShots,shotsOnTarget,wonCorners,saves,accuratePasses,totalPasses,effectiveTackles,interceptions,foulsCommitted,offsides,yellowCards,redCards";
-export const MATCH_STATS = `176|306|28.9,2,2,2,1,207,291,9,10,13,0,3,0
-176|357|71.1,15,6,7,2,636,714,4,7,4,0,0,0
-180|367|53.5,11,3,3,4,399,492,7,10,8,2,4,0
-180|331|46.5,15,5,4,2,321,416,21,15,17,1,4,0
-174|368|42.3,11,3,4,2,309,382,9,5,11,3,0,0
-174|382|57.7,9,1,4,3,483,537,4,9,9,0,2,0`;
+export const STAT_NAMES = "possessionPct,totalShots,shotsOnTarget,wonCorners,saves,accuratePasses,totalPasses,totalTackles,interceptions,foulsCommitted,offsides,yellowCards,redCards";
+export const MATCH_STATS = `176|306|28.9,2,2,2,1,207,291,12,10,13,0,3,0
+176|357|71.1,15,6,7,2,636,714,9,7,4,0,0,0
+180|367|53.5,11,3,3,4,399,492,14,10,8,2,4,0
+180|331|46.5,15,5,4,2,321,416,31,15,17,1,4,0
+174|368|42.3,11,3,4,2,309,382,17,5,11,3,0,0
+174|382|57.7,9,1,4,3,483,537,8,9,9,0,2,0`;
+/** משחק|קבוצה|שם;בעיטות;למסגרת;חופשיות ישירות */
+export const SHOTS = `180|367|Archie Gray;2;0;0,Lucas Bergvall;1;1;0,Omar Marmoush;3;1;0,Mathys Tel;1;0;0,Pedro Porro;2;0;0,Luca Williams-Barnett;1;0;0,Dominic Solanke;1;1;0
+180|331|Luka Vuskovic;1;0;0,Jaouen Hadjam;1;0;0,Ferdi Kadioglu;1;0;0,Jack Hinshelwood;1;1;0,Pascal Gross;3;0;0,Charalambos Kostoulas;2;2;0,Diego Gómez;5;1;0,Yankuba Minteh;1;1;0
+176|306|Mohamed Belloumi;1;1;0,Mohamed-Ali Cho;1;1;0
+176|357|Nico Elvedi;2;1;0,Tarik Muharemovic;1;0;0,Joe Rodon;1;0;0,Ao Tanaka;2;0;0,James Justin;2;1;0,Dominic Calvert-Lewin;1;1;0,Noah Okafor;2;1;0,Sean Longstaff;1;0;0,Lukas Nmecha;1;0;0,Anton Stach;2;2;0
+174|368|Jarrad Branthwaite;1;0;0,James Tarkowski;1;0;0,Vitaliy Mykolenko;1;0;0,Kiernan Dewsbury-Hall;3;1;0,Tyrique George;4;1;0,Charly Alcaraz;1;1;0
+174|382|Nico O'Reilly;1;0;0,Elliot Anderson;1;0;0,Ayyoub Bouaddi;1;0;0,Erling Haaland;2;0;0,Jérémy Doku;1;0;0,Antoine Semenyo;2;0;0,Iliman Ndiaye;1;1;0`;

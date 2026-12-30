@@ -92,7 +92,7 @@ function Match({ f }: { f: Fixture }) {
         <span>{f.awayName}</span><Crest team={f.away} />
       </div>
       {(lineup || stats || f.phase === "done") && <Segmented<View | null> label="מה להציג" options={[{ id: "story" as const, label: f.phase === "pre" ? "השחקנים שלנו" : "מה קרה" }, ...(lineup ? [{ id: "xi" as const, label: "הרכבים" }] : []), ...(stats ? [{ id: "stats" as const, label: "נתונים" }] : [])]} value={view} onChange={pick} />}
-      {view === "xi" && lineup ? <MatchXI f={f} lineup={lineup} events={events ?? []} /> : view === "stats" && stats ? <MatchStats f={f} stats={stats} /> : <>
+      {view === "xi" && lineup ? <MatchXI f={f} lineup={lineup} events={events ?? []} /> : view === "stats" && stats ? <MatchStats f={f} stats={stats.teams} shooters={stats.shooters} defence={stats.defence} /> : <>
       {told && view ? <MatchTimeline f={f} events={events} /> : goals.length > 0 && (
         <div className="scorers"><Events list={goals.filter((e) => e.side === "h")} /><Events list={goals.filter((e) => e.side === "a")} /></div>
       )}

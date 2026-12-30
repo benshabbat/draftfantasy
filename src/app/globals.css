@@ -440,6 +440,14 @@ kbd { font-family: inherit; font-size: .78rem; opacity: .75; }
 .mstats th > span:not(.named) { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; margin-top: .3rem; }
 .mstats th > span > i { display: flex; height: .45rem; border-radius: 99px; overflow: hidden; background: var(--raise); } .mstats th > span > i:first-child { justify-content: flex-end; }
 .mstats i > i { border-radius: 99px; background: var(--mute); opacity: .55; transition: width .4s var(--ease); } .mstats i[data-lead] > i { background: var(--text); opacity: 1; }
+.shooters { width: 100%; margin-top: 1.4rem; border-collapse: collapse; }
+.shooters caption, .match-takers h3 { text-align: start; font-size: 1rem; font-weight: 700; }
+.shooters thead th { padding: .1rem .3rem; color: var(--mute); font-size: .82rem; font-weight: 400; }
+.shooters tbody tr { border-top: 1px solid var(--line); } .shooters tbody th { padding: .4rem 0; text-align: start; font-weight: 500; line-height: 1.35; } .shooters td { width: 3.9rem; text-align: center; } .shooters td b { font-size: 1.2rem; } .shooters td[data-none] { color: var(--mute); opacity: .7; } .shooters thead th { vertical-align: bottom; line-height: 1.2; }
+.shooters th > span:not(.sr) { display: grid; grid-template-columns: 1.2rem minmax(0, 1fr); align-items: center; gap: .55rem; } .shooters th > span > span { display: flex; flex-wrap: wrap; align-items: center; gap: .1rem .45rem; } .shooters .crest, .match-takers .crest { width: 1.2rem; }
+.shooters small { color: var(--mute); font-weight: 400; } .shooters :is([data-tone="mine"], [data-tone="rival"]) small { color: var(--tone); font-weight: 700; }
+.match-takers { margin-top: 1.4rem; } .match-takers > div { display: flex; gap: .6rem; padding: .5rem 0; font-size: .93rem; } .match-takers > div + div { border-top: 1px solid var(--line); } .match-takers .crest { flex: none; margin-top: .15rem; align-self: flex-start; }
+.match-takers p { display: grid; gap: .2rem; } .match-takers p > span { display: flex; flex-wrap: wrap; align-items: center; gap: .1rem .5rem; } .match-takers small { color: var(--mute); }
 .xi { margin-top: .8rem; }
 .xi-pitch { position: relative; isolation: isolate; display: grid; gap: .5rem; padding: .7rem .3rem; border-radius: 16px; overflow: hidden; background: repeating-linear-gradient(0deg, var(--turf-stripe) 0 8.333%, transparent 8.333% 16.666%), var(--turf); }
 .xi-lines { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; color: var(--markings); }
