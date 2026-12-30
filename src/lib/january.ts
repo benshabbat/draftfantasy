@@ -30,6 +30,13 @@ export const TRANSFERS: Transfer[] = [
     source: { name: "Empire of the Kop", url: "https://www.empireofthekop.com/2026/12/29/liverpool-set-for-huge-transfer-boost-january-new-striker-set-to-arrive/" },
   },
   {
+    dir: "in", name: "Maxi Araújo", find: "maxi araujo", from: "Sporting", to: "NFO", type: 2, stage: "talks",
+    photos: { fotmob: 1031656 },
+    note: "Forest פתחה היום (30.12) משא ומתן עם ספורטינג, לפי ה-Telegraph. מדובר על כ-40 מיליון פאונד, ועוד אין סיכום. הוא רוצה לעזוב, וגם Milan, יונייטד וניוקאסל התעניינו.",
+    draft: "מגן שמאלי התקפי. Glasner מחפש בדיוק את התפקיד הזה, אז אם יחתום הוא צפוי לפתוח. יעד waiver ראשון בהגנה.",
+    source: { name: "Tribuna", url: "https://tribuna.com/en/news/2026-12-30-nottingham-forest-open-talks-with-sporting-over-maxi-araujo/" },
+  },
+  {
     dir: "in", name: "Roberto Fernández", find: "roberto fernandez", from: "Espanyol", to: "EVE", type: 4, stage: "unlikely",
     photos: { fotmob: 1252373 },
     note: "Everton מוכנה לשלם את סעיף השחרור, 29 מיליון פאונד, אבל לפי דיווח מספרד הוא דחה אותה ומחכה להצעה מקבוצה גדולה יותר. הסעיף מתייקר ב-15.1.",
@@ -173,16 +180,22 @@ export const TRANSFERS: Transfer[] = [
     source: { name: "BBC, Yahoo Sports", url: "https://sports.yahoo.com/soccer/articles/gossip-blues-open-selling-fofana-081238052.html" },
   },
   {
-    dir: "move", name: "Amad Diallo", find: "amad", from: "MUN", to: "Milan", stage: "interest",
-    note: "יונייטד עשויה למכור. Milan רוצה אותו סביב 50 מיליון פאונד, וגם PSG מתעניינת. עוד לא דווח על הצעה.",
-    draft: "לא פותח קבוע. אין סיבה לקחת לפני שמתברר מה איתו.",
-    source: { name: "BBC, Yahoo Sports", url: "https://sports.yahoo.com/soccer/articles/gossip-man-utds-amad-demand-082248139.html" },
+    dir: "move", name: "Amad Diallo", find: "amad", from: "MUN", to: "PSG", stage: "talks",
+    note: "לפי Sky הוא פתוח לעבור ל-PSG כבר בינואר, ויש שיחות. אפשרית גם השאלה. גם Milan רוצה אותו.",
+    draft: "לא פותח קבוע ועלול לעזוב את הליגה. לא לקחת.",
+    source: { name: "GiveMeSport", url: "https://givemesport.com/amad-diallo-tells-psg-open-january-transfer-man-utd-sky-sports" },
   },
   {
     dir: "move", name: "Alex Scott", find: "scott", from: "BOU", to: "CHE", stage: "interest",
     note: "צ'לסי כבר דיברה עליו, אבל לא רוצה לשלם את המחיר: יותר מ-100 מיליון פאונד. גם ארסנל וליברפול מתעניינות.",
     draft: "בצ'לסי התחרות על המקום קשה יותר. בינתיים אין מה לשנות.",
     source: { name: "Football365", url: "https://football365.com/news/arsenal-liverpool-chelsea-alex-scott-transfer-romano" },
+  },
+  {
+    dir: "move", name: "Yankuba Minteh", find: "minteh", from: "BHA", to: "LIV", stage: "interest",
+    note: "ליברפול ביררה את המחיר, אחרי שברייטון דחתה בקיץ הצעות של 50 ו-60 מיליון פאונד. עוד אין הצעה לינואר.",
+    draft: "שיחק מעט מאז שחזר מפציעה. לעקוב, לא לקחת.",
+    source: { name: "This Is Anfield", url: "https://www.thisisanfield.com/2026/12/liverpool-yankuba-minteh-fee-january-talks/" },
   },
   {
     dir: "move", name: "Evanilson", find: "evanilson", from: "BOU", to: "TOT", stage: "interest",
@@ -281,6 +294,12 @@ export const TRANSFERS: Transfer[] = [
     source: { name: "TEAMtalk", url: "https://www.teamtalk.com/news/man-utd-transfer-news-malo-gusto-chelsea-reach-final-decision-sale-january" },
   },
   {
+    dir: "move", name: "Marcus Rashford", find: "rashford", from: "MUN", to: null, stage: "stays",
+    note: "באיירן שאלה על השאלה, והוא פתוח לזה. Pochettino אמר שעזיבה בינואר לא על הפרק.",
+    draft: "כבש מול Forest וחזר לתמונה. אין מה לשנות בינתיים.",
+    source: { name: "ESPN", url: "https://www.espn.com/soccer/story/_/id/50893431/pochettino-rashford-man-united-bayern-munich" },
+  },
+  {
     dir: "move", name: "Ronald Araújo", find: "araujo", from: "LIV", to: null, stage: "stays",
     note: "מושאל מברצלונה עד סוף העונה ופותח קבוע. ליברפול רוצה לקנות אותו בפחות מ-55 מיליון היורו שבסעיף, וברצלונה מסרבת להוריד.",
     draft: "אין סיכון בינואר, רק שאלה מה יקרה בקיץ.",
@@ -312,7 +331,7 @@ export const TRANSFERS: Transfer[] = [
   },
   {
     dir: "move", name: "Conor Gallagher", find: "gallagher", from: "TOT", to: null, stage: "stays",
-    note: "שמות של כמה קבוצות עלו סביבו, אבל De Zerbi מצפה שיישאר גם אחרי ינואר.",
+    note: "Pochettino רוצה אותו ביונייטד, אבל לפי Romano זו לא עדיפות שם, ו-De Zerbi מצפה שיישאר.",
     draft: "פותח רק לפעמים. לא יעד.",
     source: { name: "dave.sport", url: "https://dave.sport/news/january-transfer-rumours-29-december-2026/" },
   },
