@@ -436,7 +436,8 @@ kbd { font-family: inherit; font-size: .78rem; opacity: .75; }
 .arrival + .arrival { border-top: 1px solid var(--line); }
 .arrival header { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .45rem .8rem; }
 .arrival header > [data-stage], .held { justify-self: end; }
-.route { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; font-weight: 500; }
+.route { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .4rem; font-weight: 500; }
+.route:last-child { grid-column: 1 / -1; }
 .route .named { gap: .4rem; } .route .crest { width: 1.6rem; }
 .route i { font-style: normal; color: var(--mute); } .route .unknown { color: var(--mute); font-weight: 400; }
 .held { font-size: .9rem; gap: .4rem; }

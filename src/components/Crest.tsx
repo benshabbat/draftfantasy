@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { crestOf, managerColor, type Pattern } from "@/lib/crests";
+import { crestOf, espnBadge, managerColor, type Pattern } from "@/lib/crests";
 import { fold } from "@/lib/text";
 import { useLeague } from "@/stores/league-provider";
 import { FootballImage } from "./FootballImage";
@@ -23,9 +23,9 @@ const ART: Record<Pattern, ReactNode> = {
 
 export function Crest({ team }: { team: string }) {
   const own = useLeague((s) => s.photos[`team:${fold(team)}`]);
-  const code = useLeague((s) => s.data?.teamCodes[team]);
+  const code = useLeague((s) => s.data?.teamCodes?.[team]);
   return (
-    <FootballImage kind="club" code={code} local={own}>
+    <FootballImage kind="club" code={code} local={own} alternate={espnBadge(team)}>
       <Shield team={team} />
     </FootballImage>
   );

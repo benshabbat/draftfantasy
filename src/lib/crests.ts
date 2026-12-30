@@ -34,6 +34,21 @@ export const hasCrest = (team: string) => team in CRESTS || team in ABROAD;
 
 export const crestOf = (team: string): Crest => CRESTS[team] ?? ABROAD[team] ?? { a: "#8ba3b8", b: "#f7f7f7", pattern: "plain" };
 
+/** מזהי ESPN לפי השמות במעברים וקיצורי FPL. לקבוצות הליגה זהו גיבוי לסמל של FPL. */
+const ESPN_IDS: Record<string, number> = {
+  "Saint-Étienne": 178, Espanyol: 88, Monaco: 174, Frankfurt: 125, Ajax: 139,
+  Inter: 110, Juventus: 111, "Real Madrid": 86, Milan: 103, "RB Leipzig": 11420,
+  Leverkusen: 131, "Al-Ahli": 8346, "Al-Nassr": 817, Trabzonspor: 997, "Atlético Madrid": 1068,
+  ARS: 359, AVL: 362, BOU: 349, BRE: 337, BHA: 331, CHE: 363, COV: 388, CRY: 384, EVE: 368, FUL: 370,
+  HUL: 306, IPS: 373, LEE: 357, LIV: 364, MCI: 382, MUN: 360, NEW: 361, NFO: 393, SUN: 366, TOT: 367,
+};
+
+export function espnBadge(team: string): string | undefined {
+  const id = ESPN_IDS[team];
+  if (!Number.isSafeInteger(id)) return undefined;
+  return `https://a.espncdn.com/combiner/i?img=/i/teamlogos/soccer/500/${id}.png&w=80&h=80`;
+}
+
 /** צבע קבוע לכל מנג'ר בליגה, לפי המקום שלו ברשימה. בלי הכחול והכתום של העימות. */
 const MANAGER_COLORS = ["#08794a", "#8a35c9", "#a87400", "#c2185b", "#00838f", "#5d4037", "#455a9c", "#6a7d00", "#ad4e8a", "#37616d"];
 export const managerColor = (index: number) => MANAGER_COLORS[index % MANAGER_COLORS.length]!;

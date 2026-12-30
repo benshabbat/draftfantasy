@@ -8,17 +8,18 @@ interface Props {
   kind: "player" | "club";
   code?: number;
   local?: string;
+  alternate?: string;
   children: ReactNode;
 }
 
-/** קובץ אישי קודם לתמונה מ-FPL. אם שניהם חסרים או לא נטענו נשאר האיור. */
-export function FootballImage({ kind, code, local, children }: Props) {
+/** קובץ אישי קודם ל-FPL, אחריו מקור חלופי אם קיים ולבסוף האיור. */
+export function FootballImage({ kind, code, local, alternate, children }: Props) {
   const [failed, setFailed] = useState<string[]>([]);
   const player = kind === "player";
   const remote = code && Number.isSafeInteger(code) && code > 0
     ? player ? `${CDN}/photos/players/110x140/${code}.png` : `${CDN}/badges/${code}.svg`
     : undefined;
-  const src = [local, remote].find((url) => url && !failed.includes(url));
+  const src = [local, remote, alternate].find((url) => url && !failed.includes(url));
   if (!src) return children;
 
   const fail = () => setFailed((prev) => prev.includes(src) ? prev : [...prev, src]);
