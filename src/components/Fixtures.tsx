@@ -9,6 +9,7 @@ import { isGoal } from "@/lib/timeline";
 import type { Fixture, MatchEvent } from "@/lib/types";
 import { useLeague, useLive, useMyDuel, useOwner, usePlayer, useXiRole } from "@/stores/league-provider";
 import { Crest } from "./Crest";
+import { MatchStats } from "./MatchStats";
 import { MatchXI } from "./MatchXI";
 import { PlayerIcon, PlayerName } from "./PlayerIcon";
 import { PosTag } from "./PosTag";
@@ -57,17 +58,20 @@ export function FixtureList() {
   );
 }
 
+type View = "story" | "xi" | "stats";
+
 function Match({ f }: { f: Fixture }) {
   const players = useLive((d) => d.players);
   const managers = useLive((d) => d.managers);
   const rivalId = useMyDuel()?.b.entryId;
   const events = useLeague((s) => s.timelines[f.id]);
   const lineup = useLeague((s) => s.lineups[f.id]);
-  const [picked, setPicked] = useState<"story" | "xi" | null>(null);
+  const stats = useLeague((s) => s.stats[f.id]);
+  const [picked, setPicked] = useState<View | null>(null);
   // לפני הבעיטה ההרכב הוא החדשות. אחריה, מה שקרה.
   // משחק שהסתיים מתחיל סגור, עם הכובשים והעימות בלבד.
-  const view = f.phase === "done" ? picked : lineup ? picked ?? (f.phase === "pre" ? "xi" : "story") : "story";
-  const pick = (v: "story" | "xi" | null) => setPicked(f.phase === "done" && v === picked ? null : v);
+  const view = picked ?? (f.phase === "done" ? null : f.phase === "pre" && lineup ? "xi" : "story");
+  const pick = (v: View | null) => setPicked(f.phase === "done" && v === picked ? null : v);
   // שני המקורות לא תמיד מתעדכנים באותו רגע. כשהשערים לא מסתדרים עם התוצאה מציגים את מה ש-FPL נותן.
   const told = events !== undefined && events.length > 0 && events.filter((e) => isGoal(e.kind)).length === (f.homeScore ?? 0) + (f.awayScore ?? 0);
   const goals = f.events.filter((e) => e.kind !== "assist" && e.kind !== "yellow");
@@ -87,8 +91,8 @@ function Match({ f }: { f: Fixture }) {
         </div>
         <span>{f.awayName}</span><Crest team={f.away} />
       </div>
-      {(lineup || f.phase === "done") && <Segmented<"story" | "xi" | null> label="מה להציג" options={[{ id: "story" as const, label: f.phase === "pre" ? "השחקנים שלנו" : "מה קרה" }, ...(lineup ? [{ id: "xi" as const, label: "הרכבים" }] : [])]} value={view} onChange={pick} />}
-      {view === "xi" && lineup ? <MatchXI f={f} lineup={lineup} events={events ?? []} /> : <>
+      {(lineup || stats || f.phase === "done") && <Segmented<View | null> label="מה להציג" options={[{ id: "story" as const, label: f.phase === "pre" ? "השחקנים שלנו" : "מה קרה" }, ...(lineup ? [{ id: "xi" as const, label: "הרכבים" }] : []), ...(stats ? [{ id: "stats" as const, label: "נתונים" }] : [])]} value={view} onChange={pick} />}
+      {view === "xi" && lineup ? <MatchXI f={f} lineup={lineup} events={events ?? []} /> : view === "stats" && stats ? <MatchStats f={f} stats={stats} /> : <>
       {told && view ? <MatchTimeline f={f} events={events} /> : goals.length > 0 && (
         <div className="scorers"><Events list={goals.filter((e) => e.side === "h")} /><Events list={goals.filter((e) => e.side === "a")} /></div>
       )}

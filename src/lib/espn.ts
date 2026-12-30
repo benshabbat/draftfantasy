@@ -3,8 +3,9 @@ import { ESPN_API } from "./config";
 import { espnTeam } from "./crests";
 import { cached, fetchJson, SEC } from "./http";
 import { readLineup, type RawRoster } from "./match-lineup";
+import { expectedGoals, readStats, STAT_KEYS, type RawTeamStats } from "./match-stats";
 import { readTimeline, type RawKeyEvent } from "./timeline";
-import type { Lineups, RawBundle, RawFixture, Timelines } from "./types";
+import type { Lineups, RawBundle, RawFixture, Stats, Timelines } from "./types";
 
 interface RawScoreboard { events?: { id: string; competitions: { competitors: { homeAway: string; team: { id: string } }[] }[] }[] }
 
@@ -18,14 +19,15 @@ const matchIds = (day: string) =>
     }));
   });
 
-interface Summary { events: RawKeyEvent[]; rosters: RawRoster[] }
+interface Summary { events: RawKeyEvent[]; rosters: RawRoster[]; teams: RawTeamStats[] }
 
-/** התשובה גדולה, אז שומרים ממנה רק את האירועים וההרכבים */
+/** התשובה גדולה, אז שומרים ממנה רק את האירועים, ההרכבים והנתונים */
 const summary = (id: string, ttl: number) =>
   cached<Summary>(`espn:match:${id}`, ttl * SEC, async () => {
-    const s = await fetchJson<{ keyEvents?: RawKeyEvent[]; rosters?: RawRoster[] }>(`${ESPN_API}/summary?event=${id}`, 8 * SEC);
+    const s = await fetchJson<{ keyEvents?: RawKeyEvent[]; rosters?: RawRoster[]; boxscore?: { teams?: RawTeamStats[] } }>(`${ESPN_API}/summary?event=${id}`, 8 * SEC);
     return {
       events: s.keyEvents ?? [],
+      teams: (s.boxscore?.teams ?? []).map((t) => ({ team: { id: t.team.id }, statistics: t.statistics?.filter((x) => STAT_KEYS.has(x.name)).map(({ name, displayValue }) => ({ name, displayValue })) })),
       rosters: (s.rosters ?? []).map((r) => ({
         team: { id: r.team.id }, formation: r.formation,
         roster: r.roster?.map((p) => ({ starter: p.starter, jersey: p.jersey, formationPlace: p.formationPlace, athlete: { displayName: p.athlete.displayName }, position: { abbreviation: p.position?.abbreviation } })),
@@ -37,21 +39,25 @@ const summary = (id: string, ttl: number) =>
 const EARLY = 90 * 60 * SEC;
 
 /** תוספת בלבד: משחק שלא נטען חסר כאן, והעמוד מציג את מה ש-FPL נותן. */
-export async function loadMatches(raw: RawBundle, now = Date.now()): Promise<{ timelines: Timelines; lineups: Lineups }> {
+export async function loadMatches(raw: RawBundle, now = Date.now()): Promise<{ timelines: Timelines; lineups: Lineups; stats: Stats }> {
   const code = new Map(raw.bootstrap.teams.map((t) => [t.id, espnTeam(t.short_name)]));
   const espnId = (team: number) => code.get(team);
   const timelines: Timelines = {};
   const lineups: Lineups = {};
+  const stats: Stats = {};
   const load = async (f: RawFixture) => {
     const ids = await matchIds(f.kickoff_time.slice(0, 10).replaceAll("-", ""));
     const id = ids.get(`${espnId(f.team_h)}-${espnId(f.team_a)}`);
     if (!id) return;
-    const { events, rosters } = await summary(id, f.finished || f.finished_provisional ? 180 : f.started ? 25 : 60);
+    const { events, rosters, teams } = await summary(id, f.finished || f.finished_provisional ? 180 : f.started ? 25 : 60);
     const lineup = readLineup(rosters, f, raw.bootstrap.elements, espnId);
     if (lineup) lineups[f.id] = lineup;
-    if (f.started) timelines[f.id] = readTimeline(events, f, raw.bootstrap.elements, espnId);
+    if (!f.started) return;
+    timelines[f.id] = readTimeline(events, f, raw.bootstrap.elements, espnId);
+    const list = readStats(teams, f, espnId, { h: expectedGoals(raw, f.team_h), a: expectedGoals(raw, f.team_a) });
+    if (list.length) stats[f.id] = list;
   };
   await Promise.all(raw.live.fixtures.filter((f) => f.started || Date.parse(f.kickoff_time) - now <= EARLY).map((f) =>
     load(f).catch((err: unknown) => console.error("[espn]", err))));
-  return { timelines, lineups };
+  return { timelines, lineups, stats };
 }

@@ -319,3 +319,12 @@ export const LINEUPS = `174|368|4-2-3-1|1;G;1;Jordan Pickford,4;CD-L;6;Jarrad Br
 176|357|3-4-2-1|1;G;1;James Trafford,30;CD;5;Nico Elvedi,5;CD-L;4;Tarik Muharemovic,6;CD-R;6;Joe Rodon,22;CM-L;8;Ao Tanaka,4;CM-R;7;Ethan Ampadu,24;LM;3;James Justin,2;RM;2;Jayden Bogle,9;F;9;Dominic Calvert-Lewin,19;CF-L;11;Noah Okafor,8;CF-R;10;Sean Longstaff/10;SUB;0;Harry Wilson,14;SUB;0;Lukas Nmecha,3;SUB;0;Gabriel Gudmundsson,7;SUB;0;Daniel James,44;SUB;0;Ilia Gruev,26;SUB;0;Melvin Bard,15;SUB;0;Jaka Bijol,16;SUB;0;Michael Zetterer,18;SUB;0;Anton Stach
 180|367|4-2-3-1|31;G;1;Antonín Kinsky,37;CD-L;6;Micky van de Ven,6;CD-R;5;Jan Paul van Hecke,3;LB;3;Andy Robertson,14;RB;2;Archie Gray,15;AM;10;Lucas Bergvall,18;LM;4;Mateus Fernandes,8;RM;8;Conor Gallagher,22;F;9;Omar Marmoush,11;AM-L;11;Mathys Tel,23;AM-R;7;Pedro Porro/13;SUB;0;Destiny Udogie,68;SUB;0;Luca Williams-Barnett,5;SUB;0;Marcos Senesi,19;SUB;0;Dominic Solanke,30;SUB;0;Rodrigo Bentancur,46;SUB;0;Luca Gunter,10;SUB;0;James Maddison,33;SUB;0;Ben Davies,21;SUB;0;Dejan Kulusevski
 180|331|4-2-3-1|1;G;1;Bart Verbruggen,4;CD-L;6;Pascal Struijk,44;CD-R;5;Luka Vuskovic,3;LB;3;Jaouen Hadjam,24;RB;2;Ferdi Kadioglu,8;AM;10;Jack Hinshelwood,14;LM;4;Chema Andrés,13;RM;8;Pascal Gross,19;F;9;Charalambos Kostoulas,29;AM-L;11;Maxim De Cuyper,25;AM-R;7;Diego Gómez/20;SUB;0;Costinha,27;SUB;0;Mats Wieffer,23;SUB;0;Jason Steele,15;SUB;0;Ibrahim Osman,26;SUB;0;Yasin Ayari,10;SUB;0;Georginio Rutter,11;SUB;0;Yankuba Minteh,30;SUB;0;Michael Svoboda,33;SUB;0;Matt O'Riley`;
+
+/** נתוני המשחקים של 29.12 מ-ESPN: משחק|קבוצה|ערכים לפי STAT_NAMES */
+export const STAT_NAMES = "possessionPct,totalShots,shotsOnTarget,wonCorners,saves,accuratePasses,totalPasses,effectiveTackles,interceptions,foulsCommitted,offsides,yellowCards,redCards";
+export const MATCH_STATS = `176|306|28.9,2,2,2,1,207,291,9,10,13,0,3,0
+176|357|71.1,15,6,7,2,636,714,4,7,4,0,0,0
+180|367|53.5,11,3,3,4,399,492,7,10,8,2,4,0
+180|331|46.5,15,5,4,2,321,416,21,15,17,1,4,0
+174|368|42.3,11,3,4,2,309,382,9,5,11,3,0,0
+174|382|57.7,9,1,4,3,483,537,4,9,9,0,2,0`;

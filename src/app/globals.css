@@ -432,6 +432,14 @@ kbd { font-family: inherit; font-size: .78rem; opacity: .75; }
 .match > .segmented { display: flex; margin-top: .9rem; box-shadow: none; background: var(--raise); }
 .match > .segmented button { flex: 1; text-align: center; }
 .match > .segmented [aria-pressed="true"] { background: var(--panel); box-shadow: 0 1px 4px var(--shade); }
+.mstats { width: 100%; margin-top: .9rem; border-collapse: collapse; table-layout: fixed; line-height: 1.35; }
+.mstats th { font-weight: 500; } .mstats thead :is(th, td) { padding-bottom: .3rem; } .mstats :is(tr > :first-child) { text-align: start; } .mstats :is(tr > :last-child) { text-align: end; }
+.mstats tr > :is(:first-child, :last-child) { width: 4.2rem; } .mstats tbody td { vertical-align: bottom; color: var(--mute); }
+.mstats td b { font-size: 1.3rem; line-height: 1; } .mstats td[data-lead] { color: var(--text); }
+.mstats tbody th { padding: .45rem .3rem; font-size: .92rem; }
+.mstats th > span:not(.named) { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; margin-top: .3rem; }
+.mstats th > span > i { display: flex; height: .45rem; border-radius: 99px; overflow: hidden; background: var(--raise); } .mstats th > span > i:first-child { justify-content: flex-end; }
+.mstats i > i { border-radius: 99px; background: var(--mute); opacity: .55; transition: width .4s var(--ease); } .mstats i[data-lead] > i { background: var(--text); opacity: 1; }
 .xi { margin-top: .8rem; }
 .xi-pitch { position: relative; isolation: isolate; display: grid; gap: .5rem; padding: .7rem .3rem; border-radius: 16px; overflow: hidden; background: repeating-linear-gradient(0deg, var(--turf-stripe) 0 8.333%, transparent 8.333% 16.666%), var(--turf); }
 .xi-lines { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; color: var(--markings); }

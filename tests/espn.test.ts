@@ -27,7 +27,7 @@ describe("טעינה מ-ESPN", () => {
   it("כש-ESPN לא עונה אין אירועים, ושום דבר לא נופל", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response("", { status: 500 })));
     const { loadMatches } = await import("@/lib/espn");
-    expect(await loadMatches(raw, NOW)).toEqual({ timelines: {}, lineups: {} });
+    expect(await loadMatches(raw, NOW)).toEqual({ timelines: {}, lineups: {}, stats: {} });
   });
   it("מחפש הרכבים רק ב-90 הדקות שלפני הבעיטה", async () => {
     const f = vi.fn(async (_: string) => Response.json({ events: [] }));

@@ -140,6 +140,10 @@ export interface LineupSide {
 export interface MatchLineup { h: LineupSide; a: LineupSide }
 /** לפי מספר המשחק. חסר עד שההרכבים מתפרסמים. */
 export type Lineups = Record<number, MatchLineup>;
+/** נתון אחד של שתי הקבוצות, בית וחוץ */
+export interface MatchStat { name: string; h: number; a: number; unit?: "%" }
+/** לפי מספר המשחק. חסר עד שיש נתונים. */
+export type Stats = Record<number, MatchStat[]>;
 /** start: פותח. bench: על הספסל. out: לא בסגל למשחק. */
 export type XiRole = "start" | "bench" | "out";
 
@@ -365,7 +369,7 @@ export interface RawStats {
   minutes: number; goals_scored: number; assists: number; clean_sheets: number;
   own_goals: number; goals_conceded: number; penalties_saved: number; penalties_missed: number;
   yellow_cards: number; red_cards: number; saves: number; bonus: number;
-  defensive_contribution: number; total_points: number; starts: number;
+  defensive_contribution: number; total_points: number; starts: number; expected_goals: string;
 }
 export interface RawFixtureStat { s: string; h: { element: number; value: number }[]; a: { element: number; value: number }[] }
 export interface RawFixture {

@@ -3,7 +3,8 @@ import { espnTeam } from "./crests";
 import { readLineup } from "./match-lineup";
 import { pointsOf } from "./season";
 import { readTimeline } from "./timeline";
-import type { Lineups, NewsItem, Pos, RawBundle, RawExplain, RawFixture, RawFixtureStat, RawHistory, RawStats, Timelines } from "./types";
+import { readStats } from "./match-stats";
+import type { Lineups, NewsItem, Pos, RawBundle, RawExplain, RawFixture, RawFixtureStat, RawHistory, RawStats, Stats, Timelines } from "./types";
 
 const rows = (s: string, sep: string | RegExp) => s.split(sep).map((r) => r.split("|"));
 const PLAYED = new Map(D.PLAYED.split(" ").map((r) => {
@@ -138,6 +139,19 @@ export function demoTimelines(raw: RawBundle): Timelines {
   const code = new Map(raw.bootstrap.teams.map((t) => [t.id, espnTeam(t.short_name)]));
   return Object.fromEntries(raw.live.fixtures.filter((f) => f.started).map((f) =>
     [f.id, readTimeline(list.filter((x) => x.match === f.id).map((x) => x.event), f, raw.bootstrap.elements, (t) => code.get(t))]));
+}
+
+/** אותם נתונים שהיו מגיעים מ-ESPN, דרך אותה פונקציה */
+export function demoStats(raw: RawBundle): Stats {
+  const code = new Map(raw.bootstrap.teams.map((t) => [t.id, espnTeam(t.short_name)]));
+  const names = D.STAT_NAMES.split(",");
+  const list = rows(D.MATCH_STATS, "\n").map(([match, id, values]) => ({
+    match: Number(match), team: { id: id! }, statistics: values!.split(",").map((displayValue, i) => ({ name: names[i]!, displayValue })),
+  }));
+  return Object.fromEntries(raw.live.fixtures.filter((f) => f.started).flatMap((f) => {
+    const stats = readStats(list.filter((x) => x.match === f.id), f, (t) => code.get(t));
+    return stats.length ? [[f.id, stats]] : [];
+  }));
 }
 
 /** משחק|קבוצה ב-ESPN|מערך|מספר;תפקיד;מקום;שם, והספסל אחרי לוכסן */
