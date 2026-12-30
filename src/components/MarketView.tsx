@@ -157,7 +157,7 @@ function MoveItem({ m, id }: { m: Move; id: number | null }) {
   return (
     <li className="arrival" data-mine={owner?.isMe || undefined}>
       <header>
-        <strong>{p ? <button onClick={() => openPlayer(p.id)}><bdi>{m.name}</bdi></button> : <bdi>{m.name}</bdi>} {p && <PosTag type={p.type} />}</strong>
+        <strong>{p ? <button onClick={() => openPlayer(p.id)}><PlayerName id={p.id} name={m.name} /></button> : <bdi>{m.name}</bdi>}</strong>
         <span data-stage={m.stage}>{MOVE_NAME[m.stage]}</span>
         <Route from={m.from} to={m.to} open={m.stage !== "stays"} />
         {p && (

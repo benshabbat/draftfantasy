@@ -16,7 +16,8 @@ export function demoBundle(elapsed = sinceFirstVisit()): RawBundle {
   }
 
   const elements = rows(`${D.ELEMENTS}\n${D.EXTRA.replaceAll("~", "\n")}`, "\n").map((r) => ({
-    id: Number(r[0]), web_name: r[1]!, first_name: D.FIRST_NAMES[Number(r[0])] ?? "", second_name: r[1]!.replace(/^[A-Z]\./, ""),
+    id: Number(r[0]), code: D.PLAYER_CODES[Number(r[0])], web_name: r[1]!,
+    first_name: D.FIRST_NAMES[Number(r[0])] ?? "", second_name: r[1]!.replace(/^[A-Z]\./, ""),
     team: Number(r[2]), element_type: Number(r[3]), status: r[4]!, news: "", form: r[5]!, total_points: Number(r[6]),
     minutes: D.MINUTES[Number(r[0])]?.[0], starts: D.MINUTES[Number(r[0])]?.[1],
   }));
@@ -62,7 +63,7 @@ export function demoBundle(elapsed = sinceFirstVisit()): RawBundle {
     game: { current_event: 18, next_event: 19 },
     bootstrap: {
       elements,
-      teams: rows(D.TEAMS, "~").map((r) => ({ id: Number(r[0]), name: r[1]!, short_name: r[2]! })),
+      teams: rows(D.TEAMS, "~").map((r) => ({ id: Number(r[0]), name: r[1]!, short_name: r[2]!, code: Number(r[3]) })),
       events: {
         current: 18, next: 19,
         data: [

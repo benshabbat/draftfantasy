@@ -2,7 +2,9 @@
 
 import type { ReactNode } from "react";
 import { crestOf, managerColor, type Pattern } from "@/lib/crests";
+import { fold } from "@/lib/text";
 import { useLeague } from "@/stores/league-provider";
+import { FootballImage } from "./FootballImage";
 
 const SHIELD = "M24 1.5c7 4 14 5.5 21.5 5.5v21c0 13.5-8.5 21.5-21.5 26.5C11 49.5 2.5 41.5 2.5 28V7C10 7 17 5.5 24 1.5z";
 
@@ -19,11 +21,17 @@ const ART: Record<Pattern, ReactNode> = {
   peak: <path d="M0 0h48v11L24 30 0 11z" />,
 };
 
-/** סמל של קבוצה: קובץ מ-public/teams אם יש, אחרת מגן מקורי בצבעי הקבוצה */
 export function Crest({ team }: { team: string }) {
-  const own = useLeague((s) => s.photos[`team:${team.toLowerCase()}`]);
-  // eslint-disable-next-line @next/next/no-img-element -- קובץ מקומי של המשתמש
-  if (own) return <img className="crest" src={own} alt="" loading="lazy" decoding="async" />;
+  const own = useLeague((s) => s.photos[`team:${fold(team)}`]);
+  const code = useLeague((s) => s.data?.teamCodes[team]);
+  return (
+    <FootballImage kind="club" code={code} local={own}>
+      <Shield team={team} />
+    </FootballImage>
+  );
+}
+
+function Shield({ team }: { team: string }) {
   const { a, b, pattern } = crestOf(team);
   return (
     <svg className="crest" viewBox="0 0 48 56" aria-hidden>

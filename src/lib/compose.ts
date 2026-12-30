@@ -50,6 +50,7 @@ export function compose(raw: RawBundle, opts: { entryId: number; now: string; de
     const o = own.get(id);
     return {
       id,
+      code: e?.code,
       name: e?.web_name ?? `#${id}`,
       fullName: e ? `${e.first_name} ${e.second_name}`.trim() : "",
       teamId: e?.team ?? 0,
@@ -227,6 +228,7 @@ export function compose(raw: RawBundle, opts: { entryId: number; now: string; de
     gw,
     me: mine?.id ?? null,
     players: Object.fromEntries([...shown].map((id) => [id, player(id)])),
+    teamCodes: Object.fromEntries(bootstrap.teams.map((t) => [t.short_name, t.code])),
     managers: Object.fromEntries(
       league.league_entries
         .filter((e) => e.entry_id !== null)

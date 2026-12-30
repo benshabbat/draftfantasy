@@ -21,10 +21,11 @@ export function PlayerChip({ slot, side }: { slot: Slot; side: "mine" | "rival" 
     <button
       className="chip" data-side={side} data-phase={p.phase} data-dim={waiting || unused || slot.sub === "out" || undefined}
       onClick={() => openPlayer(p.id)}
-      aria-label={`${p.name}, ${POS_NAME[p.type]}, ${waiting ? "עוד לא שיחק" : `${p.points} נקודות`}${flag ? `, ${flag}` : ""}`}
+      aria-label={`${p.name}, ${p.team}, ${POS_NAME[p.type]}, ${waiting ? "עוד לא שיחק" : `${p.points} נקודות`}${flag ? `, ${flag}` : ""}`}
     >
       <span className="chip-shirt">
         <PlayerIcon player={p} />
+        <Crest team={p.team} />
         {/* key גורם למספר לקפוץ כשהניקוד משתנה */}
         {!waiting && <b key={p.points}>{p.points}</b>}
         <PosTag type={p.type} />

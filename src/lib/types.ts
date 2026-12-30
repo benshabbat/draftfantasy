@@ -3,6 +3,8 @@ export type Phase = "pre" | "live" | "done" | "none";
 
 export interface PlayerLive {
   id: number;
+  /** הקוד הקבוע לתמונה, בנפרד ממספר השחקן בדראפט */
+  code?: number;
   name: string;
   fullName: string;
   teamId: number;
@@ -150,6 +152,8 @@ export interface LiveState {
   gw: number;
   me: number | null;
   players: Record<number, PlayerLive>;
+  /** קיצור הקבוצה ב-FPL אל הקוד הקבוע של הסמל */
+  teamCodes: Record<string, number | undefined>;
   managers: Record<number, { manager: string; team: string; isMe: boolean }>;
   duels: Duel[];
   fixtures: Fixture[];
@@ -183,6 +187,8 @@ export interface Market {
   freeTakers: number[];
 }
 
+export type PlayerIdentity = Pick<PlayerLive, "id" | "code" | "name" | "team" | "type">;
+
 export interface NewsItem {
   id: string;
   title: string;
@@ -190,7 +196,7 @@ export interface NewsItem {
   source: string;
   sourceId: string;
   at: string | null;
-  players: { id: number; name: string; ownerId: number | null }[];
+  players: (PlayerIdentity & { ownerId: number | null })[];
 }
 
 export interface NewsState {
@@ -220,7 +226,7 @@ export interface RawElement {
   added?: string;
 }
 export interface Strength { attack: Record<number, number>; defence: Record<number, number> }
-export interface RawTeam { id: number; name: string; short_name: string }
+export interface RawTeam { id: number; code?: number; name: string; short_name: string }
 export interface RawEvent { id: number; deadline_time: string; waivers_time: string; finished: boolean }
 export interface RawBootstrap {
   elements: RawElement[];

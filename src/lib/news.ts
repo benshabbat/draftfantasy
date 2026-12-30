@@ -5,7 +5,7 @@ import { DEMO, NEWS_SOURCES, type NewsSource } from "./config";
 import { demoNews } from "./demo";
 import { getNameIndex } from "./fpl";
 import { createMatcher } from "./match-players";
-import type { NewsItem, NewsState } from "./types";
+import type { NewsItem, NewsState, PlayerIdentity, Pos } from "./types";
 
 const TRANSFER_WORDS =
   /\b(transfers?|sign(s|ed|ing|ings)?|bids?|loan|release clause|january|medical|here we go|swoop|deal|offer(s|ed)?|enquir(y|ies)|target(s|ing)?|exit|leave|sell(ing)?|join(s|ing)?|move|window|romano|price tag|fee)\b/i;
@@ -62,12 +62,16 @@ export async function getNews(): Promise<NewsState> {
   }
 
   let match: (t: string) => number[] = () => [];
-  const names = new Map<number, string>();
+  // בחדשות מופיעים גם שחקנים פנויים שעדיין לא נטענו לחיפוש.
+  const players = new Map<number, PlayerIdentity>();
   const owners = new Map<number, number | null>();
   try {
     const { bootstrap, ownership } = await getNameIndex();
     match = createMatcher(bootstrap.elements);
-    for (const e of bootstrap.elements) names.set(e.id, e.web_name);
+    const teams = new Map(bootstrap.teams.map((t) => [t.id, t.short_name]));
+    for (const e of bootstrap.elements) {
+      players.set(e.id, { id: e.id, code: e.code, name: e.web_name, team: teams.get(e.team) ?? "?", type: e.element_type as Pos });
+    }
     for (const o of ownership.element_status) owners.set(o.element, o.owner);
   } catch {
     // בלי רשימת השחקנים החדשות עדיין שוות, רק בלי שיוך לבעלים
@@ -83,7 +87,7 @@ export async function getNews(): Promise<NewsState> {
       .slice(0, 60)
       .map((i) => ({
         ...i,
-        players: match(i.title).map((id) => ({ id, name: names.get(id) ?? "", ownerId: owners.get(id) ?? null })),
+        players: match(i.title).map((id) => ({ ...players.get(id)!, ownerId: owners.get(id) ?? null })),
       })),
   };
 }

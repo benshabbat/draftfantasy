@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { PlayerIcon } from "./PlayerIcon";
 import { PosTag } from "./PosTag";
 
-/** שורת שחקן אחידה לכל הרשימות: חולצה, שם, של מי, ומשהו בקצה. */
+/** שורת שחקן אחידה לכל הרשימות: תמונה, שם, של מי, ומשהו בקצה. */
 export function PlayerRow({ id, note, end }: { id: number; note?: ReactNode; end?: ReactNode }) {
   const p = usePlayer(id);
   const owner = useLeague((s) => (p?.ownerId ? s.data?.managers[p.ownerId] : undefined));
