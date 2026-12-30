@@ -409,6 +409,16 @@ kbd { font-family: inherit; font-size: .78rem; opacity: .75; }
 .ev-impact { display: flex; flex-wrap: wrap; gap: .3rem; } .ev-impact:empty { display: none; }
 .impact { display: inline-flex; align-items: baseline; gap: .3rem; font-size: .82rem; border-radius: 99px; padding: .05rem .65rem; background: color-mix(in srgb, var(--tone, var(--mute)) 12%, transparent); } .impact .num { font-size: 1rem; line-height: 1; }
 
+.earned { display: grid; margin-top: .9rem; }
+.earned button { display: grid; grid-template-columns: 1.6rem minmax(0, 1fr) auto; align-items: center; gap: .6rem; padding: .5rem 0; line-height: 1.4; }
+.earned button + button { border-top: 1px solid var(--line); }
+.earned .shirt { width: 1.6rem; }
+.earned-who { display: flex; flex-wrap: wrap; align-items: center; gap: .1rem .4rem; font-weight: 700; } .earned-who small { font-weight: 400; color: var(--mute); }
+.earned button:hover .earned-who > bdi { text-decoration: underline; text-underline-offset: 4px; }
+.earned-why { display: flex; flex-wrap: wrap; gap: 0 .8rem; color: var(--mute); font-size: .86rem; } .earned-why bdi { font-weight: 700; color: var(--text); } .earned-why [data-down], .earned-why [data-down] bdi { color: var(--down); }
+.earned button > b { display: grid; place-items: center; min-width: 1.9rem; height: 1.9rem; padding-inline: .4rem; border-radius: 99px; background: var(--tone); color: var(--ink); font-size: 1.2rem; line-height: 1; }
+.earned [data-tone="league"] > b { background: var(--raise); color: var(--text); }
+.earned [data-off] > b { background: transparent; color: var(--mute); box-shadow: inset 0 0 0 1px var(--line-2); }
 .match details { margin-top: .8rem; }
 .match summary { cursor: pointer; color: var(--mute); font-size: .9rem; width: fit-content; }
 .match summary:hover { color: var(--text); }

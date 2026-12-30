@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { dayKey, fmtDay, fmtTime, XI_NAME } from "@/lib/format";
+import { dayKey, fmtDay, fmtTime, signed, STAT_NAME, XI_NAME } from "@/lib/format";
 import { byRelevance } from "@/lib/fixtures";
 import { toneOf } from "@/lib/ownership";
 import { isGoal } from "@/lib/timeline";
@@ -74,6 +74,8 @@ function Match({ f }: { f: Fixture }) {
   const tones = Map.groupBy(f.owned, (id) => toneOf(players[id]?.ownerId, managers, rivalId));
   const duel = [...(tones.get("mine") ?? []), ...(tones.get("rival") ?? [])];
   const rest = tones.get("league") ?? [];
+  // אחרי הבעיטה כל שחקן מוצג עם כל מה שהביא או הוריד לו נקודות
+  const [Row, list] = f.phase === "pre" ? [OwnedTag, "owned"] : [PointsRow, "earned"];
 
   return (
     <article id={`m${f.id}`} className="match" data-phase={f.phase}>
@@ -90,14 +92,14 @@ function Match({ f }: { f: Fixture }) {
       {told && view ? <MatchTimeline f={f} events={events} /> : goals.length > 0 && (
         <div className="scorers"><Events list={goals.filter((e) => e.side === "h")} /><Events list={goals.filter((e) => e.side === "a")} /></div>
       )}
-      <div className="owned">
-        {duel.map((id) => <OwnedTag key={id} id={id} />)}
+      <div className={list}>
+        {duel.map((id) => <Row key={id} id={id} />)}
         {duel.length === 0 && <span className="empty">אף שחקן מהעימות שלך</span>}
       </div>
-      {view && rest.length > 0 && (
+      {rest.length > 0 && (
         <details>
           <summary>{rest.length === 1 ? "עוד שחקן אחד של הליגה" : `עוד ${rest.length} שחקנים של הליגה`}</summary>
-          <div className="owned">{rest.map((id) => <OwnedTag key={id} id={id} />)}</div>
+          <div className={list}>{rest.map((id) => <Row key={id} id={id} />)}</div>
         </details>
       )}
       </>}
@@ -114,6 +116,26 @@ function OwnedTag({ id }: { id: number }) {
   return (
     <button data-tone={tone} data-off={(p.phase !== "pre" && p.minutes === 0) || undefined} onClick={() => openPlayer(id)}>
       <PlayerIcon player={p} /><bdi>{p.name}</bdi><PosTag type={p.type} />{tone === "league" && <small><bdi>{owner?.manager}</bdi></small>}{xi && <small>{XI_NAME[xi]}</small>}{p.phase !== "pre" && <b className="num" dir="ltr">{p.points}</b>}
+    </button>
+  );
+}
+
+function PointsRow({ id }: { id: number }) {
+  const p = usePlayer(id);
+  const { owner, tone } = useOwner(p?.ownerId);
+  const openPlayer = useLeague((s) => s.openPlayer);
+  if (!p) return null;
+  return (
+    <button data-tone={tone} data-off={p.minutes === 0 || undefined} onClick={() => openPlayer(id)}>
+      <PlayerIcon player={p} />
+      <span>
+        <span className="earned-who"><bdi>{p.name}</bdi><PosTag type={p.type} />{tone === "league" && <small><bdi>{owner?.manager}</bdi></small>}</span>
+        <small className="earned-why">
+          {p.breakdown.map((l) => <span key={l.stat} data-down={l.points < 0 || undefined}>{STAT_NAME[l.stat] ?? l.stat} <bdi dir="ltr">{signed(l.points)}</bdi></span>)}
+          {p.breakdown.length === 0 && (p.minutes > 0 ? "עוד אין נקודות" : p.phase === "live" ? "לא על הדשא" : "לא שיחק")}
+        </small>
+      </span>
+      <b className="num" dir="ltr">{p.points}</b>
     </button>
   );
 }
