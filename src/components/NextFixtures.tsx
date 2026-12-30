@@ -2,23 +2,25 @@
 
 import { fmtDay, fmtTime } from "@/lib/format";
 import { easeLevel } from "@/lib/strength";
+import { loanedFrom } from "@/lib/transfers";
 import type { PlayerLive, Upcoming } from "@/lib/types";
 import { useLeague } from "@/stores/league-provider";
 import { Crest } from "./Crest";
 
-type Who = Pick<PlayerLive, "teamId" | "type">;
+type Who = Pick<PlayerLive, "teamId" | "type" | "name" | "fullName" | "team">;
 const easeFor = (p: Who, u: Upcoming) => easeLevel(p.type <= 2 ? u.easeDef : u.easeAtk);
 
 /** שלושת המשחקים הבאים, בצבע לפי הקושי לעמדה של השחקן */
 export function NextFixtures({ player: p, large }: { player: Who; large?: boolean }) {
   const list = useLeague((s) => s.data?.upcoming[p.teamId]);
   if (!list?.length) return null;
+  const parent = loanedFrom(p);
   return (
     <ol className={large ? "upcoming" : "run"} aria-label="המשחקים הבאים">
       {list.slice(0, 3).map((u) => (
-        <li key={`${u.gw}${u.opponent}`} data-ease={easeFor(p, u)}>
+        <li key={`${u.gw}${u.opponent}`} data-ease={u.opponent === parent ? "barred" : easeFor(p, u)} title={u.opponent === parent ? `מושאל מ-${parent}, לא אמור לשחק נגדה` : undefined}>
           {large && <small>מחזור {u.gw}</small>}
-          <Crest team={u.opponent} /><strong><bdi>{u.opponent}</bdi></strong><small>{u.home ? "בית" : "חוץ"}</small>
+          <Crest team={u.opponent} /><strong><bdi>{u.opponent}</bdi></strong><small>{u.opponent === parent ? "לא משחק" : u.home ? "בית" : "חוץ"}</small>
         </li>
       ))}
     </ol>

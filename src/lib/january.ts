@@ -8,6 +8,18 @@ import type { Transfer } from "./transfers";
 export const WINDOW = { opens: "2027-01-01T00:00:00Z", closes: "2027-02-01T23:00:00Z" } as const;
 export const UPDATED = "2026-12-30";
 
+/** מושאלים בין קבוצות מהליגה. לפי חוק V.7.2 הם לא משחקים נגד הקבוצה המשאילה, אלא אם שתי הקבוצות הסכימו בכתב. */
+export const LOANS: { find: string; team: string; parent: string }[] = [
+  { find: "marmoush", team: "TOT", parent: "MCI" },
+  { find: "mudryk", team: "TOT", parent: "CHE" },
+  { find: "grealish", team: "EVE", parent: "MCI" },
+  { find: "danso", team: "SUN", parent: "TOT" },
+  { find: "garnacho", team: "AVL", parent: "CHE" },
+  { find: "guessand", team: "CRY", parent: "AVL" },
+  { find: "disasi", team: "CRY", parent: "CHE" },
+  { find: "mfuni", team: "COV", parent: "MCI" },
+];
+
 export const TRANSFERS: Transfer[] = [
   /* ---------- מגיעים מחוץ לליגה ---------- */
   {

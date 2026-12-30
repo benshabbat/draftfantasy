@@ -10,6 +10,7 @@ import { useSettings } from "@/stores/settings-store";
 import { TeamName } from "./Crest";
 import { Icon } from "./icons";
 import { NextFixtures } from "./NextFixtures";
+import { NextLineup } from "./NextLineup";
 import { ManagerName } from "./Owner";
 import { PlayerIcon, PlayerLabel, PlayerName } from "./PlayerIcon";
 import { DutyBadges, SetPieceBoard } from "./SetPieces";
@@ -26,7 +27,7 @@ const POSITIONS: { id: Pos; label: string; empty: string }[] = [
 export function MarketView() {
   const next = useLive((d) => d.next);
   const now = useLive((d) => d.updatedAt);
-  const [view, setView] = useState<"picks" | "set">("picks");
+  const [view, setView] = useState<"picks" | "lineup" | "set">("picks");
 
   return (
     <div className="split">
@@ -35,8 +36,8 @@ export function MarketView() {
         {next?.waivers && next.waivers > now && (
           <p className="notice"><Icon name="clock" />בקשות waiver למחזור {next.gw} נסגרות ב{fmtDay(next.waivers)}, {fmtTime(next.waivers)}.</p>
         )}
-        <Segmented label="תצוגה" options={[{ id: "picks", label: "מומלצים" }, { id: "set", label: "כדורים נייחים" }]} value={view} onChange={setView} />
-        {view === "set" ? <SetPieceBoard /> : <Picks />}
+        <Segmented label="תצוגה" options={[{ id: "picks", label: "מומלצים" }, { id: "lineup", label: "ההרכב הבא" }, { id: "set", label: "כדורים נייחים" }]} value={view} onChange={setView} />
+        {view === "set" ? <SetPieceBoard /> : view === "lineup" ? <NextLineup /> : <Picks />}
       </div>
       <aside className="panel"><WaiverRace /></aside>
     </div>

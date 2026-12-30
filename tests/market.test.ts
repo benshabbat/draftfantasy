@@ -5,13 +5,12 @@ import { hasCrest } from "@/lib/crests";
 import { buildMarket, hotPicks, replacementFor } from "@/lib/market";
 import { dutiesByPlayer } from "@/lib/set-pieces";
 import { easeLevel, easeOf, teamStrength } from "@/lib/strength";
-import { readSignal, track, transferFor, trending } from "@/lib/transfers";
+import { loanedFrom, readSignal, track, transferFor, trending } from "@/lib/transfers";
 import type { NewsItem } from "@/lib/types";
 
 const raw = demoBundle(0);
 const market = buildMarket(raw, 716077);
 const name = (id: number | null) => raw.bootstrap.elements.find((e) => e.id === id)?.web_name;
-const top = (type: number) => market.recommended.filter((r) => r.type === type).map((r) => name(r.id));
 
 describe("המלצות", () => {
   it("רק פנויים, ומסודרים מהטוב לחלש בכל עמדה", () => {
@@ -22,9 +21,20 @@ describe("המלצות", () => {
       expect(s).toEqual([...s].sort((a, b) => b - a));
     }
   });
-  it("Marmoush ראשון בהתקפה, במקום Nketiah", () => {
-    expect(top(4)[0]).toBe("Marmoush");
-    expect(name(replacementFor(market.recommended.find((r) => r.id === 401)!, market.mine, [78]))).toBe("Nketiah");
+  it("מושאל לא משחק נגד הקבוצה שלו: Marmoush מוזהר ויורד בדירוג, בלי לחכות ש-FPL יסמן", () => {
+    const rec = market.recommended.find((r) => r.id === 401)!;
+    expect(rec.cons).toContain("לא משחק במחזור 19, מושאל מ-MCI");
+    const b = structuredClone(raw);
+    b.bootstrap.teams.find((t) => t.short_name === "TOT")!.short_name = "XXX";
+    expect(rec.score).toBeLessThan(buildMarket(b, 716077).recommended.find((r) => r.id === 401)!.score * 0.8);
+    const listed = raw.bootstrap.elements.filter((e) => loanedFrom({ name: e.web_name, fullName: `${e.first_name} ${e.second_name}`, team: raw.bootstrap.teams.find((t) => t.id === e.team)!.short_name }));
+    expect(listed.map((e) => e.web_name).sort()).toMatchInlineSnapshot(`
+      [
+        "Danso",
+        "Marmoush",
+      ]
+    `);
+    expect(loanedFrom({ name: "Marmoush", fullName: "Omar Marmoush", team: "MCI" })).toBeNull();
   });
   it("לא מציע להחליף את Kroupi, ובלי ההגנה הוא היה הראשון ברשימה", () => {
     const rec = market.recommended.find((r) => r.type === 3)!;
@@ -34,7 +44,7 @@ describe("המלצות", () => {
   it("מושאל שלא יכול לשחק נגד הקבוצה שלו נשאר ברשימה, עם אזהרה", () => {
     const b = structuredClone(raw);
     b.bootstrap.elements.find((e) => e.id === 401)!.status = "n";
-    expect(buildMarket(b, 716077).recommended.find((r) => r.id === 401)!.cons).toContain("לא משחק במחזור הבא");
+    expect(buildMarket(b, 716077).recommended.find((r) => r.id === 401)!.cons.some((c) => c.startsWith("לא משחק"))).toBe(true);
   });
   it("פצוע לא מומלץ", () => {
     const b = structuredClone(raw);
@@ -148,9 +158,10 @@ describe("עדכונים על הסגלים ותור ה-waiver", () => {
     expect(m.race[1]).toMatchObject({ entryId: 716077, needs: [4] });
     expect(m.race[1]!.out).toEqual(expect.arrayContaining([224, 641]));
   });
-  it("המלצות חמות: פצוע יוצא ראשון, כל אחת במקום שחקן אחר, ובלי מי ששמרתי", () => {
+  it("המלצות חמות: בהתקפה יוצא הפצוע, כל אחת במקום שחקן אחר, ובלי מי ששמרתי", () => {
     const hot = hotPicks(m, 716077, [78]);
-    expect([224, 641]).toContain(hot[0]!.out);
+    expect([224, 641]).toContain(hot.find((h) => h.rec.type === 4)!.out);
+    expect(hot.map((h) => h.gain)).toEqual(hot.map((h) => h.gain).sort((a, b) => b - a));
     expect(new Set(hot.map((h) => h.out)).size).toBe(hot.length);
     expect(hot.every((h) => h.gain > 0 && h.out !== 78)).toBe(true);
   });

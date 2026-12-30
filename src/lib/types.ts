@@ -180,11 +180,16 @@ export interface Recommendation {
   cons: string[];
 }
 
+/** ציון של שחקן למשחק הקרוב או לכמה משחקים */
+export interface Rated { id: number; type: Pos; score: number }
+
 export interface Market {
   /** פנויים לפי עמדה, הטוב ראשון */
   recommended: Recommendation[];
   /** הציון של השחקנים שלי, כדי להציע את מי להחליף */
-  mine: { id: number; type: Pos; score: number }[];
+  mine: Rated[];
+  /** ציון למחזור הבא בלבד, לכל סגל בליגה לפי entry_id */
+  squads: Record<number, Rated[]>;
   /** שם השחקן ברשימת המעברים, אל המספר שלו ב-FPL */
   transferIds: Record<string, number>;
   /** מה חדש אצל כל מי שבליגה, האחרון ראשון */

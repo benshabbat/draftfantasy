@@ -1,4 +1,4 @@
-import { TRANSFERS } from "./january";
+import { LOANS, TRANSFERS } from "./january";
 import type { PhotoIds } from "./player-photos";
 import { fold } from "./text";
 import type { NewsItem, Pos } from "./types";
@@ -36,9 +36,18 @@ export const isRisky = (s: Stage) => s === "official" || s === "talks" || s === 
 const wordsOf = (s: string) => new Set(fold(s).split(/[^a-z]+/));
 const hasAll = (find: string, own: Set<string>) => [...wordsOf(find)].every((w) => own.has(w));
 
+type Named = { name: string; fullName: string; team: string };
+const namesOf = (p: Named) => wordsOf(`${p.fullName} ${p.name}`);
+
+/** הקבוצה שהשאילה אותו, ולכן הוא לא אמור לשחק נגדה */
+export function loanedFrom(p: Named): string | null {
+  const own = namesOf(p);
+  return LOANS.find((l) => l.team === p.team && hasAll(l.find, own))?.parent ?? null;
+}
+
 /** הדיווח על שחקן שכבר ב-FPL. הקבוצה נבדקת גם אחרי המעבר, כי FPL מעדכן אותה. */
-export function transferFor(p: { name: string; fullName: string; team: string }): Transfer | undefined {
-  const own = wordsOf(`${p.fullName} ${p.name}`);
+export function transferFor(p: Named): Transfer | undefined {
+  const own = namesOf(p);
   return TRANSFERS.find((t) => t.dir === "move" && (p.team === t.from || p.team === t.to) && hasAll(t.find, own));
 }
 

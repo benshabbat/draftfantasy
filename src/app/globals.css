@@ -390,6 +390,7 @@ kbd { font-family: inherit; font-size: .78rem; opacity: .75; }
 .run strong { font-weight: 700; } .run small { font-size: .72rem; font-weight: 400; color: inherit; opacity: .85; }
 [data-ease="easy"] { background: var(--easy) !important; }
 [data-ease="hard"] { background: var(--hard) !important; }
+[data-ease="barred"] { background: repeating-linear-gradient(135deg, var(--line-2) 0 4px, transparent 4px 9px) !important; }
 .duties { display: inline-flex; gap: .3rem; }
 .duties > span { display: inline-flex; align-items: center; gap: .2rem; border-radius: 99px; padding: .05rem .55rem .05rem .45rem; font-size: .82rem; font-weight: 700; box-shadow: inset 0 0 0 1px var(--line-2); color: var(--mute); }
 .duties .icon { width: 1.05rem; height: 1.05rem; }
@@ -548,6 +549,20 @@ kbd { font-family: inherit; font-size: .78rem; opacity: .75; }
 .mins { display: grid; justify-items: start; min-width: 3.6rem; line-height: 1.25; }
 .mins i { height: 4px; border-radius: 2px; background: var(--live); } .mins small { font-size: .72rem; }
 .booking { border-radius: 5px; padding: 0 .4rem; font-size: .75rem; font-weight: 700; background: #ffe23d; color: #14264d; } .booking[data-red] { background: #d92f2f; color: #fff; }
+/* ההרכב למחזור הבא */
+.plan { margin-top: 1.4rem; } .plan > h2, .forecast h2 { font-size: 1.25rem; margin-bottom: .5rem; }
+.lineup { border-radius: 24px; overflow: hidden; box-shadow: var(--lift); background: radial-gradient(70% 60% at 50% 40%, var(--turf-glow), transparent), repeating-linear-gradient(0deg, var(--turf-stripe) 0 3.5rem, transparent 3.5rem 7rem), var(--turf); }
+.lineup > div { display: flex; justify-content: space-evenly; gap: .3rem; padding: .9rem .5rem .1rem; }
+.lineup > .lineup-bench { margin-top: .9rem; padding-bottom: .8rem; background: var(--dug); box-shadow: inset 0 8px 14px -8px #0006; }
+.lineup .plate small { color: #fff; } .lineup .plate [data-level="easy"] { color: #8ff5b8; } .lineup .plate :is([data-level="hard"], [data-level="barred"]) { color: #ffb9ab; }
+.plan > .swap { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .5rem; margin-top: .9rem; } .plan > .warn { margin: .5rem 0 0; }
+.forecast { margin-top: 1.4rem; background: var(--panel); border-radius: 20px; box-shadow: var(--lift); padding: 1.1rem 1.3rem; }
+.forecast h2 .named { vertical-align: middle; }
+.forecast-row { display: grid; grid-template-columns: 6.5rem 1fr 6.5rem; align-items: center; gap: .2rem .8rem; padding-top: .7rem; }
+.forecast-row > :nth-child(3) { justify-self: end; } .forecast-row .num { font-size: 1.3rem; line-height: 1; }
+.forecast-row i { height: 10px; border-radius: 5px; overflow: hidden; background: var(--rival); } .forecast-row i b { display: block; height: 100%; background: var(--mine); border-inline-end: 2px solid var(--panel); }
+.forecast-row[data-total] i { height: 16px; border-radius: 8px; } .forecast-row small { grid-column: 2; text-align: center; }
+
 /* השוואה */
 .full .compare > header { grid-template-columns: 1fr auto; margin-bottom: .5rem; } .full .compare > header .icon-btn { grid-column: 2; grid-row: 1; }
 .compare-heads { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: .6rem; align-items: start; }
@@ -745,7 +760,8 @@ dialog[open]::backdrop { opacity: 1; }
   .bench .chip { flex: 1 1 0; }
   .stage-side { margin: 1rem -.3rem 0; }
   .scorers { gap: 3rem; }
-  .hot .run, .hot .swap { padding: 0; }
+  .hot .run, .hot .swap, .plan > .swap { padding: 0; }
+  .forecast-row { grid-template-columns: 4.2rem 1fr 4.2rem; gap: .2rem .5rem; } .lineup .plate .crest { display: inline-block; } .lineup > div { gap: .1rem; padding-inline: .15rem; } .lineup .chip { flex: 0 1 25%; min-width: 0; }
   .compare .run { grid-column: auto; padding: 0; gap: .15rem; } .compare .run li { font-size: .72rem; }
   .compare-last li { grid-template-columns: 1.2rem 1fr auto; } .compare-last small:first-of-type { display: none; }
   .compare-head .shirt { width: 3.2rem; }
@@ -771,3 +787,4 @@ dialog[open]::backdrop { opacity: 1; }
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
+@media (max-width: 380px) { .lineup .plate .crest { display: none !important; } }

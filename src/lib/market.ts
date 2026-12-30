@@ -3,8 +3,8 @@ import { buildRace, buildUpdates } from "./insights";
 import { ownerMap } from "./ownership";
 import { dutiesByPlayer, dutyValue, setPieceTeams } from "./set-pieces";
 import { upcomingByTeam } from "./strength";
-import { isRisky, transferFor } from "./transfers";
-import type { Market, Pos, RawBundle, RawElement, Recommendation } from "./types";
+import { isRisky, loanedFrom, transferFor } from "./transfers";
+import type { Market, Pos, Rated, RawBundle, RawElement, Recommendation, Upcoming } from "./types";
 
 /** מתחת לזה זה מילוי ספסל, לא המלצה */
 const MIN_SCORE = 1;
@@ -21,20 +21,38 @@ export function buildMarket(raw: RawBundle, entryId: number): Market {
   const next = upcomingByTeam(bootstrap);
   const duties = dutiesByPlayer(raw);
   const teamName = new Map(bootstrap.teams.map((t) => [t.id, t.short_name]));
-  const transfers = new Map(bootstrap.elements.flatMap((e) => {
-    const t = transferFor({ name: e.web_name, fullName: `${e.first_name} ${e.second_name}`, team: teamName.get(e.team) ?? "" });
-    return t ? [[e.id, t] as const] : [];
-  }));
+  const named = (e: RawElement) => ({ name: e.web_name, fullName: `${e.first_name} ${e.second_name}`, team: teamName.get(e.team) ?? "" });
+  const transfers = new Map(bootstrap.elements.flatMap((e) => { const t = transferFor(named(e)); return t ? [[e.id, t] as const] : []; }));
+  const parents = new Map(bootstrap.elements.flatMap((e) => { const from = loanedFrom(named(e)); return from ? [[e.id, from] as const] : []; }));
+  const nextGw = raw.game.next_event;
 
-  const rate = (e: RawElement) => {
-    const form = Number(e.form);
+  /** כמה הוא טוב כשהוא משחק, בלי קשר ליריבות */
+  const base = (e: RawElement) => {
     const minutes = Math.min(1, (e.minutes ?? 0) / (games * 90));
-    const eases = (next[e.team] ?? []).slice(0, 3).map((x) => (e.element_type <= 2 ? x.easeDef : x.easeAtk));
-    const ease = eases.length ? eases.reduce((a, b) => a + b, 0) / eases.length : 0;
-    // n: לא כשיר למשחק הקרוב בלבד, למשל מושאל שלא יכול לשחק נגד הקבוצה שלו
-    const available = { a: 1, n: 0.75, d: 0.8 * ((e.chance_of_playing_next_round ?? 75) / 100) }[e.status] ?? 0;
-    const score = (0.55 * form + 0.45 * (e.total_points / games) + dutyValue(duties.get(e.id) ?? []) * minutes) * (0.6 + 0.4 * minutes) * (1 + 0.4 * ease) * available;
-    return { score, form, minutes, ease, starts: (e.starts ?? 0) / games };
+    const quality = 0.55 * Number(e.form) + 0.45 * (e.total_points / games) + dutyValue(duties.get(e.id) ?? []) * minutes;
+    return { minutes, quality: quality * (0.6 + 0.4 * minutes) };
+  };
+  const easeFor = (e: RawElement, u: Upcoming) => (e.element_type <= 2 ? u.easeDef : u.easeAtk);
+  const blocked = (e: RawElement, u: Upcoming) => parents.get(e.id) === u.opponent;
+  /** תרומה של משחק אחד: קושי, או אפס למושאל נגד הקבוצה שלו */
+  const worth = (e: RawElement, u: Upcoming) => (blocked(e, u) ? 0 : 1 + 0.4 * easeFor(e, u));
+  const doubt = (e: RawElement) => 0.8 * ((e.chance_of_playing_next_round ?? 75) / 100);
+
+  /** שלושת המשחקים הבאים, להחלטות על חילופים */
+  const rate = (e: RawElement) => {
+    const { minutes, quality } = base(e);
+    const list = (next[e.team] ?? []).slice(0, 3);
+    const mean = (pick: (u: Upcoming) => number, empty: number) => (list.length ? list.reduce((n, u) => n + pick(u), 0) / list.length : empty);
+    // n: לא כשיר למשחק הקרוב בלבד. אם זה בגלל השאלה, זה כבר נספר ב-worth
+    const available = { a: 1, n: list.some((u) => blocked(e, u)) ? 1 : 0.75, d: doubt(e) }[e.status] ?? 0;
+    return { score: quality * mean((u) => worth(e, u), 1) * available, form: Number(e.form), minutes, ease: mean((u) => easeFor(e, u), 0), starts: (e.starts ?? 0) / games };
+  };
+
+  /** רק המחזור הבא, להרכב. בלי משחק: אפס, שני משחקים: סכום. */
+  const rateNext = (e: RawElement): Rated => {
+    const available = { a: 1, d: doubt(e) }[e.status] ?? 0;
+    const list = (next[e.team] ?? []).filter((u) => u.gw === nextGw);
+    return { id: e.id, type: e.element_type as Pos, score: base(e).quality * available * list.reduce((n, u) => n + worth(e, u), 0) };
   };
 
   const recommend = (e: RawElement): Recommendation => {
@@ -48,11 +66,19 @@ export function buildMarket(raw: RawBundle, entryId: number): Market {
     if (r.ease >= 0.12) pros.push("משחקים נוחים");
     else if (r.ease <= -0.18) cons.push("משחקים קשים");
     if (e.status === "d") cons.push("בספק");
-    if (e.status === "n") cons.push("לא משחק במחזור הבא");
+    const barred = (next[e.team] ?? []).slice(0, 3).find((u) => blocked(e, u));
+    if (barred) cons.push(`לא משחק במחזור ${barred.gw}, מושאל מ-${barred.opponent}`);
+    else if (e.status === "n") cons.push("לא משחק במחזור הבא");
     const transfer = transfers.get(e.id);
     if (transfer && isRisky(transfer.stage)) cons.push("עלול לעבור קבוצה");
     return { id: e.id, type: e.element_type as Pos, score: r.score, pros, cons };
   };
+
+  const squads: Market["squads"] = {};
+  for (const e of bootstrap.elements) {
+    const entry = owner.get(e.id);
+    if (entry) (squads[entry] ??= []).push(rateNext(e));
+  }
 
   const isFree = (e: RawElement) => owner.has(e.id) && owner.get(e.id) === null;
   const active = bootstrap.elements.filter((e) => e.status !== "u");
@@ -62,6 +88,7 @@ export function buildMarket(raw: RawBundle, entryId: number): Market {
         .filter((r) => r.score >= MIN_SCORE).sort((a, b) => b.score - a.score).slice(0, PER_POSITION)),
     mine: bootstrap.elements.filter((e) => owner.get(e.id) === entryId)
       .map((e) => ({ id: e.id, type: e.element_type as Pos, score: rate(e).score })),
+    squads,
     transferIds: Object.fromEntries([...transfers].map(([id, t]) => [t.name, id])),
     updates: buildUpdates(raw, owner, transfers),
     race: buildRace(raw, owner),

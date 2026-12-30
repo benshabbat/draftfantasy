@@ -9,7 +9,8 @@ export interface SubInfo {
 
 const MIN: Record<Pos, number> = { 1: 1, 2: 3, 3: 2, 4: 1 };
 
-function validShape(types: Pos[]): boolean {
+/** לפחות 3 מגנים, 2 קשרים וחלוץ, ושוער אחד בדיוק */
+export function validShape(types: Pos[]): boolean {
   return ([1, 2, 3, 4] as Pos[]).every((t) => types.filter((x) => x === t).length >= MIN[t]) &&
     types.filter((t) => t === 1).length === 1;
 }
