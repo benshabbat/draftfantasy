@@ -9,6 +9,7 @@ import { FixtureStrip } from "@/components/matches/Fixtures";
 import { LiveFeed } from "@/components/matches/Timeline";
 import { Tabs } from "@/components/shared/Tabs";
 import { LatestNews } from "@/components/transfers/News";
+import { NewSignings } from "@/components/transfers/Signings";
 import { UpdateList } from "@/components/transfers/Updates";
 import { NextStep } from "./NextStep";
 
@@ -19,6 +20,7 @@ export function HomeView() {
   return (
     <div className="stage">
       <div className="stage-main">
+        <NewSignings />
         <NextStep />
         <FixtureStrip />
         {mine ? <DuelPitch duel={mine} /> : <p className="empty">אין לך עימות במחזור הזה.</p>}

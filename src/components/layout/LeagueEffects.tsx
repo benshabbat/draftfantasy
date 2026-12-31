@@ -2,6 +2,8 @@
 
 import { useEffect } from "react";
 import { changeTitle } from "@/lib/league/changes";
+import { unseen } from "@/lib/transfers/signings";
+import type { Signing } from "@/lib/types";
 import { useLeague, useLeagueApi } from "@/stores/league-provider";
 import { settingsStore } from "@/stores/settings-store";
 
@@ -66,18 +68,39 @@ export function LeagueEffects() {
       store.subscribe((s, prev) => {
         if (s.changes === prev.changes || document.visibilityState === "visible") return;
         const { notify, watch } = settingsStore.getState();
-        if (!notify || typeof Notification === "undefined" || Notification.permission !== "granted") return;
+        if (!notify || !canNotify()) return;
         const fresh = s.changes.slice(0, s.changes.findIndex((c) => c === prev.changes[0]) >>> 0);
         for (const c of fresh.filter((x) => x.tone === "mine" || x.tone === "rival" || watch.includes(x.playerId)).slice(0, 3)) {
-          try {
-            new Notification(changeTitle(c), { body: c.points === null ? c.detail : `${c.detail}, ${c.points} נקודות במחזור`, tag: c.id });
-          } catch {
-            // בחלק מהטלפונים אי אפשר ליצור התראה מתוך הדף
-          }
+          send(changeTitle(c), c.points === null ? c.detail : `${c.detail}, ${c.points} נקודות במחזור`, c.id);
         }
       }),
     [store],
   );
 
+  // חתימה חדשה: התראה אחת לכל אחת, גם כשהאתר פתוח ברקע
+  useEffect(
+    () =>
+      store.subscribe((s, prev) => {
+        const { notify, loaded, signingsSeen, signingsTold } = settingsStore.getState();
+        if (!s.news || s.news === prev.news || !loaded || !notify || document.visibilityState === "visible" || !canNotify()) return;
+        const fresh = unseen(s.news.signings, [...signingsSeen, ...signingsTold]);
+        if (!fresh.length) return;
+        settingsStore.setState({ signingsTold: [...signingsTold, ...fresh.map((x) => x.key)].slice(-400) });
+        const line = (x: Signing) => `${x.name} ל-${x.to}${x.official ? "" : ", לפי הכותרות"}`;
+        if (fresh.length > 3) send(`${fresh.length} חתימות חדשות`, fresh.map(line).join("\n"), "signings");
+        else for (const x of fresh) send(`חתימה: ${x.name}`, line(x), x.key);
+      }),
+    [store],
+  );
+
   return null;
+}
+
+const canNotify = () => typeof Notification !== "undefined" && Notification.permission === "granted";
+function send(title: string, body: string, tag: string) {
+  try {
+    new Notification(title, { body, tag });
+  } catch {
+    // בחלק מהטלפונים אי אפשר ליצור התראה מתוך הדף
+  }
 }

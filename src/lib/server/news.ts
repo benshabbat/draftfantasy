@@ -6,8 +6,9 @@ import { demoNews } from "@/lib/demo/demo";
 import { ownerMap } from "@/lib/league/ownership";
 import { createMatcher } from "@/lib/match/match-players";
 import { fold } from "@/lib/text";
-import { clubsIn, isPremier, namesIn } from "@/lib/transfers/headlines";
+import { clubsIn, isDone, isPremier, namesIn } from "@/lib/transfers/headlines";
 import { liveTransfers } from "@/lib/transfers/live-transfers";
+import { findSignings } from "@/lib/transfers/signings";
 import type { NewsItem, NewsState, Outsider, PlayerIdentity, Pos, RawBootstrap } from "@/lib/types";
 import { getNameIndex } from "./fpl";
 import { cached } from "./http";
@@ -92,7 +93,9 @@ const MAX_LOOKUPS = 30;
 /** מי בכותרות עוד לא ב-FPL. רק כשקבוצה מהליגה מוזכרת, או כש-ESPN תייג אותו. */
 async function findOutsiders(items: (NewsItem & Pick<FeedItem, "tags">)[]): Promise<Map<string, Outsider>> {
   const byItem = items.filter((i) => !i.players.length).map((i) => ({ id: i.id, names: i.tags?.length ? i.tags : clubsIn(i.title).some((c) => isPremier(c.team)) ? namesIn(i.title) : [] }));
-  const names = [...new Set(byItem.flatMap((i) => i.names))].slice(0, MAX_LOOKUPS);
+  const titles = new Map(items.map((i) => [i.id, i.title]));
+  // מי שאולי כבר חתם נבדק ראשון
+  const names = [...new Set(byItem.sort((a, b) => Number(isDone(titles.get(b.id)!)) - Number(isDone(titles.get(a.id)!))).flatMap((i) => i.names))].slice(0, MAX_LOOKUPS);
   const found = new Map<string, Outsider>();
   await Promise.all(names.map(async (n) => { const o = await lookup(n).catch(() => null); if (o) found.set(n, o); }));
   return new Map(byItem.flatMap((i) => { const o = i.names.map((n) => found.get(n)).filter((x) => x !== undefined); return o.length === 1 ? [[i.id, o[0]!] as const] : []; }));
@@ -133,12 +136,13 @@ export async function getNews(): Promise<NewsState> {
   const list = items
     .filter((i) => !seen.has(i.url) && seen.add(i.url))
     .sort((a, b) => (b.at ?? "").localeCompare(a.at ?? ""))
-    // מספיק לשלושה ימים, כי לפיהם נספר מי חם במעקב
-    .slice(0, 150)
+    // מספיק לשלושה ימים, כי לפיהם נספר מי חם במעקב. כותרת על חתימה לא נופלת גם ביום עמוס.
+    .filter((x, i) => i < 150 || isDone(x.title))
     .map((i) => ({ ...i, players: match(i.title).map((id) => ({ ...players.get(id)!, ownerId: owners.get(id) ?? null })) }));
   const outsiders = DEMO ? new Map<string, Outsider>() : await findOutsiders(list);
   const done = list.map(({ tags: _, ...i }): NewsItem => { const o = outsiders.get(i.id); return o ? { ...i, names: [o] } : i; });
-  return { failed, updatedAt: new Date().toISOString(), items: done, transfers: liveTransfers(done, base, Date.now()) };
+  const transfers = liveTransfers(done, base, Date.now());
+  return { failed, updatedAt: new Date().toISOString(), items: done, transfers, signings: findSignings(done, base, transfers) };
 }
 
 /** השוק לא מחכה לאתרי החדשות: אם הם איטיים, משתמשים ברשימה שנחקרה */

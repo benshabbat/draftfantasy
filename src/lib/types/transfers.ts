@@ -63,9 +63,27 @@ export interface NewsItem {
   names?: Outsider[];
 }
 
+/** מי שחתם בקבוצה מהליגה בחלון הזה */
+export interface Signing {
+  /** קבוע לאותה חתימה, כדי לדעת מה כבר ראיתי. אישור ב-FPL אחרי כותרת הוא חדשה בפני עצמה. */
+  key: string;
+  id: number | null;
+  name: string;
+  from: string | null;
+  to: string;
+  type: Pos | null;
+  /** FPL כבר מציג אותו בקבוצה החדשה */
+  official: boolean;
+  /** הופיע ב-FPL בלי אף דיווח, כנראה מהנוער */
+  unsure: boolean;
+  at: string | null;
+  source?: Source & { title?: string };
+}
+
 export interface NewsState {
   items: NewsItem[];
   transfers: LiveTransfer[];
+  signings: Signing[];
   failed: string[];
   updatedAt: string;
 }

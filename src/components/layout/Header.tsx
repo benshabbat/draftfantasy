@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState, ViewTransition } from "react";
 import { fmtClock } from "@/lib/format";
 import { newMoves } from "@/lib/league/moves";
+import { unseen } from "@/lib/transfers/signings";
 import { useLeague } from "@/stores/league-provider";
 import { settingsStore, useSettings } from "@/stores/settings-store";
 import { MiniScore } from "@/components/duel/Score";
@@ -59,10 +60,13 @@ export function Header() {
   );
 }
 
-/** כמה עדכונים נוספו מאז הביקור האחרון בעמוד המעברים. חילופים נספרים בעמוד שלהם. */
+/** כמה חתימות לא ראיתי, וכמה עדכונים נוספו מאז הביקור האחרון בעמוד המעברים. חילופים נספרים בעמוד שלהם. */
 function NewUpdates() {
   const seenAt = useSettings((s) => s.seenAt);
-  const count = useLeague((s) => (seenAt ? s.market?.updates.filter((u) => u.kind !== "claim" && u.at !== null && u.at > seenAt).length ?? 0 : 0));
+  const told = useSettings((s) => s.signingsSeen);
+  const loaded = useSettings((s) => s.loaded);
+  const signed = useLeague((s) => (loaded ? unseen(s.news?.signings ?? [], told).length : 0));
+  const count = signed + useLeague((s) => (seenAt ? s.market?.updates.filter((u) => u.kind !== "claim" && u.kind !== "new" && u.at !== null && u.at > seenAt).length ?? 0 : 0));
   return count > 0 ? <b className="badge" aria-label={`${count} עדכונים חדשים`}>{count}</b> : null;
 }
 
@@ -102,6 +106,6 @@ function NotifyButton() {
     setAvailable(perm !== "denied");
     setNotify(perm === "granted");
   };
-  const label = on ? "כיבוי התראות" : "הפעלת התראות על שערים";
+  const label = on ? "כיבוי התראות" : "הפעלת התראות על שערים וחתימות";
   return <button className="icon-btn" aria-pressed={on} aria-label={label} title={label} onClick={() => void toggle()}><Icon name="bell" filled={on} /></button>;
 }

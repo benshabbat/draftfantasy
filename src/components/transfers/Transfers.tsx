@@ -18,10 +18,11 @@ import { PlayerName } from "@/components/shared/PlayerIcon";
 import { PosTag } from "@/components/shared/PosTag";
 import { Segmented, Sources } from "@/components/shared/ui";
 import { NewsBoard } from "./News";
+import { SigningList } from "./Signings";
 import { UpdateList } from "./Updates";
 
-type View = "updates" | "tracker" | "news";
-const VIEWS: { id: View; label: string }[] = [{ id: "updates", label: "עדכונים" }, { id: "tracker", label: "מעקב מעברים" }, { id: "news", label: "כותרות" }];
+type View = "signings" | "updates" | "tracker" | "news";
+const VIEWS: { id: View; label: string }[] = [{ id: "signings", label: "חתימות" }, { id: "updates", label: "עדכונים" }, { id: "tracker", label: "מעקב מעברים" }, { id: "news", label: "כותרות" }];
 const SIGNAL_NAME: Record<NonNullable<Signal>, string> = { closing: "הכותרת מדברת על סגירה", blocked: "הכותרת מדברת על עצירה" };
 
 export function TransfersView() {
@@ -30,6 +31,8 @@ export function TransfersView() {
   const setFilter = useSettings((s) => s.setFilter);
   const loaded = useSettings((s) => s.loaded);
   const markSeen = useSettings((s) => s.markSeen);
+  // הקישור ממסך הבית פותח ישר את החתימות
+  useEffect(() => { if (location.hash === "#signings") setView("signings"); }, []);
   const ready = useLeague((s) => s.market !== null);
   useEffect(() => { if (loaded && ready) markSeen(); }, [loaded, ready, markSeen]);
 
@@ -39,8 +42,9 @@ export function TransfersView() {
         <h1>מעברים ועדכונים</h1>
         <div className="toolbar">
           <Segmented label="תצוגה" options={VIEWS} value={view} onChange={setView} />
-          <Segmented<Filter> label="של מי" options={FILTERS} value={filter} onChange={setFilter} />
+          {view !== "signings" && <Segmented<Filter> label="של מי" options={FILTERS} value={filter} onChange={setFilter} />}
         </div>
+        {view === "signings" && <div className="panel"><SigningList /></div>}
         {view === "updates" && <div className="panel"><UpdateList filter={filter} /></div>}
         {view === "tracker" && <Tracker filter={filter} />}
         {view === "news" && <div className="panel"><NewsBoard filter={filter} /></div>}

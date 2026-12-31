@@ -68,3 +68,14 @@
 .race [data-me] > b, .race [data-me] p bdi { color: var(--mine); }
 .race p { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .5rem; font-weight: 500; }
 .race small { display: flex; flex-wrap: wrap; align-items: center; gap: .15rem .6rem; margin-top: .25rem; }
+/* חתימות */
+.signings li > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: .3rem .8rem; }
+.signings li strong { display: flex; flex-wrap: wrap; align-items: center; gap: .1rem .4rem; }
+.signings li .link { display: inline; width: auto; color: inherit; font-weight: inherit; }
+.signings .route { grid-area: 2 / 1; }
+.signings .feed-kind { grid-area: 1 / 2 / 3; display: grid; line-height: 1.35; }
+.signings li p { margin-inline-start: 0; display: flex; flex-wrap: wrap; gap: .1rem .8rem; }
+.signings li p .icon { width: 1em; height: 1em; margin-inline-end: .3rem; vertical-align: -.1em; }
+.signed-names { display: flex; flex-wrap: wrap; gap: .2rem 1rem; margin-top: .2rem; }
+.signed-names li { display: flex; align-items: center; gap: .35rem; font-weight: 500; }
+.signed-names small { color: var(--mute); }

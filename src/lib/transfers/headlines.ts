@@ -46,6 +46,17 @@ export function readStage(title: string): Stage | null {
   return STAGES.find(([, re]) => re.test(text))?.[0] ?? null;
 }
 
+/** "Chelsea sign X", "X joins Spurs on loan". לא "want to sign" ולא שאלה. */
+const SIGNED = /(?<!\b(?:to|could|should|would|will|may|might|can|must|not|if|of|before|after|or) )\b(?:signs?|signed|joins?|joined|seals?|sealed|announces?|announced|completes?|completed)\b/;
+/** דברים אחרים שחותמים עליהם, ומעברים ישנים */
+const NOT_SIGNED = /\b(?:signed off|signs? (?:of|that|up)\b|sponsor|kit deal|race|battle|chase|hunt|queue|joined by|join forces|fail(?:s|ed)?|(?:set|close|hop(?:e|es|ing)|wants?|looking|keen|ready|poised|plan(?:s|ning)?) to|ever signed|agent|coach|manager|head of|director|women)\b/;
+/** כותרת שמדווחת שחתימה נסגרה, גם אם היא היחידה */
+export function isDone(title: string): boolean {
+  const text = fold(title); const stage = readStage(title);
+  if (/\?/.test(title) || stage === "stays" || stage === "unlikely" || NOT_SIGNED.test(text)) return false;
+  return stage === "agreed" || SIGNED.test(text);
+}
+
 const NAME = /(?<![\p{L}\p{N}])\p{Lu}\p{Ll}[\p{L}'’-]*(?:\s+(?:(?:de|da|dos|van|der|den|el|al)\s+)?\p{Lu}\p{Ll}[\p{L}'’-]*){1,2}(?![\p{L}\p{N}])/gu;
 /** מילים שפותחות כותרת באות גדולה, או שהן לא שם של שחקן */
 const NOT_NAME = /^(?:papers|transfer|transfers|january|premier|league|champions|exclusive|sources?|report|reports|why|how|the|every|latest|live|star|summer|world|cup|la|liga|serie|sky|sports?|fabrizio|romano|deadline|day|done|deal|new|gossip|paper|talk|centre|center|boxing|christmas|monday|tuesday|wednesday|thursday|friday|saturday|sunday|sell|buy|sign|watch|inside|meet|who|what|when|where|should|would|does|did|has|have|man|report|and|but|could|will|can|is|are|as|if|not|ex)$/;

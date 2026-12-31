@@ -22,6 +22,9 @@ interface Settings {
   movesSeen: number | null;
   movesBefore: number | null;
   movesAt: number;
+  /** חתימות ינואר שכבר ראיתי, ומה שכבר נשלחה עליו התראה */
+  signingsSeen: string[];
+  signingsTold: string[];
   theme: ThemeId;
   /** ההעדפות כבר נקראו מהדפדפן */
   loaded: boolean;
@@ -32,6 +35,7 @@ interface Settings {
   setFilter: (f: Filter) => void;
   markSeen: () => void;
   markMoves: (last: number) => void;
+  markSignings: (keys: string[]) => void;
 }
 
 const toggle = (list: number[], id: number) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
@@ -49,6 +53,8 @@ export const settingsStore = createStore<Settings>()(
       movesSeen: null,
       movesBefore: null,
       movesAt: 0,
+      signingsSeen: [],
+      signingsTold: [],
       theme: DEFAULT_THEME,
       loaded: false,
       setTheme: (theme) => set({ theme }),
@@ -61,6 +67,7 @@ export const settingsStore = createStore<Settings>()(
         const sameVisit = s.seenAt !== null && now - Date.parse(s.seenAt) < VISIT_MS;
         return { seenAt: new Date(now).toISOString(), newSince: sameVisit ? s.newSince : s.seenAt };
       }),
+      markSignings: (keys) => set((s) => (keys.every((k) => s.signingsSeen.includes(k)) ? s : { signingsSeen: [...new Set([...s.signingsSeen, ...keys])].slice(-400) })),
       markMoves: (last) => set((s) => {
         const now = Date.now();
         return { movesAt: now, movesSeen: last, movesBefore: now - s.movesAt < VISIT_MS ? s.movesBefore : s.movesSeen };
@@ -71,8 +78,8 @@ export const settingsStore = createStore<Settings>()(
       version: 1,
       storage: createJSONStorage(() => localStorage),
       skipHydration: true,
-      partialize: ({ watch, keep, notify, filter, seenAt, newSince, movesSeen, movesBefore, movesAt, theme }) =>
-        ({ watch, keep, notify, filter, seenAt, newSince, movesSeen, movesBefore, movesAt, theme }),
+      partialize: ({ watch, keep, notify, filter, seenAt, newSince, movesSeen, movesBefore, movesAt, signingsSeen, signingsTold, theme }) =>
+        ({ watch, keep, notify, filter, seenAt, newSince, movesSeen, movesBefore, movesAt, signingsSeen, signingsTold, theme }),
       onRehydrateStorage: () => () => settingsStore.setState({ loaded: true }),
     },
   ),
