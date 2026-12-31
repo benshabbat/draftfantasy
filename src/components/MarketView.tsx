@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { canPlay } from "@/lib/availability";
 import { fmtDay, fmtTime } from "@/lib/format";
 import { hotPicks, replacementFor, type HotPick } from "@/lib/market";
@@ -30,6 +30,8 @@ export function MarketView() {
   const next = useLive((d) => d.next);
   const now = useLive((d) => d.updatedAt);
   const [view, setView] = useState<"picks" | "round" | "lineup" | "set">("round");
+  // הקישור ממסך הבית יכול לפתוח ישר את ההרכב
+  useEffect(() => { if (location.hash === "#lineup") setView("lineup"); }, []);
 
   return (
     <div className="split">

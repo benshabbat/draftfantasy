@@ -150,12 +150,12 @@ kbd { font-family: inherit; font-size: .78rem; opacity: .75; }
 .ghost, .solid { border-radius: 99px; padding: .45rem 1.1rem; font-weight: 500; transition: background .2s; }
 .ghost { border: 1px solid var(--line-2); }
 .ghost:hover { background: var(--raise); }
-.solid { background: var(--text); color: var(--bg); font-weight: 700; }
+.solid { background: var(--text); color: var(--bg); font-weight: 700; } a.solid { text-decoration: none; }
 .segmented { box-shadow: var(--lift); display: inline-flex; flex-wrap: wrap; gap: .15rem; background: var(--panel); border-radius: 99px; padding: .25rem; }
 .segmented + .segmented { display: flex; width: fit-content; margin-top: .8rem; } .toolbar > .segmented { margin-top: 0; }
 .segmented button { padding: .35rem 1rem; border-radius: 99px; color: var(--mute); font-weight: 500; transition: background .2s, color .2s; }
 .segmented button:hover { color: var(--text); }
-.segmented [aria-pressed="true"] { background: var(--raise); color: var(--text); }
+.segmented [aria-pressed="true"] { background: var(--raise); color: var(--text); font-weight: 700; }
 
 /* ---------- מבנה: במה וסרגל צד ---------- */
 .stage { display: grid; grid-template-columns: minmax(0, 1fr) 23.5rem; gap: 1.5rem; align-items: start; }
@@ -801,6 +801,25 @@ dialog[open]::backdrop { opacity: 1; }
 .search li > span:last-child { color: var(--tone, var(--mute)); font-weight: 500; }
 .search .empty { padding: 1.1rem 1.2rem 1.3rem; }
 
+/* ---------- מה הלאה, במסך הבית אחרי שהמחזור נגמר ---------- */
+.next-step { display: flex; align-items: center; justify-content: space-between; gap: .8rem 1.2rem; margin-bottom: .8rem; padding: .8rem 1.1rem; background: var(--panel); border-radius: 20px; box-shadow: var(--lift); }
+.next-step > div { min-width: 0; }
+.next-step h2 { display: flex; flex-wrap: wrap; align-items: center; gap: .1rem .4rem; }
+.next-step p { margin-top: .15rem; color: var(--mute); font-size: .95rem; }
+.next-step p b { color: var(--mine); } .next-step small { white-space: nowrap; }
+.next-step .solid { flex: none; white-space: nowrap; padding-block: .6rem; }
+
+/* ---------- שורות נגללות: הקצה מתעמעם כשיש עוד תוכן לצד הזה ---------- */
+@supports (animation-timeline: scroll(self inline)) {
+  .segmented, .strip, .picker .duels { animation: edges linear both; animation-timeline: scroll(self inline); }
+}
+/* המסכה בתוך האנימציה: שורה שלא גולשת לא מקבלת אותה, והצל שלה לא נחתך */
+@keyframes edges {
+  0%, 1% { mask-image: linear-gradient(to left, #000 calc(100% - 3rem), transparent); }
+  2%, 98% { mask-image: linear-gradient(to left, transparent, #000 3rem, #000 calc(100% - 3rem), transparent); }
+  99%, 100% { mask-image: linear-gradient(to left, transparent, #000 3rem); }
+}
+
 /* ---------- הודעות קופצות ---------- */
 .toasts { position: fixed; z-index: 20; bottom: 1.5rem; inset-inline-start: 1.5rem; display: grid; gap: .5rem; width: min(20rem, calc(100vw - 2rem)); }
 .toast { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .9rem; background: var(--tone); color: var(--ink); border-radius: 16px; padding: .7rem 1.1rem; box-shadow: 0 12px 32px var(--shade); animation: rise .45s var(--ease); }
@@ -856,7 +875,7 @@ dialog[open]::backdrop { opacity: 1; }
   .stage-side { position: static; height: auto; min-height: 0; }
   .tab-body { overflow: visible; }
   .picker .duels { display: flex; overflow-x: auto; scrollbar-width: none; margin-inline: -.8rem; padding-inline: .8rem; }
-  .picker li { flex: 0 0 11.5rem; }
+  .picker { margin-top: .8rem; } .picker .duels { padding-block: 2px .5rem; } .picker li { flex: 0 0 13rem; }
 }
 /* בטלפון: ניווט למטה, המגרש עומד לאורך, היריב למעלה ואני למטה */
 @media (max-width: 760px) {
@@ -897,10 +916,12 @@ dialog[open]::backdrop { opacity: 1; }
   .plate { padding-inline: .35rem; }
   .plate strong { font-size: .76rem; }
   .plate .crest { display: none; }
-  .chip-shirt .pos { font-size: .62rem; padding: 0 .24rem; inset-inline-end: -.95rem; }
+  .chip-shirt .pos { font-size: .68rem; padding: 0 .24rem; inset-inline-end: -1.05rem; }
   .team-head .mbadge { display: none; }
   .team-head h2 .named { gap: .3rem; }
-  .plate small { font-size: .68rem; }
+  .plate small { font-size: .75rem; }
+  .mini { min-width: 0; } .mini small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .next-step { padding: .75rem .9rem; } .next-step p small { display: block; }
   .benches { grid-template-columns: minmax(0, 1fr); padding-inline: .5rem; }
   .bench[data-side="rival"] h3 { text-align: start; }
   .bench .chip { flex: 1 1 0; }
@@ -922,6 +943,9 @@ dialog[open]::backdrop { opacity: 1; }
   .claims p > b { flex-basis: 100%; }
   .claims li:has(.in) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .6rem; } .claims li:has(.in) > small { align-content: flex-start; justify-content: flex-end; max-width: 7.5rem; text-align: end; }
   .run { grid-column: 1 / -1; padding: 0 1rem; } .run li { flex: 1; }
+  /* משחק אחד בלבד: תגית קטנה בשורה, לא פס על כל הרוחב */
+  .pick .run:has(> :only-child) { padding-top: .5rem; } .pick .run > :only-child { flex: none; width: auto; display: flex; align-items: center; gap: .35rem; padding: .2rem .7rem; }
+  .matches-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .swap { grid-column: 1 / -1; padding: .2rem 1rem 0; }
   .segmented { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
   .segmented button { white-space: nowrap; min-height: 2.4rem; }
@@ -938,7 +962,7 @@ dialog[open]::backdrop { opacity: 1; }
 /* אצבע צריכה יותר מקום מעכבר */
 @media (pointer: coarse) {
   .owned button { min-height: 2.4rem; } .owned { gap: .45rem; }
-  .claims button { padding-block: .25rem; }
+  .claims button { padding-block: .45rem; margin-block: -.2rem; } .updates a, .news a { padding-block: .6rem; }
   .match summary, .round summary { padding-block: .5rem; }
   .icon-btn, .search-btn { min-width: 2.75rem; min-height: 2.75rem; }
   .status { min-height: 2.75rem; } [role="tab"] { min-height: 2.5rem; }

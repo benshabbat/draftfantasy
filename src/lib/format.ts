@@ -19,6 +19,17 @@ export function fmtAgo(iso: string, now = Date.now()): string {
   return d === 1 ? "אתמול" : d === 2 ? "לפני יומיים" : `לפני ${d} ימים`;
 }
 
+/** כמה זמן נשאר, או null כשהמועד עבר */
+export function fmtIn(iso: string, now = Date.now()): string | null {
+  const m = Math.floor((Date.parse(iso) - now) / 60_000);
+  if (!(m >= 0)) return null;
+  if (m < 60) return m <= 1 ? "עוד דקה" : `עוד ${m} דקות`;
+  const h = Math.floor(m / 60);
+  if (h < 48) return h === 1 ? "עוד שעה" : h === 2 ? "עוד שעתיים" : `עוד ${h} שעות`;
+  const d = Math.floor(h / 24);
+  return d === 2 ? "עוד יומיים" : `עוד ${d} ימים`;
+}
+
 export const POS_NAME = { 1: "שוער", 2: "מגן", 3: "קשר", 4: "חלוץ" } as const;
 
 export const XI_NAME = { start: "פותח", bench: "בספסל", out: "לא בסגל" } as const;

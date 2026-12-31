@@ -28,6 +28,7 @@ function reasonOf(text: string): string | null {
   if (t.includes("illness") || t.startsWith("ill")) return "מחלה";
   if (t.includes("suspend")) return "מושעה";
   if (t.includes("lack of match fitness")) return "חוסר כושר משחק";
+  if (t.startsWith("unspecified injury")) return "פציעה, לא פורסם איזו";
   const part = t.match(/^([a-z]+) (injury|problem|strain)/)?.[1];
   return part ? (PARTS[part] ? `פציעה ${PARTS[part]}` : null) : null;
 }

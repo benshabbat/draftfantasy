@@ -39,7 +39,7 @@ export function PlayerChip({ slot, side, order = 0 }: { slot: Slot; side: "mine"
         <strong dir="ltr">{p.name}</strong>
         <small>
           {flag ?? (xi && p.kickoff ? <><b>{XI_NAME[xi]}</b> {fmtTime(p.kickoff)}</> : p.phase === "pre" && p.kickoff ? <><Crest team={p.opponent} /><bdi>{p.opponent}</bdi> {fmtTime(p.kickoff)}</>
-            : p.phase === "live" ? <bdi>{p.minutes}′</bdi> : p.phase === "none" ? "לא משחק" : <>סיים, <bdi>{p.minutes}′</bdi></>)}
+            : p.phase === "none" ? "לא משחק" : <bdi>{p.minutes}′</bdi>)}
         </small>
       </span>
     </button>

@@ -6,6 +6,7 @@ import { BenchOrder } from "./BenchOrder";
 import { DuelPitch } from "./DuelPitch";
 import { FixtureStrip } from "./Fixtures";
 import { LatestNews } from "./News";
+import { NextStep } from "./NextStep";
 import { Changes, DuelList, NextUp, Stakes, TopScorers, Watching } from "./Panels";
 import { Tabs } from "./Tabs";
 import { LiveFeed } from "./Timeline";
@@ -18,6 +19,7 @@ export function HomeView() {
   return (
     <div className="stage">
       <div className="stage-main">
+        <NextStep />
         <FixtureStrip />
         {mine ? <DuelPitch duel={mine} /> : <p className="empty">אין לך עימות במחזור הזה.</p>}
       </div>

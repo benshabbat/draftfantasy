@@ -11,6 +11,7 @@ describe("הודעות הכשירות של FPL", () => {
     ["Thigh injury - Expected back 2 Jan", "פציעה בירך, צפוי לחזור ב-2.1", "2.1"],
     ["Achilles injury - Unknown return date", "פציעה בגיד אכילס, לא ידוע מתי יחזור", null],
     ["Knock - 75% chance of playing", "חבלה, 75% סיכוי לשחק", null],
+    ["Unspecified injury - 75% chance of playing", "פציעה, לא פורסם איזו, 75% סיכוי לשחק", null],
     ["Suspended until 10 Jan", "מושעה, צפוי לחזור ב-10.1", "10.1"],
   ])("%s", (news, text, back) => expect(readAvailability(news)).toMatchObject({ text, back, translated: true }));
   it("מעבר רשמי", () => {
