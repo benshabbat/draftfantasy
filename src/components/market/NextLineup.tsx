@@ -13,7 +13,7 @@ import { useLeague, useLive, useMyDuel, usePlayer } from "@/stores/league-provid
 import { Crest } from "@/components/shared/Crest";
 import { MarketPending } from "@/components/shared/MarketPending";
 import { ManagerName } from "@/components/shared/Owner";
-import { PlayerButton } from "@/components/shared/PlayerButton";
+import { BenchPlace, Chip } from "@/components/shared/PlayerChip";
 import { PlayerIcon, PlayerName } from "@/components/shared/PlayerIcon";
 import { PosTag } from "@/components/shared/PosTag";
 import { Notice } from "@/components/shared/text";
@@ -71,23 +71,19 @@ function Warning({ id }: { id: number }) {
   return <p className="warn"><bdi>{p.name}</bdi>: {whyOut(p)}. כדאי שהראשון בספסל יהיה מישהו שבטוח משחק.</p>;
 }
 
-function Spot({ id, gw, side, order }: { id: number; gw: number; side: SideTone; order?: number }) {
+function Spot({ id, gw, side, order = 0 }: { id: number; gw: number; side: SideTone; order?: number }) {
   const p = usePlayer(id);
   const games = useLeague((s) => (p ? s.data?.upcoming[p.teamId] : undefined))?.filter((u) => u.gw === gw) ?? [];
   if (!p) return null;
   const parent = loanedFrom(p);
   return (
-    <PlayerButton id={id} className="chip" data-side={side}>
-      <span className="chip-shirt"><PlayerIcon player={p} /><PosTag type={p.type} id={p.id} short />{order !== undefined && <em>{order}</em>}</span>
-      <span className="plate">
-        <strong dir="ltr">{p.name}</strong>
-        {games.map((u) => {
-          const { level, note } = lookOf(p.type, parent, u);
-          return <small key={u.opponent} data-level={level}><Crest team={u.opponent} /><bdi>{u.opponent}</bdi> {note}</small>;
-        })}
-        {!games.length && <small>אין משחק</small>}
-      </span>
-    </PlayerButton>
+    <Chip id={id} name={p.name} data-side={side} on={<><PlayerIcon player={p} /><PosTag type={p.type} id={p.id} short /><BenchPlace n={order} /></>}>
+      {games.map((u) => {
+        const { level, note } = lookOf(p.type, parent, u);
+        return <small key={u.opponent} data-level={level}><Crest team={u.opponent} /><bdi>{u.opponent}</bdi> {note}</small>;
+      })}
+      {!games.length && <small>אין משחק</small>}
+    </Chip>
   );
 }
 

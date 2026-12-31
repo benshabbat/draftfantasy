@@ -9,7 +9,7 @@ import { useLive, useMyDuel, useOwner, usePlayer, usePool } from "@/stores/leagu
 import { Crest } from "@/components/shared/Crest";
 import { OwnerName } from "@/components/shared/Owner";
 import { PlayerButton } from "@/components/shared/PlayerButton";
-import { Pips } from "@/components/shared/PlayerChip";
+import { Chip, Pips, Points } from "@/components/shared/PlayerChip";
 import { PlayerIcon } from "@/components/shared/PlayerIcon";
 import { Shirt } from "@/components/shared/Shirt";
 import { PitchLines } from "@/components/shared/svg";
@@ -53,20 +53,12 @@ function Spot({ p: spot, team, keeper, events }: { p: LineupPlayer; team: string
   const { owner, tone } = useOwner(p?.ownerId);
   const { off } = subMinutes(spot, events);
   const name = p?.name ?? short(spot.name);
-  const played = p !== undefined && hasStarted(p);
   return (
-    <PlayerButton id={p?.id ?? null} className="chip" data-tone={tone}
-      aria-label={`${name}${owner ? `, ${owner.isMe ? "שלי" : `של ${owner.manager}`}` : ""}${played ? `, ${p.points} נקודות` : ""}${off ? `, יצא בדקה ${off}` : ""}`}>
-      <span className="chip-shirt">
-        {p ? <PlayerIcon player={p} /> : <Shirt team={team} type={keeper ? 1 : 3} />}
-        {played && <b><bdi dir="ltr">{p.points}</bdi></b>}
-        {p && <Pips player={p} />}
-      </span>
-      <span className="plate">
-        <strong dir="ltr">{name}</strong>
-        <small>{off ? <>יצא <Min n={off} /></> : owner ? <OwnerName owner={owner} short /> : <bdi>{spot.shirt}</bdi>}</small>
-      </span>
-    </PlayerButton>
+    <Chip id={p?.id ?? null} name={name} data-tone={tone}
+      on={p ? <><PlayerIcon player={p} /><Points player={p} /><Pips player={p} /></> : <Shirt team={team} type={keeper ? 1 : 3} />}
+      aria-label={`${name}${owner ? `, ${owner.isMe ? "שלי" : `של ${owner.manager}`}` : ""}${p && hasStarted(p) ? `, ${p.points} נקודות` : ""}${off ? `, יצא בדקה ${off}` : ""}`}>
+      <small>{off ? <>יצא <Min n={off} /></> : owner ? <OwnerName owner={owner} short /> : <bdi>{spot.shirt}</bdi>}</small>
+    </Chip>
   );
 }
 

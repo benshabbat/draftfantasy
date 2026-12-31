@@ -1,6 +1,6 @@
 import { MAX_COMPARE } from "@/lib/player/compare";
 import type { PlayerDetails } from "@/lib/types";
-import { getJson } from "./http";
+import { itemLoader } from "./http";
 import type { Slice, UiSlice } from "./types";
 
 /** מצב המסך: כרטיס שחקן, השוואה, עימות נבחר */
@@ -15,10 +15,7 @@ export const uiSlice: Slice<UiSlice> = (set, get) => ({
     void get().loadDetails(playerId);
   },
   details: {},
-  loadDetails: async (id) => {
-    const fresh = await getJson<PlayerDetails>(`/api/players/${id}`).catch(() => get().details[id] ?? null);
-    set((s) => ({ details: { ...s.details, [id]: fresh } }), false, "player/details");
-  },
+  loadDetails: (id) => itemLoader(set)("details", id, "/api/players", (item: PlayerDetails) => ({ item })),
   closePlayer: () => set({ playerId: null }, false, "ui/closePlayer"),
   compare: [],
   setCompare: (ids) => {

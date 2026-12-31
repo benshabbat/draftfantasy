@@ -1,5 +1,5 @@
 import type { PlayerLive } from "@/lib/types";
-import { byId, loader } from "./http";
+import { loader, withPool } from "./http";
 import type { SearchSlice, Slice } from "./types";
 
 /** חיפוש, ומאגר כל שחקני הליגה האנגלית */
@@ -13,5 +13,5 @@ export const searchSlice: Slice<SearchSlice> = (set, get) => ({
     void get().loadPool();
   },
   closeSearch: () => set({ searchOpen: false }, false, "search/close"),
-  loadPool: () => loader(set)<PlayerLive[]>("/api/players", "poolError", (v, s) => ({ pool: { ...s.pool, ...byId(v) } })),
+  loadPool: () => loader(set)<PlayerLive[]>("/api/players", "poolError", (v, s) => withPool(s, v)),
 });

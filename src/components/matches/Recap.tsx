@@ -36,6 +36,7 @@ export function RoundRecap({ gw }: { gw: number }) {
       <Segmented<Filter> label="סינון שחקנים" options={FILTERS} value={who} onChange={setWho} />
       {!recap.over && <p className="xi-hint">המחזור עוד לא נגמר, אז הסדר יכול להשתנות.</p>}
       {recap.missing > 0 && <p className="xi-hint">{inCount(recap.missing, "משחק אחד", "משחקים")} אין נתוני בעיטות.</p>}
+      {!rows.length && <p className="empty">אין שחקן שמתאים לסינון.</p>}
       <div className="recap-grid">
         {stars.length > 0 && (
           <Panel title="בלטו בכמה מדדים">

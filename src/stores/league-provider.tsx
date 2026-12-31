@@ -69,10 +69,14 @@ export function useSeason() {
 /** מה שנחקר על מעבר של שחקן בינואר */
 export const useTransferOf = (id: number) => useLeague((s) => s.news?.transfers.find((t) => t.id === id));
 
+/** באיזה צבע להציג שחקן לפי מי שמחזיק בו, מול היריב הזה */
+export function useToneOf(rivalId: number | null | undefined) {
+  const managers = useLeague((s) => s.data?.managers) ?? {};
+  return (ownerId: number | null | undefined) => toneOf(ownerId, managers, rivalId);
+}
 /** מי מחזיק בשחקן, ובאיזה צבע להציג את זה */
 export function useOwner(ownerId: number | null | undefined) {
-  const managers = useLeague((s) => s.data?.managers) ?? {};
-  return { owner: ownerId ? managers[ownerId] : undefined, tone: toneOf(ownerId, managers, useMyRivalId()) };
+  return { owner: useLeague((s) => (ownerId ? s.data?.managers[ownerId] : undefined)), tone: useToneOf(useMyRivalId())(ownerId) };
 }
 
 /** מה שהסינון המשותף צריך לדעת על הליגה */

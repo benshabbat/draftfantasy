@@ -11,6 +11,9 @@ import { recent, sameName, track, transferFor } from "./transfers";
 /** אחרי שבוע בלי מחקר ובלי אף כותרת, עניין כבר לא נחשב פעיל */
 const STALE = 7 * DAY;
 
+/** מי שקיבל הכי הרבה קולות, וכמה */
+const winner = <T,>(votes: Map<T, number>) => [...votes].sort((a, b) => b[1] - a[1])[0] ?? [];
+
 /** השלב שרוב הכותרות מסכימות עליו, ובשוויון האחרונה. פחות משתי כותרות לא מספיקות. */
 export function consensus(items: NewsItem[]): { stage: Stage; count: number } | null {
   const votes = new Map<Stage, number>();
@@ -18,7 +21,7 @@ export function consensus(items: NewsItem[]): { stage: Stage; count: number } | 
     const s = readStage(i.title);
     if (s) votes.set(s, (votes.get(s) ?? 0) + 1);
   }
-  const [stage, count] = [...votes].sort((a, b) => b[1] - a[1])[0] ?? [];
+  const [stage, count] = winner(votes);
   const total = sumOf([...votes.values()], (n) => n);
   if (!stage || !count || total < 2) return null;
   // כל כותרת אומרת משהו אחר: בטוח רק שיש עניין, ורק אם אף אחת לא שוללת
@@ -35,7 +38,7 @@ export function destination(items: NewsItem[], from: string, only: (team: string
     const pick = clubs.filter((c) => c.direct);
     for (const team of new Set((pick.length ? pick : clubs).map((c) => c.team))) votes.set(team, (votes.get(team) ?? 0) + (pick.length ? 2 : 1));
   }
-  const [team, n] = [...votes].sort((a, b) => b[1] - a[1])[0] ?? [];
+  const [team, n] = winner(votes);
   return team && n ? { team, votes: n } : null;
 }
 

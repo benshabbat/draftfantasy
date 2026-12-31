@@ -5,10 +5,10 @@ import { effectiveXI } from "@/lib/league/autosub";
 import { isOfficial, type SideTone } from "@/lib/league/duel";
 import { roundOver } from "@/lib/league/fixtures";
 import { MOVE_NAME } from "@/lib/league/moves";
-import { toneOf, TONES } from "@/lib/league/ownership";
+import { TONES } from "@/lib/league/ownership";
 import { pendingFor } from "@/lib/league/pending";
 import type { Duel, Side } from "@/lib/types";
-import { useLeague, useLive, useMyRivalId } from "@/stores/league-provider";
+import { useLeague, useLive, useMyRivalId, useToneOf } from "@/stores/league-provider";
 import { useSettings } from "@/stores/settings-store";
 import { ManagerName, OwnerTag } from "@/components/shared/Owner";
 import { PlayerName } from "@/components/shared/PlayerIcon";
@@ -61,13 +61,12 @@ export function TopScorers() {
 export function Changes() {
   const changes = useLeague((s) => s.changes);
   const players = useLive((d) => d.players);
-  const managers = useLive((d) => d.managers);
-  const rival = useMyRivalId();
+  const tone = useToneOf(useMyRivalId());
   if (changes.length) {
     return changes.slice(0, 12).map((c) => <PlayerRow key={`${c.id}${c.at}`} id={c.playerId} note={<>{c.label}, {c.detail}, {fmtTime(c.at)}</>} />);
   }
   // לפני שקרה משהו חדש: מי כבר כבש או בישל, קודם אצלי, אחר כך אצל היריב
-  const rank = (owner: number | null) => TONES.indexOf(toneOf(owner, managers, rival));
+  const rank = (owner: number | null) => TONES.indexOf(tone(owner));
   const rows = Object.values(players)
     .filter((p) => p.ownerId !== null && p.goals + p.assists > 0)
     .sort((a, b) => rank(a.ownerId) - rank(b.ownerId) || b.points - a.points);

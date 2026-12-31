@@ -83,11 +83,11 @@ export function LeagueEffects() {
   useEffect(
     () =>
       store.subscribe((s, prev) => {
-        const { notify, loaded, signingsSeen, signingsTold } = settingsStore.getState();
+        const { notify, loaded, signingsSeen, signingsTold, markTold } = settingsStore.getState();
         if (!s.news || s.news === prev.news || !loaded || !notify || document.visibilityState === "visible" || !canNotify()) return;
         const fresh = unseen(s.news.signings, [...signingsSeen, ...signingsTold]);
         if (!fresh.length) return;
-        settingsStore.setState({ signingsTold: [...signingsTold, ...fresh.map((x) => x.key)].slice(-400) });
+        markTold(fresh.map((x) => x.key));
         const line = (x: Signing) => `${x.name} ל-${x.to}${x.official ? "" : ", לפי הכותרות"}`;
         if (fresh.length > 3) send(`${fresh.length} חתימות חדשות`, fresh.map(line).join("\n"), "signings");
         else for (const x of fresh) send(`חתימה: ${x.name}`, line(x), x.key);

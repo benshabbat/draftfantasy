@@ -3,10 +3,9 @@
 import { useState, type ReactNode } from "react";
 import { counts, signed } from "@/lib/format";
 import { clubAt } from "@/lib/league/fixtures";
-import { toneOf } from "@/lib/league/ownership";
 import { eventPoints, extraAssists, isGoal } from "@/lib/match/timeline";
 import type { Fixture, TimelineEvent, TimelineWho } from "@/lib/types";
-import { useLeague, useLive, useMyRivalId, useOwner, usePlayer } from "@/stores/league-provider";
+import { useLeague, useLive, useMyRivalId, useOwner, usePlayer, useToneOf } from "@/stores/league-provider";
 import { Crest } from "@/components/shared/Crest";
 import { useSteps } from "@/components/shared/hooks";
 import { Icon } from "@/components/shared/icons";
@@ -98,8 +97,7 @@ const STEP = 8;
 export function LiveFeed({ start = "all", step = STEP }: { start?: Scope; step?: number }) {
   const fixtures = useLive((d) => d.fixtures);
   const players = useLive((d) => d.players);
-  const managers = useLive((d) => d.managers);
-  const rival = useMyRivalId();
+  const tone = useToneOf(useMyRivalId());
   const timelines = useLeague((s) => s.timelines);
   const [scope, setScope] = useState<Scope>(start);
   const [shown, more] = useSteps(step, scope);
@@ -107,7 +105,7 @@ export function LiveFeed({ start = "all", step = STEP }: { start?: Scope; step?:
   const wanted = (e: TimelineEvent) => scope === "all" || [e.who, e.other].some((w) => {
     const owner = w && w.id !== null ? players[w.id]?.ownerId : null;
     if (!owner) return false;
-    return scope === "league" || ["mine", "rival"].includes(toneOf(owner, managers, rival));
+    return scope === "league" || ["mine", "rival"].includes(tone(owner));
   });
   const list = fixtures.flatMap((f) => (timelines[f.id] ?? []).map((e, i) => ({ f, e, i })))
     .filter(({ e }) => wanted(e))

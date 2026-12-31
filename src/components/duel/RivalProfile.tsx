@@ -11,7 +11,7 @@ import { Threats } from "@/components/market/RoundPlan";
 import { TeamName } from "@/components/shared/Crest";
 import { MarketPending } from "@/components/shared/MarketPending";
 import { ManagerName } from "@/components/shared/Owner";
-import { PlayerLink } from "@/components/shared/PlayerIcon";
+import { PlayerLink, PlayerNames } from "@/components/shared/PlayerIcon";
 import { Fact } from "@/components/shared/text";
 import { Panel } from "@/components/shared/ui";
 
@@ -66,9 +66,9 @@ export function RivalProfileView() {
         </Panel>
         <Panel title="איפה אפשר לפגוע בו">
           {r.needs.length > 0 && <p>כמעט אין לו כשירים ב: {r.needs.map((n) => POS_NAME[n]).join(", ")}.</p>}
-          <Names label="לא כשירים" ids={r.out} />
-          <Names label="בספק" ids={r.doubt} />
-          <Names label="משחק קשה במחזור הבא" ids={r.hard} />
+          <PlayerNames label="לא כשירים" ids={r.out} />
+          <PlayerNames label="בספק" ids={r.doubt} />
+          <PlayerNames label="משחק קשה במחזור הבא" ids={r.hard} />
           {!r.needs.length && !r.out.length && !r.doubt.length && !r.hard.length && <p>כל הסגל כשיר, ואין לו משחקים קשים במחזור הבא.</p>}
         </Panel>
         {r.threats.length > 0 && <Panel title="ממי להיזהר"><Threats list={r.threats} games={market.byRound.find((x) => x.gw === gw)?.games ?? {}} /></Panel>}
@@ -77,7 +77,7 @@ export function RivalProfileView() {
             <ul>{r.clashes.map((c) => (
               <li key={c.hisTeam}>
                 <p className="route"><TeamName team={c.myTeam} /><i>נגד</i><TeamName team={c.hisTeam} /></p>
-                <Names label="שלך" ids={c.mine} /><Names label="שלו" ids={c.his} />
+                <PlayerNames label="שלך" ids={c.mine} /><PlayerNames label="שלו" ids={c.his} />
               </li>
             ))}</ul>
           </Panel>
@@ -93,5 +93,3 @@ export function RivalProfileView() {
     </div>
   );
 }
-
-const Names = ({ label, ids }: { label: string; ids: number[] }) => ids.length > 0 && <p className="swap">{label}: {ids.map((id) => <PlayerLink key={id} id={id} />)}</p>;

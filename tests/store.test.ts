@@ -77,6 +77,41 @@ describe("league store", () => {
   });
 });
 
+describe("מה שנטען לפי דרישה", () => {
+  afterEach(() => vi.unstubAllGlobals());
+  const extra = Object.values(snap().players).slice(0, 2);
+
+  it("שחקנים שמגיעים עם מחזור נכנסים למאגר, בלי למחוק את מי שכבר שם", async () => {
+    const store = createLeagueStore(snap());
+    respond({ plan: { picks: [] }, players: extra.slice(0, 1) });
+    await store.getState().loadPlan(20);
+    respond({ recap: { players: 0 }, players: extra.slice(1) });
+    await store.getState().loadRecap(18);
+    expect(Object.keys(store.getState().pool!).map(Number).sort()).toEqual(extra.map((p) => p.id).sort());
+    expect(store.getState()).toMatchObject({ plans: { 20: { picks: [] } }, recaps: { 18: { players: 0 } } });
+  });
+
+  it("תקלה שלא מוצגת בשום מקום לא מוחקת את מה שיש", async () => {
+    const store = createLeagueStore(snap());
+    respond({ 5: "ST" });
+    await store.getState().loadSpots();
+    respond({}, 502);
+    await store.getState().loadSpots();
+    await store.getState().loadTimelines();
+    expect(store.getState()).toMatchObject({ spots: { 5: "ST" }, timelines: {}, pool: null });
+  });
+
+  it("תקלה בשוק מדליקה את הדגל, וטעינה מוצלחת מכבה אותו", async () => {
+    const store = createLeagueStore(snap());
+    respond({}, 502);
+    await store.getState().loadMarket();
+    expect(store.getState()).toMatchObject({ market: null, marketError: true });
+    respond({ market: { picks: [] }, players: extra });
+    await store.getState().loadMarket();
+    expect(store.getState()).toMatchObject({ market: { picks: [] }, marketError: false });
+  });
+});
+
 describe("share", () => {
   it("תוכן זהה מחזיר את אותו אובייקט", () => {
     const a = { x: [1, { y: 2 }], z: null };

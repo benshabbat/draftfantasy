@@ -6,7 +6,7 @@ import type { RaceRow } from "@/lib/types";
 import { useLeague, useLive, useMyEntryId } from "@/stores/league-provider";
 import { MarketPending } from "@/components/shared/MarketPending";
 import { ManagerName, NextRivalMark } from "@/components/shared/Owner";
-import { PlayerName } from "@/components/shared/PlayerIcon";
+import { PlayerNames } from "@/components/shared/PlayerIcon";
 
 /** תור ה-waiver, ומי חסר לכל יריב. כך רואים על איזו עמדה תהיה תחרות. */
 export function WaiverRace() {
@@ -28,12 +28,10 @@ function Row({ r, pick }: { r: RaceRow; pick: number }) {
       <b className="num">{pick}</b>
       <div>
         <p><ManagerName entryId={r.entryId} /><NextRivalMark entryId={r.entryId} />{r.needs.map((n) => <i key={n} data-con>חסר {POS_NAME[n]}</i>)}</p>
-        <Names label="לא כשירים" ids={r.out} />
-        <Names label="בספק" ids={r.doubt} />
+        <PlayerNames label="לא כשירים" ids={r.out} />
+        <PlayerNames label="בספק" ids={r.doubt} />
         {r.out.length + r.doubt.length === 0 && <small>כל הסגל כשיר</small>}
       </div>
     </li>
   );
 }
-
-const Names = ({ label, ids }: { label: string; ids: number[] }) => ids.length > 0 && <small>{label}: {ids.map((id) => <PlayerName key={id} id={id} />)}</small>;

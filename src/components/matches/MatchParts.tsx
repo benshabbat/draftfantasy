@@ -2,9 +2,9 @@
 
 import type { ReactNode } from "react";
 import { count } from "@/lib/format";
-import { toneOf, type Tone } from "@/lib/league/ownership";
+import type { Tone } from "@/lib/league/ownership";
 import type { Fixture, PlayerLive } from "@/lib/types";
-import { useLive } from "@/stores/league-provider";
+import { useLive, useToneOf } from "@/stores/league-provider";
 import { Crest } from "@/components/shared/Crest";
 import { PosTag } from "@/components/shared/PosTag";
 
@@ -22,8 +22,8 @@ export function LeaguePlayers({ ids, rivalId, className, row }: {
   ids: number[]; rivalId: number | null | undefined; className: "owned" | "earned"; row: (p: PlayerLive, tone: Tone) => ReactNode;
 }) {
   const players = useLive((d) => d.players);
-  const managers = useLive((d) => d.managers);
-  const groups = Map.groupBy(ids.flatMap((id) => players[id] ?? []), (p) => toneOf(p.ownerId, managers, rivalId));
+  const tone = useToneOf(rivalId);
+  const groups = Map.groupBy(ids.flatMap((id) => players[id] ?? []), (p) => tone(p.ownerId));
   const rows = (tone: Tone) => (groups.get(tone) ?? []).map((p) => row(p, tone));
   const duel = [...rows("mine"), ...rows("rival")], rest = rows("league");
   return (

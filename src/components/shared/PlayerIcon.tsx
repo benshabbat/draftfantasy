@@ -56,3 +56,6 @@ export function PlayerName({ id, name, fallback }: { id: number; name?: string; 
 
 /** שם של שחקן שפותח את הכרטיס שלו. מי שלא נמצא מוצג לפי המספר. */
 export const PlayerLink = ({ id }: { id: number }) => (usePlayer(id) ? <PlayerButton id={id}><PlayerName id={id} /></PlayerButton> : <bdi>#{id}</bdi>);
+
+/** "בספק:" ואחריו השמות */
+export const PlayerNames = ({ label, ids }: { label: string; ids: number[] }) => ids.length > 0 && <p className="swap">{label}: {ids.map((id) => <PlayerLink key={id} id={id} />)}</p>;
