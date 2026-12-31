@@ -13,7 +13,7 @@ import { PAST_STARTS, SPOTS_UNTIL } from "./spots-data";
 import { summarizeSpots, type Spots, type Start } from "./spots";
 import { readHistory, readSchedule } from "./season";
 import type {
-  Lineups, Stats, LiveState, Market, PlayerDetails, PlayerLive, RawBootstrap, RawBundle, RawClassicElement, RawGame, RawHistory, RawLeague, RawLive, RawOwnership, RawPicks, RawTransaction, RawNextFixture, RecentRound, Round, Timelines,
+  Lineups, Stats, LiveState, Market, PlayerDetails, PlayerLive, RawBootstrap, RawBundle, RawClassicElement, RawGame, RawHistory, RawLeague, RawLive, RawOwnership, RawPicks, RawTransaction, RawNextFixture, RecentRound, Round, RoundPicks, Timelines,
 } from "./types";
 
 export const getBootstrap = () => cached<RawBootstrap>("/bootstrap-static", 5 * 60 * SEC);
@@ -112,6 +112,17 @@ export async function getMarket(transfers?: LiveTransfer[]): Promise<{ market: M
   ])];
   const { players } = stateOf(raw, ids);
   return { market, players: ids.flatMap((id) => players[id] ?? []) };
+}
+
+/** ההכנה למחזור אחד. שלושת הקרובים כבר בשוק, ולרחוקים יותר מביאים את המשחקים. */
+export async function getPlan(gw: number, transfers?: LiveTransfer[]): Promise<{ plan: RoundPicks; players: PlayerLive[] }> {
+  const raw = await bundle();
+  const known = raw.bootstrap.fixtures ?? {};
+  const list = known[gw] ?? (DEMO ? [] : await cached<RawNextFixture[]>(`/event/${gw}/fixtures`, 10 * 60 * SEC));
+  const plan = buildMarket({ ...raw, bootstrap: { ...raw.bootstrap, fixtures: { ...known, [gw]: list } } }, ENTRY_ID, transfers, gw).byRound[0]!;
+  const ids = plan.free.map((r) => r.id);
+  const { players } = stateOf(raw, ids);
+  return { plan, players: ids.flatMap((id) => players[id] ?? []) };
 }
 
 /** מה קרה בכל משחק במחזור: שערים, בישולים, כרטיסים וחילופים, עם פרטי השחקנים. וההרכבים, בלי פרטים, כי הם נטענים רק כשפותחים הרכב. */

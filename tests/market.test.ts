@@ -3,7 +3,7 @@ import { demoBundle } from "@/lib/demo";
 import { TRANSFERS } from "@/lib/january";
 import { hasCrest } from "@/lib/crests";
 import { isBack } from "@/lib/availability";
-import { buildMarket, hotPicks, replacementFor, roundReplacement } from "@/lib/market";
+import { buildMarket, hotPicks, replacementFor, roundReplacement, roundSwaps } from "@/lib/market";
 import { dutiesByPlayer } from "@/lib/set-pieces";
 import { easeLevel, easeOf, teamStrength } from "@/lib/strength";
 import { byStage, groupOf, loanedFrom, readSignal, track, transferFor, trending } from "@/lib/transfers";
@@ -112,6 +112,35 @@ describe("המלצות לפי מחזור", () => {
     expect(roundReplacement(rec, [{ id: 2, type: 3, score: 2, overall: 6 }], [])).toBeNull();
     expect(roundReplacement(rec, [{ id: 2, type: 3, score: 2, overall: 6 }, { id: 3, type: 3, score: 3, overall: 2 }], [])).toBe(3);
     expect(roundReplacement(rec, [{ id: 3, type: 3, score: 3, overall: 2 }], [3])).toBeNull();
+  });
+  it("יודע נגד מי אני בכל מחזור עד הסוף", () => {
+    const now = raw.league.matches.find((m) => m.event === 19)!;
+    const b = { ...raw, league: { ...raw.league, matches: [...raw.league.matches, { ...now, event: 38 }] } };
+    const m = buildMarket(b, 716077);
+    expect(m.calendar[0]).toMatchObject({ gw: 19 });
+    expect(m.calendar.at(-1)).toEqual({ gw: 38, rivalId: m.calendar[0]!.rivalId });
+    expect(m.byRound[0]!.rivalId).toBe(m.calendar[0]!.rivalId);
+    expect(m.byRound[0]!.rivalId).not.toBeNull();
+    expect(m.byRound[0]!.rival).toHaveLength(15);
+  });
+  it("מחזור רחוק: רק המשחקים שלו, בלי לשנות את הציון לטווח הקרוב", () => {
+    const b = { ...raw, bootstrap: { ...raw.bootstrap, fixtures: { ...raw.bootstrap.fixtures, 30: raw.bootstrap.fixtures![19]! } } };
+    const [far, ...rest] = buildMarket(b, 716077, undefined, 30).byRound;
+    expect(rest).toEqual([]);
+    expect(far!.gw).toBe(30);
+    expect(Object.values(far!.games).flat().every((u) => u.gw === 30)).toBe(true);
+    expect(far!.mine.map((m) => m.overall)).toEqual(market.byRound[0]!.mine.map((m) => m.overall));
+  });
+  it("חילופים: רק מי שמחזק את ההרכב, כל שחקן פעם אחת, ולא על חשבון מי ששומרים", () => {
+    for (const r of market.byRound) {
+      const { swaps, squad } = roundSwaps(r, []);
+      expect(squad).toHaveLength(15);
+      expect(new Set(swaps.map((s) => s.out)).size).toBe(swaps.length);
+      for (const s of swaps) { expect(s.gain).toBeGreaterThanOrEqual(0.3); expect(r.mine.find((m) => m.id === s.out)!.type).toBe(s.rec.type); }
+      const kept = swaps.map((s) => s.out);
+      expect(roundSwaps(r, kept).swaps.some((s) => kept.includes(s.out))).toBe(false);
+      expect(roundSwaps(r, r.mine.map((m) => m.id)).swaps).toEqual([]);
+    }
   });
   it("חזרה מפציעה לפי תאריך, גם מעבר לשנה חדשה", () => {
     expect(isBack({ news: "Suspended until 5 Jan" }, "2027-01-05T19:30:00Z")).toBe(true);

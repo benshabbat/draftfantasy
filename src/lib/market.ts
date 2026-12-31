@@ -1,8 +1,10 @@
 import { canPlay, isBack } from "./availability";
 import { buildRace, buildUpdates } from "./insights";
+import { bestLineup, total } from "./lineup";
 import { buildRounds } from "./moves";
 import { ownerMap } from "./ownership";
 import { recentGames, recentShare } from "./role";
+import { buildRound } from "./round";
 import { dutiesByPlayer, dutyValue, setPieceTeams } from "./set-pieces";
 import { upcomingByTeam } from "./strength";
 import { liveTransfers, type LiveTransfer } from "./live-transfers";
@@ -17,8 +19,9 @@ const PER_ROUND = 4;
 /**
  * ציון לשחקן: בעיקר הכושר של החודש האחרון, אחר כך הממוצע העונתי,
  * ועוד קצת למי שבועט כדורים נייחים, לפי כמה הוא על הדשא. מתוקן לפי כמה הוא משחק ולפי שלושת המשחקים הבאים.
+ * only: מחזור אחד רחוק יותר, שהמשחקים שלו נטענו בנפרד.
  */
-export function buildMarket(raw: RawBundle, entryId: number, known?: LiveTransfer[]): Market {
+export function buildMarket(raw: RawBundle, entryId: number, known?: LiveTransfer[], only?: number): Market {
   const { bootstrap, ownership } = raw;
   const owner = ownerMap(ownership);
   const games = Math.max(1, Math.round(Math.max(0, ...bootstrap.elements.map((e) => e.minutes ?? 0)) / 90));
@@ -95,8 +98,11 @@ export function buildMarket(raw: RawBundle, entryId: number, known?: LiveTransfe
       if (transfer && isRisky(transfer.stage)) cons.push("עלול לעבור קבוצה");
       return { ...rateRound(e, gw), overall: rate(e).score, pros, cons };
     }).filter((r) => r.score >= MIN_SCORE).sort((a, b) => b.score - a.score);
+    const { opponentEntryId: rivalId, waivers, deadline } = buildRound(gw, [], bootstrap, raw.league, entryId);
     return {
-      gw,
+      gw, rivalId, waivers, deadline,
+      rival: rivalId === null ? [] : bootstrap.elements.filter((e) => owner.get(e.id) === rivalId).map((e) => rateRound(e, gw)),
+      games: Object.fromEntries(Object.entries(next).map(([team, list]) => [team, list.filter((u) => u.gw === gw)])),
       free: ([1, 2, 3, 4] as Pos[]).flatMap((type) => free.filter((r) => r.type === type).slice(0, PER_ROUND)),
       mine: bootstrap.elements.filter((e) => owner.get(e.id) === entryId).map((e) => ({ ...rateRound(e, gw), overall: rate(e).score })),
     };
@@ -104,7 +110,7 @@ export function buildMarket(raw: RawBundle, entryId: number, known?: LiveTransfe
 
   const isFree = (e: RawElement) => owner.has(e.id) && owner.get(e.id) === null;
   const active = bootstrap.elements.filter((e) => e.status !== "u");
-  const gws = [...new Set(Object.values(next).flat().map((u) => u.gw))].filter((gw) => gw >= (nextGw ?? Infinity)).sort((a, b) => a - b).slice(0, 3);
+  const gws = only !== undefined ? [only] : [...new Set(Object.values(next).flat().map((u) => u.gw))].filter((gw) => gw >= (nextGw ?? Infinity)).sort((a, b) => a - b).slice(0, 3);
 
   const squads: Market["squads"] = {};
   for (const e of bootstrap.elements) {
@@ -114,6 +120,8 @@ export function buildMarket(raw: RawBundle, entryId: number, known?: LiveTransfe
 
   return {
     byRound: gws.map(picksFor),
+    calendar: [...new Set([...raw.league.matches.map((m) => m.event), ...gws])].filter((gw) => nextGw !== null && gw >= nextGw).sort((x, y) => x - y)
+      .map((gw) => ({ gw, rivalId: buildRound(gw, [], bootstrap, raw.league, entryId).opponentEntryId })),
     recommended: ([1, 2, 3, 4] as Pos[]).flatMap((type) =>
       active.filter((e) => e.element_type === type && isFree(e)).map(recommend)
         .filter((r) => r.score >= MIN_SCORE).sort((a, b) => b.score - a.score).slice(0, PER_POSITION)),
@@ -140,6 +148,28 @@ export function replacementFor(rec: Recommendation, mine: Market["mine"], keep: 
 export function roundReplacement(rec: RoundPicks["free"][number], mine: RoundPicks["mine"], keep: number[]): number | null {
   const worst = mine.filter((m) => m.type === rec.type && !keep.includes(m.id) && m.overall <= rec.overall * 1.1).sort((a, b) => a.score - b.score)[0];
   return worst && rec.score > worst.score * 1.15 ? worst.id : null;
+}
+
+export interface Swap { rec: RoundPicks["free"][number]; out: number; /** בכמה ההרכב הכי חזק שלי עולה */ gain: number }
+
+const MIN_GAIN = 0.3;
+/** החילופים שהכי מחזקים את ההרכב שלי במחזור אחד, אחד אחרי השני. מי שרק ישב על הספסל לא נחשב. */
+export function roundSwaps(r: RoundPicks, keep: number[], limit = 3): { swaps: Swap[]; squad: Rated[] } {
+  let squad: RoundPicks["mine"] = r.mine;
+  const swaps: Swap[] = [];
+  const strength = (list: Rated[]) => { const l = bestLineup(list); return l ? total(l.xi) : 0; };
+  while (swaps.length < limit) {
+    const now = strength(squad);
+    const best = r.free.filter((f) => !squad.some((m) => m.id === f.id)).flatMap((rec) =>
+      squad.filter((m) => m.type === rec.type && !keep.includes(m.id) && m.overall <= rec.overall * 1.1 && !swaps.some((s) => s.rec.id === m.id))
+        .map((m) => { const after = [...squad.filter((x) => x !== m), rec]; return { rec, out: m, after, gain: strength(after) - now }; }))
+      // חיזוק זהה: מוותרים על מי שפחות שווה גם בהמשך
+      .sort((a, b) => b.gain - a.gain || a.out.overall - b.out.overall)[0];
+    if (!best || best.gain < MIN_GAIN) break;
+    swaps.push({ rec: best.rec, out: best.out.id, gain: best.gain });
+    squad = best.after;
+  }
+  return { swaps, squad };
 }
 
 export interface HotPick {

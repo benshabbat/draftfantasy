@@ -11,11 +11,11 @@ type Who = Pick<PlayerLive, "teamId" | "type" | "name" | "fullName" | "team">;
 const easeFor = (p: Who, u: Upcoming) => easeLevel(p.type <= 2 ? u.easeDef : u.easeAtk);
 
 /** שלושת המשחקים הבאים, או רק של מחזור אחד, בצבע לפי הקושי לעמדה של השחקן */
-export function NextFixtures({ player: p, large, gw }: { player: Who; large?: boolean; gw?: number }) {
+export function NextFixtures({ player: p, large, games }: { player: Who; large?: boolean; games?: Upcoming[] }) {
   const list = useLeague((s) => s.data?.upcoming[p.teamId]);
-  if (!list?.length) return null;
+  const shown = games ?? list?.slice(0, 3);
+  if (!shown?.length) return null;
   const parent = loanedFrom(p);
-  const shown = gw === undefined ? list.slice(0, 3) : list.filter((u) => u.gw === gw);
   return (
     <ol className={large ? "upcoming" : "run"} aria-label="המשחקים הבאים">
       {shown.map((u) => (

@@ -438,6 +438,9 @@ kbd { font-family: inherit; font-size: .78rem; opacity: .75; }
 .round-picker button, .round-picker select { min-height: 2.6rem; padding: .35rem 1rem; border: 0; border-radius: 99px; background: var(--panel); color: var(--text); box-shadow: var(--lift); font: inherit; font-weight: 500; }
 .round-picker select { border-inline-end: .8rem solid transparent; font-weight: 700; cursor: pointer; } .round-picker button:hover:not(:disabled) { background: var(--raise); } .round-picker button:disabled { opacity: .45; cursor: default; }
 .recap { padding-top: .8rem; } .recap-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); gap: .8rem; align-items: start; margin-top: 1rem; }
+.round-tab { display: grid; line-height: 1.25; text-align: center; } .round-tab small { font-weight: 400; opacity: .8; } .round-strip { margin-block: 1rem .4rem; } .round-strip .segmented { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; border-radius: 18px; scrollbar-width: thin; } .round-strip .segmented button { flex: none; border-radius: 14px; }
+.picks > .threats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1px; overflow: hidden; background: var(--line); }
+.threats li { min-width: 0; } .threats > li { display: flex; align-items: center; gap: .6rem; padding: .7rem 1rem; background: var(--panel); } .threats button { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr); align-items: center; gap: .7rem; flex: 1; min-width: 0; } .threats .shirt { width: 2.6rem; } .threats .run { padding: 0; } .threats .run li { flex: none; width: 3.1rem; }
 .round-facts { display: flex; flex-wrap: wrap; gap: .8rem 2.2rem; margin-top: 1.2rem; } .round-facts dt { color: var(--mute); font-size: .88rem; } .round-facts dd { margin: .1rem 0 0; font-weight: 700; }
 .pitchside { padding-top: .8rem; } .pitchside .strip { margin-bottom: 1rem; }
 .xi-hint { margin-top: .8rem; color: var(--mute); font-size: .9rem; }
@@ -699,7 +702,7 @@ kbd { font-family: inherit; font-size: .78rem; opacity: .75; }
 .forecast-row { display: grid; grid-template-columns: 6.5rem 1fr 6.5rem; align-items: center; gap: .2rem .8rem; padding-top: .7rem; }
 .forecast-row > :nth-child(3) { justify-self: end; } .forecast-row .num { font-size: 1.3rem; line-height: 1; }
 .forecast-row i { height: 10px; border-radius: 5px; overflow: hidden; background: var(--rival); } .forecast-row i b { display: block; height: 100%; background: var(--mine); border-inline-end: 2px solid var(--panel); }
-.forecast-row[data-total] i { height: 16px; border-radius: 8px; } .forecast-row small { grid-column: 2; text-align: center; }
+.forecast-names { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .3rem 1rem; padding-top: .8rem; } .forecast-row[data-total] { grid-template-columns: 1fr; padding-top: .4rem; } .forecast-row[data-total] i { height: 16px; border-radius: 8px; } .forecast-row small { grid-column: 2; text-align: center; }
 
 /* השוואה */
 .full .compare > header { grid-template-columns: 1fr auto; margin-bottom: .5rem; } .full .compare > header .icon-btn { grid-column: 2; grid-row: 1; }
@@ -906,7 +909,7 @@ dialog[open]::backdrop { opacity: 1; }
   .match { padding-inline: 1rem; }
   .match-score { grid-template-columns: 1.8rem minmax(0, 1fr) auto minmax(0, 1fr) 1.8rem; gap: .45rem; font-size: .9rem; } .match-score .crest { width: 1.8rem; } .match-score .num { min-width: 4rem; } .match-score time { font-size: 1.5rem; }
   .hot .run, .hot .swap, .plan > .swap { padding: 0; }
-  .forecast-row { grid-template-columns: 4.2rem 1fr 4.2rem; gap: .2rem .5rem; } .lineup .plate .crest { display: inline-block; } .lineup > div { gap: .1rem; padding-inline: .15rem; } .lineup .chip { flex: 0 1 25%; min-width: 0; }
+  .forecast-row:not([data-total]) { grid-template-columns: 4.2rem 1fr 4.2rem; gap: .2rem .5rem; } .lineup .plate .crest { display: inline-block; } .lineup > div { gap: .1rem; padding-inline: .15rem; } .lineup .chip { flex: 0 1 25%; min-width: 0; }
   .compare .run { grid-column: auto; padding: 0; gap: .15rem; } .compare .run li { font-size: .72rem; }
   .compare-last li { grid-template-columns: 1.2rem 1fr auto; } .compare-last small:first-of-type { display: none; }
   .compare-head .shirt { width: 3.2rem; }

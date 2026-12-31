@@ -3,7 +3,7 @@
 import { effectiveXI } from "@/lib/autosub";
 import { readAvailability } from "@/lib/availability";
 import { fmtDay, fmtTime, POS_NAME, STATUS_NAME } from "@/lib/format";
-import { bestLineup, total } from "@/lib/lineup";
+import { bestLineup, edge, total } from "@/lib/lineup";
 import { easeLevel } from "@/lib/strength";
 import { loanedFrom } from "@/lib/transfers";
 import type { Pos, Rated } from "@/lib/types";
@@ -51,7 +51,7 @@ export function NextLineup() {
         <p className="swap">לעומת ההרכב במחזור הנוכחי: להכניס {enter.map((p) => <Name key={p.id} id={p.id} />)} ולהוציא {leave.map((id) => <Name key={id} id={id} />)}</p>
       )}
       {watch.map((p) => <Warning key={p.id} id={p.id} />)}
-      {next.opponentEntryId !== null && <Forecast mine={best.xi} rivalId={next.opponentEntryId} meId={me.entryId} />}
+      {next.opponentEntryId !== null && <Forecast mine={best.xi} squad={market.squads[next.opponentEntryId]} rivalId={next.opponentEntryId} meId={me.entryId} title="מולך במחזור הבא:" />}
       <p className="how">לפי כושר, ממוצע עונתי, דקות, כדורים נייחים, קושי המשחק וכשירות. זה ציון ולא תחזית נקודות. ההרכבים מתפרסמים כ-75 דקות לפני כל משחק, אז כדאי לבדוק לפני הנעילה מי צפוי לפתוח.</p>
     </div>
   );
@@ -91,8 +91,7 @@ function Spot({ id, gw, order }: { id: number; gw: number; order?: number }) {
 }
 
 /** ההרכב הכי חזק שלי מול הכי חזק של היריב הבא, עמדה מול עמדה */
-function Forecast({ mine, rivalId, meId }: { mine: Rated[]; rivalId: number; meId: number }) {
-  const squad = useLeague((s) => s.market?.squads[rivalId]);
+export function Forecast({ mine, squad, rivalId, meId, title }: { mine: Rated[]; squad: Rated[] | undefined; rivalId: number; meId: number; title: string }) {
   const rival = squad && bestLineup(squad)?.xi;
   if (!rival) return null;
   const rows = LINES.map((t) => {
@@ -101,12 +100,12 @@ function Forecast({ mine, rivalId, meId }: { mine: Rated[]; rivalId: number; meI
   });
   const share = Math.round((total(mine) / Math.max(1e-9, total(mine) + total(rival))) * 100);
   const gaps = rows.map((r) => ({ ...r, gap: r.a - r.b })).sort((x, y) => y.gap - x.gap);
-  const verdict = share >= 53 ? "על הנייר אתה עדיף." : share <= 47 ? "על הנייר הוא עדיף." : "על הנייר זה צמוד.";
   return (
     <section className="forecast">
-      <h2>מולך במחזור הבא: <ManagerName entryId={rivalId} /></h2>
-      <p>{verdict} {gaps[0]!.gap > 0.3 && <>היתרון הכי גדול שלך: {POS_NAME[gaps[0]!.t]}. </>}{gaps[3]!.gap < -0.3 && <>החולשה הכי גדולה: {POS_NAME[gaps[3]!.t]}.</>}</p>
-      <div className="forecast-row" data-total><ManagerName entryId={meId} /><i><b style={{ width: `${share}%` }} /></i><ManagerName entryId={rivalId} /></div>
+      <h2>{title} <ManagerName entryId={rivalId} /></h2>
+      <p>על הנייר {edge(total(mine), total(rival))}. {gaps[0]!.gap > 0.3 && <>היתרון הכי גדול שלך: {POS_NAME[gaps[0]!.t]}. </>}{gaps[3]!.gap < -0.3 && <>החולשה הכי גדולה: {POS_NAME[gaps[3]!.t]}.</>}</p>
+      <div className="forecast-names"><ManagerName entryId={meId} /><ManagerName entryId={rivalId} /></div>
+      <div className="forecast-row" data-total><i><b style={{ width: `${share}%` }} /></i></div>
       {rows.map((r) => (
         <div key={r.t} className="forecast-row"><span className="num">{r.a.toFixed(1)}</span><i><b style={{ width: `${(r.a / Math.max(1e-9, r.a + r.b)) * 100}%` }} /></i><span className="num">{r.b.toFixed(1)}</span><small>{POS_NAME[r.t]}, ממוצע לשחקן</small></div>
       ))}

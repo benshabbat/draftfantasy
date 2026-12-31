@@ -140,3 +140,10 @@ export async function getNews(): Promise<NewsState> {
   const done = list.map(({ tags: _, ...i }): NewsItem => { const o = outsiders.get(i.id); return o ? { ...i, names: [o] } : i; });
   return { failed, updatedAt: new Date().toISOString(), items: done, transfers: liveTransfers(done, base, Date.now()) };
 }
+
+/** השוק לא מחכה לאתרי החדשות: אם הם איטיים, משתמשים ברשימה שנחקרה */
+const PATIENCE = 3000;
+export const quickTransfers = () => Promise.race([
+  getNews().then((n) => n.transfers, () => undefined),
+  new Promise<undefined>((done) => setTimeout(done, PATIENCE)),
+]);

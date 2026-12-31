@@ -13,6 +13,12 @@ const byScore = (a: Rated, b: Rated) => b.score - a.score;
 const SHAPES = [3, 4, 5].flatMap((d) => [2, 3, 4, 5].flatMap((m) => { const f = 10 - d - m; return f >= 1 && f <= 3 ? [[d, m, f] as const] : []; }));
 export const total = (list: Rated[]) => list.reduce((n, p) => n + p.score, 0);
 
+/** מי עדיף על הנייר. קרוב מדי: צמוד. */
+export function edge(mine: number, rival: number): "אתה עדיף" | "היריב עדיף" | "זה צמוד" {
+  const share = mine / Math.max(1e-9, mine + rival);
+  return share >= 0.525 ? "אתה עדיף" : share <= 0.475 ? "היריב עדיף" : "זה צמוד";
+}
+
 /** ההרכב החוקי עם הציון הגבוה ביותר. null כשהסגל לא מאפשר הרכב חוקי. */
 export function bestLineup(squad: Rated[]): Lineup | null {
   const line = (type: Pos) => squad.filter((p) => p.type === type).sort(byScore);

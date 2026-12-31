@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { demoBundle } from "@/lib/demo";
-import { bestLineup, total } from "@/lib/lineup";
+import { bestLineup, edge, total } from "@/lib/lineup";
 import { buildMarket } from "@/lib/market";
 import type { Pos, Rated } from "@/lib/types";
 
@@ -21,6 +21,7 @@ describe("ההרכב הטוב ביותר", () => {
     expect(l.bench.map((p) => p.score)).toEqual([3, 2, 1]);
     expect(l.keeper).toMatchObject({ score: 3 });
   });
+  it("מי עדיף על הנייר", () => expect([edge(60, 40), edge(47.6, 52.4), edge(40, 60)]).toEqual(["אתה עדיף", "זה צמוד", "היריב עדיף"]));
   it("אין הרכב כשחסרים שחקנים", () => expect(bestLineup(squad({ 1: [1], 2: [1, 1], 3: [1, 1, 1, 1, 1], 4: [1, 1, 1] }))).toBeNull());
 
   it("בסגל האמיתי: 11 שחקנים שלי, ופצוע לא פותח", () => {

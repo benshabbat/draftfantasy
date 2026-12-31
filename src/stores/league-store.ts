@@ -4,7 +4,7 @@ import { diff, type Change } from "@/lib/changes";
 import { MAX_COMPARE } from "@/lib/compare";
 import type { Recap } from "@/lib/recap";
 import { share } from "@/lib/share";
-import type { Lineups, LiveState, Market, NewsState, PlayerDetails, PlayerLive, Round, Stats, Timelines } from "@/lib/types";
+import type { Lineups, LiveState, Market, NewsState, PlayerDetails, PlayerLive, Round, RoundPicks, Stats, Timelines } from "@/lib/types";
 import type { Spots } from "@/lib/spots";
 import { settingsStore } from "./settings-store";
 
@@ -24,6 +24,9 @@ interface LiveSlice {
   stats: Stats;
   loadTimelines: () => Promise<void>;
   /** מחזורים עתידיים שנפתחו. null: לא נטען */
+  /** הכנה למחזורים שאחרי שלושת הקרובים. null: לא נטען */
+  plans: Record<number, RoundPicks | null>;
+  loadPlan: (gw: number) => Promise<void>;
   rounds: Record<number, Round | null>;
   loadRound: (gw: number) => Promise<void>;
   /** התפקיד המדויק של כל שחקן. ריק עד שנטען, ואז מוצגת העמדה הכללית. */
@@ -161,6 +164,11 @@ export function createLeagueStore(initial: LiveState | null, photos: Record<stri
           if (v) set((s) => ({ timelines: share(s.timelines, v.timelines), lineups: share(s.lineups, v.lineups), stats: share(s.stats, v.stats), pool: { ...s.pool, ...byId(v.players) } }), false, "timeline/done");
         },
 
+        plans: {},
+        loadPlan: async (gw) => {
+          const v = await getJson<{ plan: RoundPicks; players: PlayerLive[] }>(`/api/plan/${gw}`).catch(() => null);
+          set((s) => ({ plans: { ...s.plans, [gw]: v?.plan ?? s.plans[gw] ?? null }, ...(v && { pool: { ...s.pool, ...byId(v.players) } }) }), false, "plan/done");
+        },
         rounds: {},
         loadRound: async (gw) => {
           const fresh = await getJson<Round>(`/api/round/${gw}`).catch(() => get().rounds[gw] ?? null);

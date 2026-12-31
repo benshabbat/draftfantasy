@@ -270,8 +270,18 @@ export interface Recommendation {
   cons: string[];
 }
 
-/** המלצות למחזור אחד. overall: הציון לשלושת המשחקים, כדי לא לוותר על שחקן טוב בגלל שבוע אחד */
-export interface RoundPicks { gw: number; free: (Recommendation & { overall: number })[]; mine: (Rated & { overall: number })[] }
+/** ההכנה למחזור אחד: נגד מי אני, ומי מהפנויים כדאי. overall: הציון לשלושת המשחקים הקרובים, כדי לא לוותר על שחקן טוב בגלל שבוע אחד */
+export interface RoundPicks {
+  gw: number;
+  rivalId: number | null;
+  waivers: string | null;
+  deadline: string | null;
+  free: (Recommendation & { overall: number })[];
+  mine: (Rated & { overall: number })[];
+  rival: Rated[];
+  /** המשחקים של אותו מחזור, לפי מספר קבוצה */
+  games: Record<number, Upcoming[]>;
+}
 
 /** ציון של שחקן למשחק הקרוב או לכמה משחקים */
 export interface Rated { id: number; type: Pos; score: number }
@@ -283,6 +293,8 @@ export interface Market {
   mine: Rated[];
   /** הפנויים הכי טובים בכל אחד מהמחזורים הקרובים */
   byRound: RoundPicks[];
+  /** נגד מי אני בכל מחזור שנשאר */
+  calendar: { gw: number; rivalId: number | null }[];
   /** ציון למחזור הבא בלבד, לכל סגל בליגה לפי entry_id */
   squads: Record<number, Rated[]>;
   /** שם השחקן ברשימת המעברים, אל המספר שלו ב-FPL */
