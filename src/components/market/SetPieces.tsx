@@ -14,7 +14,7 @@ import { PlayerButton } from "@/components/shared/PlayerButton";
 import { PlayerIcon, PlayerLabel } from "@/components/shared/PlayerIcon";
 import { PosTag } from "@/components/shared/PosTag";
 import { RoleTag } from "@/components/shared/RoleTag";
-import { Segmented } from "@/components/shared/ui";
+import { Check, Segmented } from "@/components/shared/ui";
 
 /** סימון קצר ליד שם: מה הוא בועט ובאיזה מקום בתור. מלא = בועט כרגע. */
 export function DutyBadges({ duties }: { duties: Duty[] }) {
@@ -60,7 +60,7 @@ export function SetPieceBoard() {
       </p>
       <section className="picks">
         <h2>פנויים שבועטים</h2>
-        <label className="only"><input type="checkbox" checked={onlyRegular} onChange={() => setOnlyRegular((v) => !v)} />רק מי שפותח קבוע</label>
+        <Check checked={onlyRegular} onChange={() => setOnlyRegular((v) => !v)}>רק מי שפותח קבוע</Check>
         {free.length ? <div className="takers">{free.map((id) => <Taker key={id} id={id} kind={kind} />)}</div> : <p className="empty">אין כרגע פנוי כזה.</p>}
       </section>
       <section className="picks">

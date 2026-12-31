@@ -45,6 +45,24 @@ npm run demo    # הדגמה עם צילום מצב מ-29.12, בלי צורך ב
 | `src/stores` | `league-store.ts` מחבר את החלקים שב-`league/`. נוצר מחדש לכל בקשה כדי שנתונים לא יזלגו בין גולשים בשרת. `settings-store.ts`: העדפות שנשמרות בדפדפן. |
 | `src/app/styles` | העיצוב, קובץ לכל אזור. הסדר ב-`globals.css` חשוב. `responsive.css`: מסך צר וטלפון עומד. `landscape.css`: טלפון שוכב. |
 
+כל דבר שמופיע בכמה מקומות מוגדר פעם אחת. לפני שכותבים משהו חדש, כדאי לבדוק אם הוא כבר כאן:
+
+| מה | איפה |
+| --- | --- |
+| תאריכים, שעות, מספרים, יחיד ורבים, שמות עמדות ומצבים | `src/lib/format.ts` |
+| פרקי זמן, סכומים וממוצעים, חיפוש שמות | `src/lib/time.ts`, `math.ts`, `text.ts` |
+| העימות שלי, היריב, ומתי מותר לראות הרכבים | `src/lib/league/duel.ts` |
+| שמות הקבוצות ב-ESPN | `src/lib/match/espn-teams.ts` |
+| שחקן: תמונה, שם, תפקיד, לחיצה שפותחת את הכרטיס | `PlayerIcon.tsx`, `PlayerButton.tsx`, `PlayerRow.tsx`, `PlayerChip.tsx` ב-`src/components/shared` |
+| של מי השחקן, והסימון של היריב הבא | `src/components/shared/Owner.tsx` |
+| כרטיס, בחירה, חלון, טעינה ותקלה | `src/components/shared/ui.tsx` |
+| עובדה, מועד, קישור, כותרת חדשות | `src/components/shared/text.tsx` |
+| "עוד" ברשימה ארוכה, ותצוגה לפי הכתובת | `src/components/shared/hooks.tsx` |
+| אייקונים וסימני המשחק | `icons.tsx` ו-`marks.tsx` ב-`src/components/shared` |
+| טעינת נתונים, זמן המתנה וניסיון חוזר | `src/stores/league/http.ts` |
+| צבעים, צללים ופינות | המשתנים ב-`src/app/styles/base.css` |
+| כרטיס, קו בין שורות, תגית, מספר בעיגול, דשא | `src/app/styles/shared.css` |
+
 הפונקציות הטהורות נבדקות ב-`tests`. בקשת waiver נרשמת באתר לפי שעת הסבב, כי FPL מחזיר את השעה שבה היא נשלחה (`src/lib/league/moves.ts`).
 
 השלד של הדף סטטי, והנתונים הראשונים מוזרמים מהשרת (Cache Components). בכל ריענון שחקן שלא השתנה שומר על אותה הפניה, ולכן רק מה שהשתנה מתרנדר. בפיתוח אפשר לראות כל פעולה בתוסף Redux DevTools.
@@ -93,6 +111,8 @@ FPL לא מפרסם באיזו דקה היה שער או מי הוחלף. לכן
 ## צבעים
 
 שלוש ערכות, נבחרות מסמל הפלטה בכותרת: שמש (ברירת המחדל), פסטיבל ולילה. הצבעים ב-`src/app/styles/base.css`, ברירת המחדל ב-`src/lib/themes.ts`.
+
+האייקונים מבוססים על Material Symbols של Google (רישיון Apache 2.0, חינם). הצורות שמורות ב-`src/components/shared/icon-paths.ts`, ולא נטענות מבחוץ.
 
 ## הגדרות
 

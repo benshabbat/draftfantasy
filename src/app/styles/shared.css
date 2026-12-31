@@ -4,12 +4,11 @@
 /* כרטיס: כל מה שצף מעל הרקע */
 .panel, .card, .match, .club, .takers, .strip, .next-step, .stage-side, .picks > ol, .picker button { background: var(--panel); border-radius: var(--round); box-shadow: var(--lift); }
 .panel { padding: 1.1rem 1.3rem; }
-.panel > h2 { margin-bottom: .3rem; }
 .card { padding: 1rem 1.2rem; }
 
 /* רשת כרטיסים: כמה עמודות שנכנסות, לפי הרוחב הקטן ביותר (--fit). טלפון שוכב קובע רוחב אחד לכולן (--col). */
 .matches, .recap-grid, .profile-grid { align-items: start; }
-.matches, .cards, .recap-grid, .profile-grid, .takers, .clubs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--col, var(--fit, 24rem))), 1fr)); gap: .8rem; }
+.matches, .cards, .recap-grid, .profile-grid, .takers, .clubs, .hot > ol { display: grid; grid-template-columns: repeat(var(--fill, auto-fill), minmax(min(100%, var(--col, var(--fit, 24rem))), 1fr)); gap: .8rem; }
 
 /* קו דק בין שורות של רשימה, ומעל כל שורה בטבלה */
 .lined > * + *, .table tbody tr, .shooters tbody tr, .games :is(tbody, tfoot) tr:not(.told), .grid tbody :is(th, td) { border-top: 1px solid var(--line); }
@@ -22,7 +21,7 @@
 .row, .taker, .live-feed button { width: calc(100% + 1rem); margin-inline: -.5rem; padding-inline: .5rem; border-radius: 12px; transition: background .15s; }
 .row:hover, .taker:hover, .live-feed button:enabled:hover { background: var(--raise); }
 /* שם, ושורה קטנה מתחתיו */
-.who { display: grid; min-width: 0; line-height: 1.3; }
+.who { display: grid; min-width: 0; line-height: 1.33; }
 
 /* פס בחירה: הניווט, תצוגות ולשוניות. בתוך כרטיס הפס כהה והבחירה לבנה. */
 .top nav, .segmented, [role="tablist"] { display: flex; gap: .15rem; padding: .25rem; border-radius: 99px; background: var(--panel); }
@@ -35,13 +34,22 @@
 /* פקד שצף מעל הרקע */
 .round-picker button, select { min-height: 2.6rem; padding: .35rem 1rem; border-radius: 99px; background: var(--panel); box-shadow: var(--lift); }
 
+/* פריטים קטנים בשורה, שיורדים שורה כשאין מקום. הרווח גדול יותר כשכל פריט עומד בפני עצמו. */
+.next-step h2, .round .card > header strong, .claims :is(p, small), .moves p, .quiet, .legend, .swap, .role, .route, .earned-who, .earned-why, .shooters th > span > span, .match-takers p > span,
+.headline small, .race p, .signings li :is(strong, p), .signed-names, .full header p, .compare-add, .compare-head small, .forecast-names { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .5rem; }
+.quiet, .legend, .earned-why, .headline small, .signings li p, .signed-names, .full header p, .forecast-names { column-gap: .9rem; }
 /* כותרת, ומולה פקד או מספר */
 .next-step, .round .panel > header, .profile > header { display: flex; align-items: center; justify-content: space-between; gap: .8rem; }
+/* אזור בתוך דף: הרווח מעליו, והרווח שמתחת לכותרת שלו */
+.plan, .forecast, .hot, .picks, .why, .shooters, .match-takers, .sheet section { margin-top: 1.4rem; }
+:is(section, .panel, .plan, .tab-body) > h2 { margin-bottom: .5rem; }
 /* כותרת קטנה, מעל רשימה קצרה או יום */
 .tab-body > h2, .day h2, .next-step h2 { font-size: 1.05rem; }
 
 /* תגית */
-.tag { border-radius: 99px; padding: .08rem .65rem; background: var(--raise); font-size: .8rem; font-weight: 700; white-space: nowrap; }
+.tag, .tags i, .impact, .duties > span { border-radius: 99px; padding: .05rem .65rem; font-size: .82rem; }
+.tag { background: var(--raise); font-weight: 700; white-space: nowrap; }
+.tags, .ev-impact { display: flex; flex-wrap: wrap; gap: .3rem; }
 
 /* מספר בעיגול (הגודל לפי --dot): ניקוד, כמות ומקום בתור */
 .badge, .owned button b, .earned button > b, .chip-shirt > b, .chip-shirt > em, .tally b {
@@ -53,6 +61,9 @@
   background: radial-gradient(var(--light, 100% 50% at 50% 50%), var(--turf-glow), transparent),
     repeating-linear-gradient(var(--mow, 0deg), var(--turf-stripe) 0 var(--band, 8.333%), transparent var(--band, 8.333%) calc(2 * var(--band, 8.333%))), var(--turf);
 }
+
+/* כותרת של כתבה. היא באנגלית, ולכן משמאל. */
+.news a, .headline a { display: block; text-align: left; font-weight: 500; line-height: 1.4; text-decoration: none; text-wrap: pretty; }
 
 /* טקסט ארוך נחתך עם שלוש נקודות */
 .top-id strong, .row strong, .duel-line bdi, .table .named bdi, .table tbody th, .team-head p, .plate strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

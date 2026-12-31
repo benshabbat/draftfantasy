@@ -88,7 +88,10 @@
   .bench[data-side="rival"] h3 { text-align: start; }
   .bench .chip { flex: 1 1 0; }
   .stage-side { margin: 1rem -.3rem 0; }
-  .forecast-row:not([data-total]) { grid-template-columns: 4.2rem 1fr 4.2rem; gap: .2rem .5rem; } .lineup .plate .crest { display: inline-block; } .lineup > div { gap: .1rem; padding-inline: .15rem; } .lineup .chip { flex: 0 1 25%; min-width: 0; }
+  .forecast-row:not([data-total]) { grid-template-columns: 4.2rem 1fr 4.2rem; gap: .2rem .5rem; }
+  /* ההרכב המומלץ: עד שלושה בשורה יש מקום לשם ארוך, ובחמישה מוותרים על הסמל והתגית נצמדת לחולצה, כדי שהקצה לא ייחתך */
+  .lineup > div { gap: .1rem; padding-inline: .15rem; } .lineup .chip { flex: 0 1 33%; min-width: 0; } .lineup > :has(> :nth-child(4)) > .chip { flex-basis: 25%; }
+  .lineup .plate .crest { display: inline-block; } .lineup > :has(> :nth-child(5)) .plate .crest { display: none; } .lineup > :has(> :nth-child(5)) .pos { inset-inline-end: -.55rem; }
   .compare .run { gap: .15rem; } .compare .run li { font-size: .72rem; }
   .compare-last li { grid-template-columns: 1.2rem 1fr auto; } .compare-last small:first-of-type { display: none; }
   .compare-head .shirt { width: 3.2rem; }
@@ -117,7 +120,7 @@
 @media (pointer: coarse) {
   .owned button { min-height: 2.4rem; } .owned { gap: .45rem; }
   .claims button { padding-block: .45rem; margin-block: -.2rem; } .updates a, .news a { padding-block: .6rem; }
-  summary { padding-block: .5rem; }
+  summary, .check { padding-block: .5rem; }
   .icon-btn, .search-btn { min-width: 2.75rem; min-height: 2.75rem; }
   .status { min-height: 2.75rem; } [role="tab"] { min-height: 2.5rem; }
   .chip:hover { transform: none; } .chip:active, .ghost:active, .card button:active { transform: scale(.97); }
@@ -126,7 +129,7 @@
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
-@media (max-width: 380px) { .match-score { font-size: .8rem; gap: .35rem; } .lineup .plate .crest { display: none !important; } }
+@media (max-width: 380px) { .match-score { font-size: .8rem; gap: .35rem; } .lineup .plate .crest { display: none; } }
 @media (max-width: 720px) {
   .stats .toolbar { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .5rem; } .stats .toolbar > * { min-width: 0; } .stats .toolbar > :nth-child(-n + 2) { grid-column: 1 / -1; justify-self: start; max-width: 100%; }
   .sort-by { font-size: 0; } .sort-by select { width: 100%; font-size: .95rem; }

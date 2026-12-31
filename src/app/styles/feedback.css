@@ -1,7 +1,6 @@
 /* ---------- מה הלאה, במסך הבית אחרי שהמחזור נגמר ---------- */
 .next-step { gap: 1.2rem; margin-bottom: .8rem; padding: .8rem 1.1rem; }
 .next-step > div { min-width: 0; }
-.next-step h2 { display: flex; flex-wrap: wrap; align-items: center; gap: .1rem .4rem; }
 .next-step p { margin-top: .15rem; color: var(--mute); font-size: .95rem; }
 .next-step p b { color: var(--mine); } .next-step small { white-space: nowrap; }
 .next-step .solid { flex: none; white-space: nowrap; padding-block: .6rem; }

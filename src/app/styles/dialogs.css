@@ -31,7 +31,7 @@ dialog[open]::backdrop { opacity: 1; }
 .facts + .empty { margin-top: .5rem; font-size: .88rem; }
 .facts dt { color: var(--mute); font-size: .85rem; }
 .facts dd { font-size: 2.1rem; line-height: 1.1; }
-.sheet section { margin-top: 1.4rem; }
+.sheet .check { margin-top: 1.5rem; }
 .lines div { display: flex; justify-content: space-between; gap: 1rem; padding: .45rem 0; }
 .lines dd { font: 700 1.3rem/1.2 var(--num); }
 .upcoming { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; margin-top: .6rem; }

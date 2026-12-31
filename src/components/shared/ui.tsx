@@ -40,6 +40,10 @@ export const CloseButton = ({ onClick, autoFocus = true }: { onClick: () => void
   <IconButton icon="close" label="סגירה" onClick={onClick} autoFocus={autoFocus} />
 );
 
+export const Check = ({ checked, onChange, children }: { checked: boolean; onChange: () => void; children: ReactNode }) => (
+  <label className="check"><input type="checkbox" checked={checked} onChange={onChange} />{children}</label>
+);
+
 /** חלון שנפתח ונסגר לפי open. נסגר גם ב-Esc ובלחיצה מחוץ לתוכן. */
 export function Modal({ open, onClose, className, label, children }: {
   open: boolean; onClose: () => void; className: string; label: string | undefined; children: ReactNode;

@@ -20,7 +20,7 @@ import { PlayerIcon } from "@/components/shared/PlayerIcon";
 import { PosTag } from "@/components/shared/PosTag";
 import { RoleTag } from "@/components/shared/RoleTag";
 import { Ago, Byline, Fact, Headline, Lines, Min, Sources } from "@/components/shared/text";
-import { CloseButton, Modal } from "@/components/shared/ui";
+import { Check, CloseButton, Modal } from "@/components/shared/ui";
 import { PointLines } from "./GameStory";
 import { PlayerFull } from "./PlayerFull";
 import { PlayerSeason } from "./PlayerSeason";
@@ -109,9 +109,7 @@ function Details({ p, onMore }: { p: PlayerLive; onMore: () => void }) {
       <section><h3>המשחקים הבאים</h3><NextFixtures player={p} large /></section>
       <Reports p={p} />
 
-      {owner?.isMe && (
-        <label className="keep"><input type="checkbox" checked={kept} onChange={() => toggleKeep(p.id)} />לא להציע להחליף אותו בעמוד השוק</label>
-      )}
+      {owner?.isMe && <Check checked={kept} onChange={() => toggleKeep(p.id)}>לא להציע להחליף אותו בעמוד השוק</Check>}
     </div>
   );
 }

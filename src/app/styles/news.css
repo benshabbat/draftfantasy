@@ -3,7 +3,7 @@
 input::placeholder { color: var(--mute); opacity: 1; }
 .warn { color: var(--down); margin-bottom: .6rem; }
 .news li { padding: .85rem 0; }
-.news a { display: block; text-align: left; font-weight: 500; font-size: 1.1rem; line-height: 1.4; text-decoration: none; text-wrap: pretty; }
+.news a { font-size: 1.1rem; }
 .news p { display: flex; flex-flow: row-reverse wrap; justify-content: flex-start; gap: .2rem .7rem; color: var(--mute); font-size: .88rem; margin-top: .3rem; }
 .news em { color: var(--text); }
 .news[data-compact] a { font-size: .98rem; }

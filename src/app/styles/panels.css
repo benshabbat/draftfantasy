@@ -2,7 +2,7 @@
 .split { display: grid; grid-template-columns: minmax(0, 1fr) 25rem; gap: 2rem; align-items: start; padding-top: .8rem; }
 .split h1 { margin-bottom: .6rem; }
 .toolbar { display: flex; flex-wrap: wrap; gap: .7rem; margin-bottom: 1rem; }
-.cards { gap: .9rem; margin-top: .9rem; }
+:not(h2) + .cards { margin-top: .8rem; }
 .card p { margin-top: .4rem; font-size: .93rem; }
 .card .draft, .card .src { color: var(--mute); }
 .card .src { font-size: .85rem; }
@@ -13,13 +13,13 @@
 .tag:is([data-stage="agreed"], [data-stage="official"], [data-kind="back"], [data-kind="new"]) { background: var(--live); color: var(--live-ink); }
 .tag[data-stage="talks"] { background: var(--mine); color: var(--mine-ink); }
 .tag:is([data-stage="wants_out"], [data-stage="for_sale"], [data-kind="out"], [data-kind="left"], [data-con]) { background: var(--down-soft); color: var(--down); }
-.route { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .4rem; font-weight: 500; }
+.route { font-weight: 500; }
 .route:last-child { grid-column: 1 / -1; }
 .route .named { gap: .4rem; } .route .crest { width: 1.6rem; }
 .route i, .route .unknown { color: var(--mute); font-weight: 400; } .route i .icon { display: block; width: 1.15rem; }
 .headline { margin-top: .6rem; padding-top: .55rem; border-top: 1px solid var(--line); }
-.headline a { display: block; text-align: left; font-weight: 500; font-size: .93rem; line-height: 1.4; text-decoration: none; }
-.headline small { display: flex; flex-wrap: wrap; align-items: center; gap: .1rem .8rem; margin-top: .2rem; }
+.headline a { font-size: .93rem; }
+.headline small { margin-top: .2rem; }
 .headline b { display: inline-flex; align-items: center; gap: .2rem; } .headline .icon { width: 1rem; }
 .headline [data-signal="closing"] { color: var(--live); } .headline [data-signal="blocked"], .headline [data-signal="hot"] { color: var(--down); }
 /* של מי השחקן */
@@ -30,9 +30,8 @@
 /* ---------- עדכונים ---------- */
 .feed { --pic: 2.3rem; }
 .feed li { padding: .6rem 0; }
-.feed .who { line-height: 1.35; }
 .feed .held { display: inline-flex; }
-.feed-kind { display: grid; justify-items: end; gap: .15rem; line-height: 1.35; }
+.feed-kind { display: grid; justify-items: end; gap: .15rem; line-height: 1.33; }
 .feed em, .claims em { font-weight: 700; color: var(--live); }
 .feed p { font-size: .93rem; margin-top: .2rem; margin-inline-start: calc(var(--pic) + .8rem); text-wrap: pretty; }
 .feed p[dir="ltr"] { text-align: left; margin: .3rem 3.1rem 0 0; }
@@ -40,9 +39,8 @@
 .badge { --dot: 1.25rem; --tone: var(--rival); --ink: var(--rival-ink); padding-inline: .3rem; font-size: .85rem; }
 
 /* ---------- המלצות חמות ותור ה-waiver ---------- */
-.hot { margin-top: 1.4rem; }
-.hot h2 { display: flex; align-items: center; gap: .4rem; margin-bottom: .7rem; } .hot h2 .icon { color: var(--rival); }
-.hot > ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .9rem; }
+.hot h2 { display: flex; align-items: center; gap: .4rem; } .hot h2 .icon { color: var(--rival); }
+.hot > ol { --fill: auto-fit; --fit: 16rem; }
 .hot .card { display: flex; flex-direction: column; gap: .6rem; }
 .hot .card p { margin: 0; }
 .hot .run { margin-top: auto; }  .hot .run li { flex: 1; width: auto; }
@@ -52,15 +50,13 @@
 .race li { display: grid; grid-template-columns: 1.9rem minmax(0, 1fr); gap: .7rem; padding: .6rem 0; align-items: start; }
 .race li > b { font-size: 1.35rem; line-height: 1.55rem; text-align: center; color: var(--mute); }
 .race [data-me] > b, .race [data-me] p bdi { color: var(--mine); }
-.race p:first-child { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .5rem; } .race p { font-weight: 500; }
-.race small { display: flex; flex-wrap: wrap; align-items: center; gap: .15rem .6rem; margin-top: .25rem; }
+.race p { font-weight: 500; }
 /* חתימות */
 .signings li > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: .3rem .8rem; }
-.signings li strong { display: flex; flex-wrap: wrap; align-items: center; gap: .1rem .4rem; }
 .signings li .link { display: inline; width: auto; color: inherit; font-weight: inherit; }
 .signings .route { grid-area: 2 / 1; }
 .signings .feed-kind { grid-area: 1 / 2 / 3; }
-.signings li p { margin-inline-start: 0; display: flex; flex-wrap: wrap; gap: .1rem .8rem; }
+.signings li p { margin-inline-start: 0; }
 .signings li p .icon { width: 1em; margin-inline-end: .3rem; vertical-align: -.1em; }
-.signed-names { display: flex; flex-wrap: wrap; gap: .2rem 1rem; margin-top: .2rem; }
+.signed-names { margin-top: .2rem; }
 .signed-names li { display: flex; align-items: center; gap: .35rem; font-weight: 500; }

@@ -3,9 +3,9 @@
 .page h1 { margin-bottom: 1rem; }
 .page > .empty { margin-top: 1.5rem; }
 .day { margin-top: 1.8rem; }
-.day h2 { margin-bottom: .7rem; color: var(--mute); font-weight: 500; } .day h2[data-live] { display: flex; align-items: center; gap: .5rem; color: var(--live); font-weight: 700; } .day h2[data-live]::before { content: ""; width: .6rem; height: .6rem; border-radius: 50%; background: currentColor; }
+.day h2 { color: var(--mute); font-weight: 500; } .day h2[data-live] { display: flex; align-items: center; gap: .5rem; color: var(--live); font-weight: 700; } .day h2[data-live]::before { content: ""; width: .6rem; height: .6rem; border-radius: 50%; background: currentColor; }
 .matches { --fit: 27rem; }
-.match { border-radius: 18px; padding: 1.1rem 1.2rem; scroll-margin-top: calc(var(--top) + 1rem); }
+.match { padding: 1.1rem 1.2rem; scroll-margin-top: calc(var(--top) + 1rem); }
 .match:target { box-shadow: var(--chosen); }
 .match-score { display: grid; grid-template-columns: 2.2rem minmax(0, 1fr) auto minmax(0, 1fr) 2.2rem; align-items: center; gap: .7rem; font-weight: 700; line-height: 1.25; }
 .match-score .crest { width: 2.2rem; }
@@ -40,14 +40,14 @@
 .live-feed .ev-badge:is([data-kind="goal"], [data-kind="penalty"]) { background: var(--easy); } .live-feed .ev-badge[data-kind="var"] { background: none; }
 .ev-body { display: grid; gap: .2rem; min-width: 0; line-height: 1.5; }
 .ev-where { display: inline-flex; align-items: center; gap: .35rem; color: var(--mute); font-size: .84rem; } .ev-where .crest { width: 1.05rem; } .ev-where .ev-min { color: var(--text); margin-inline-end: .3rem; }
-.ev-impact { display: flex; flex-wrap: wrap; gap: .3rem; } .ev-impact:empty { display: none; }
-.impact { display: inline-flex; align-items: baseline; gap: .3rem; font-size: .82rem; border-radius: 99px; padding: .05rem .65rem; background: color-mix(in srgb, var(--tone, var(--mute)) 12%, transparent); } .impact .num { font-size: 1rem; line-height: 1; }
+.ev-impact:empty { display: none; }
+.impact { display: inline-flex; align-items: baseline; gap: .3rem; background: color-mix(in srgb, var(--tone, var(--mute)) 12%, transparent); } .impact .num { font-size: 1rem; line-height: 1; }
 
 .earned { display: grid; margin-top: .9rem; }
 .earned button { display: grid; grid-template-columns: 1.6rem minmax(0, 1fr) auto; align-items: center; gap: .6rem; padding: .5rem 0; line-height: 1.4; }
 .earned .shirt { width: 1.6rem; }
-.earned-who { display: flex; flex-wrap: wrap; align-items: center; gap: .1rem .4rem; font-weight: 700; } .earned-who small { font-weight: 400; }
-.earned-why { display: flex; flex-wrap: wrap; gap: 0 .8rem; color: var(--mute); font-size: .86rem; } .earned-why bdi { font-weight: 700; } .earned-why :not([data-down]) > bdi { color: var(--text); }
+.earned-who { font-weight: 700; } .earned-who small { font-weight: 400; }
+.earned-why { row-gap: 0; color: var(--mute); font-size: .86rem; } .earned-why bdi { font-weight: 700; } .earned-why :not([data-down]) > bdi { color: var(--text); }
 .earned button > b { --dot: 1.9rem; padding-inline: .4rem; font-size: 1.2rem; }
 .earned [data-tone="league"] > b { background: var(--raise); color: var(--text); }
 .match details { margin-top: .8rem; }
@@ -76,14 +76,13 @@
 .mstats th > span:not(.named) { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; margin-top: .3rem; }
 .mstats th > span > i { display: flex; height: .45rem; border-radius: 99px; overflow: hidden; background: var(--raise); } .mstats th > span > i:first-child { justify-content: flex-end; }
 .mstats i > i { border-radius: 99px; background: var(--mute); opacity: .55; transition: width .4s var(--ease); } .mstats i[data-lead] > i { background: var(--text); opacity: 1; }
-.shooters { margin-top: 1.4rem; }
 .shooters caption, .match-takers h3 { text-align: start; font-size: 1rem; font-weight: 700; }
 .shooters thead th { padding: .1rem .3rem; }
 .shooters tbody th { padding: .4rem 0; text-align: start; font-weight: 500; line-height: 1.35; } .shooters td { width: 3.9rem; } .shooters td b { font-size: 1.2rem; } .shooters td[data-none] { color: var(--mute); opacity: .7; } .shooters thead th { vertical-align: bottom; line-height: 1.2; }
-.shooters th > span:not(.sr) { display: grid; grid-template-columns: 1.2rem minmax(0, 1fr); align-items: center; gap: .55rem; } .shooters th > span > span { display: flex; flex-wrap: wrap; align-items: center; gap: .1rem .45rem; } .shooters .crest, .match-takers .crest { width: 1.2rem; }
+.shooters th > span:not(.sr) { display: grid; grid-template-columns: 1.2rem minmax(0, 1fr); align-items: center; gap: .55rem; } .shooters .crest, .match-takers .crest { width: 1.2rem; }
 .shooters small { font-weight: 400; } .shooters :is([data-tone="mine"], [data-tone="rival"]) small { color: var(--tone); font-weight: 700; }
-.match-takers { margin-top: 1.4rem; } .match-takers li { display: flex; gap: .6rem; padding: .5rem 0; font-size: .93rem; } .match-takers .crest { flex: none; margin-top: .15rem; align-self: flex-start; }
-.match-takers p { display: grid; gap: .2rem; } .match-takers p > span { display: flex; flex-wrap: wrap; align-items: center; gap: .1rem .5rem; }
+.match-takers li { display: flex; gap: .6rem; padding: .5rem 0; font-size: .93rem; } .match-takers .crest { flex: none; margin-top: .15rem; align-self: flex-start; }
+.match-takers p { display: grid; gap: .2rem; }
 .xi { margin-top: .8rem; }
 .xi-pitch { position: relative; isolation: isolate; display: grid; gap: .5rem; padding: .7rem .3rem; border-radius: 16px; overflow: hidden; --turf-glow: transparent; }
 .xi-team { display: flex; align-items: center; gap: .4rem; justify-self: start; margin-inline: .5rem; padding: .1rem .6rem; border-radius: 99px; background: var(--plate); color: var(--plate-text); font-size: .85rem; }
