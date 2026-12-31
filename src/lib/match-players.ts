@@ -1,3 +1,4 @@
+import { namesIn } from "./headlines";
 import { fold } from "./text";
 import type { RawElement } from "./types";
 
@@ -39,6 +40,8 @@ export function createMatcher(elements: Pick<RawElement, "id" | "web_name" | "fi
     .filter(([, n]) => n.length >= 4 && surnameCount.get(n) === 1 && !AMBIGUOUS.has(n))
     .map(([id, n]) => ({ id, re: word(n) }));
 
+  const firsts = new Map(elements.map((e) => [e.id, fold(`${e.first_name} ${e.second_name}`).split(/[ -]/)]));
+
   return (title) => {
     let text = fold(title);
     const found = new Set<number>();
@@ -49,7 +52,13 @@ export function createMatcher(elements: Pick<RawElement, "id" | "web_name" | "fi
         text = text.replace(f.re, " | ");
       }
     }
-    for (const s of single) if (s.re.test(text)) found.add(s.id);
+    // "Yan Diomande" הוא לא Diomande של Forest: שם פרטי אחר לפני שם המשפחה הוא שחקן אחר
+    const people = namesIn(title).map(fold);
+    for (const s of single) {
+      if (!s.re.test(text)) continue;
+      const other = people.some((n) => s.re.test(n) && !firsts.get(s.id)!.includes(n.split(/[ -]/)[0]!));
+      if (!other) found.add(s.id);
+    }
     return [...found];
   };
 }

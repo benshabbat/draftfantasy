@@ -4,7 +4,7 @@ import type { CSSProperties } from "react";
 import { readAvailability } from "@/lib/availability";
 import { compareMetrics, leadersOf, MAX_COMPARE, type Metric } from "@/lib/compare";
 import { STATUS_NAME } from "@/lib/format";
-import { STAGE_NAME, transferFor } from "@/lib/transfers";
+import { STAGE_NAME } from "@/lib/transfers";
 import type { PlayerGame, PlayerLive } from "@/lib/types";
 import { useLeague } from "@/stores/league-provider";
 import { Crest, TeamName } from "./Crest";
@@ -127,7 +127,7 @@ function Last({ games }: { games: PlayerGame[] | undefined }) {
 
 function Notes({ p }: { p: PlayerLive }) {
   const news = readAvailability(p.news);
-  const transfer = transferFor(p);
+  const transfer = useLeague((s) => s.news?.transfers.find((t) => t.id === p.id));
   return (
     <ul className="compare-notes">
       <li data-down={p.status !== "a" || undefined}>{p.status === "a" ? "כשיר" : news.text || STATUS_NAME[p.status]}</li>

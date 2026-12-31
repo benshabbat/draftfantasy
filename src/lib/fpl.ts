@@ -4,6 +4,7 @@ import { compose } from "./compose";
 import { demoBundle, demoHistory, demoLineups, demoStats, demoTimelines } from "./demo";
 import { loadMatches, loadShots, loadSpots } from "./espn";
 import { cached, fetchJson, SEC } from "./http";
+import type { LiveTransfer } from "./live-transfers";
 import { buildMarket } from "./market";
 import { recapRows, type Recap } from "./recap";
 import { RECENT_ROUNDS, roundOf } from "./role";
@@ -97,9 +98,9 @@ export async function getAllPlayers(): Promise<PlayerLive[]> {
 }
 
 /** המלצות ועדכונים, יחד עם פרטי השחקנים שמופיעים בהם */
-export async function getMarket(): Promise<{ market: Market; players: PlayerLive[] }> {
+export async function getMarket(transfers?: LiveTransfer[]): Promise<{ market: Market; players: PlayerLive[] }> {
   const raw = await bundle();
-  const market = buildMarket(raw, ENTRY_ID);
+  const market = buildMarket(raw, ENTRY_ID, transfers);
   const ids = [...new Set([
     ...[...market.recommended, ...market.mine].map((r) => r.id),
     ...market.updates.map((u) => u.playerId),

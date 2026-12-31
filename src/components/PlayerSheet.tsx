@@ -7,7 +7,7 @@ import { pendingFor } from "@/lib/pending";
 import { roleOf } from "@/lib/role";
 import { spotDetail } from "@/lib/spots";
 import { DUTY_NAME } from "@/lib/set-pieces";
-import { STAGE_NAME, transferFor } from "@/lib/transfers";
+import { STAGE_NAME } from "@/lib/transfers";
 import type { PlayerLive } from "@/lib/types";
 import { useLeague, useOwner, usePlayer } from "@/stores/league-provider";
 import { useSettings } from "@/stores/settings-store";
@@ -157,12 +157,12 @@ function Availability({ p }: { p: PlayerLive }) {
 /** מה כותבים עליו: המעבר שנחקר והכותרות האחרונות */
 function Reports({ p }: { p: PlayerLive }) {
   const headlines = useLeague((s) => s.news?.items)?.filter((i) => i.players.some((x) => x.id === p.id)).slice(0, 3) ?? [];
-  const transfer = transferFor(p);
+  const transfer = useLeague((s) => s.news?.transfers.find((t) => t.id === p.id));
   if (!transfer && !headlines.length) return null;
   return (
     <section className="reports">
       <h3>{transfer ? `שוק ההעברות: ${STAGE_NAME[transfer.stage]}` : "בכותרות"}</h3>
-      {transfer && <p>{transfer.note} <a href={transfer.source.url} target="_blank" rel="noreferrer">{transfer.source.name}</a></p>}
+      {transfer && <p>{transfer.was ? "השלב עודכן לבד לפי הכותרות." : transfer.note} <a href={transfer.source.url} target="_blank" rel="noreferrer">{transfer.source.name}</a></p>}
       {headlines.map((i) => (
         <p key={i.id}><a href={i.url} target="_blank" rel="noreferrer" dir="ltr" lang="en">{i.title}</a> <small>{i.source}{i.at && `, ${fmtAgo(i.at)}`}</small></p>
       ))}

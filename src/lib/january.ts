@@ -6,7 +6,7 @@
 import type { Transfer } from "./transfers";
 
 export const WINDOW = { opens: "2027-01-01T00:00:00Z", closes: "2027-02-01T23:00:00Z" } as const;
-export const UPDATED = "2026-12-30";
+export const UPDATED = "2026-12-31";
 
 /** מושאלים בין קבוצות מהליגה. לפי חוק V.7.2 הם לא משחקים נגד הקבוצה המשאילה, אלא אם שתי הקבוצות הסכימו בכתב. */
 export const LOANS: { find: string; team: string; parent: string }[] = [
@@ -32,9 +32,9 @@ export const TRANSFERS: Transfer[] = [
   {
     dir: "in", name: "Maxi Araújo", find: "maxi araujo", from: "Sporting", to: "NFO", type: 2, stage: "talks",
     photos: { fotmob: 1031656 },
-    note: "Forest פתחה היום (30.12) משא ומתן רשמי. לפי ה-Telegraph ספורטינג דורשת 45 מיליון יורו ו-Forest מנסה להוריד. נכון לצהריים עוד לא הוגשה הצעה. ל-Milan לא היה משא ומתן של ממש, לפי Moretto.",
+    note: "Forest במשא ומתן מתקדם. לפי ה-Telegraph ו-Record הוגשה הצעה של כ-40 מיליון פאונד, וספורטינג רוצה 50 מיליון יורו. לפי InsideFutbol עוד לא הוגשה הצעה רשמית. גם Milan מתעניינת.",
     draft: "מגן שמאלי התקפי. Glasner מחפש בדיוק את התפקיד הזה, אז אם יחתום הוא צפוי לפתוח. יעד waiver ראשון בהגנה.",
-    source: { name: "Football Insider", url: "https://www.footballinsider247.com/nottingham-forest/marcelo-bielsa-wowed-by-player-nottingham-forest-are-trying-to-sign" },
+    source: { name: "Yahoo Sports", url: "https://sports.yahoo.com/soccer/articles/nottingham-forest-40m-bid-sportings-100900746.html" },
   },
   {
     dir: "in", name: "Igor Matanović", find: "matanovic", from: "Freiburg", to: "MUN", type: 4, stage: "interest",
@@ -46,9 +46,9 @@ export const TRANSFERS: Transfer[] = [
   {
     dir: "in", name: "Roberto Fernández", find: "roberto fernandez", from: "Espanyol", to: "EVE", type: 4, stage: "talks",
     photos: { fotmob: 1252373 },
-    note: "Everton כבר מדברת עם אספניול ומוכנה לשלם את סעיף השחרור, 29 מיליון פאונד, לפני שהוא מתייקר באמצע ינואר. הוא עצמו עוד לא החליט: לפי Romano (30.12) יבחר אחרי הדרבי מול ברצלונה בשבת. דיווח קודם מספרד טען שהוא מעדיף קבוצה גדולה יותר.",
+    note: "דחה את Newcastle (31.12). Everton מוכנה לשלם את סעיף השחרור, 29 מיליון פאונד, ולפי Romano הוא יחליט אחרי הדרבי מול ברצלונה בשבת. דיווח אחד מספרד טוען שהוא דחה גם את Everton ומעדיף להישאר.",
     draft: "10 שערים העונה. אם יחתום הוא יעד waiver ראשון בהתקפה. ב-Everton זה יפגע ב-Barry.",
-    source: { name: "Football365", url: "https://www.football365.com/news/everton-set-beat-man-utd-newcastle-seal-january-double-deal-toffees-close-agreement" },
+    source: { name: "TEAMtalk", url: "https://www.teamtalk.com/news/roberto-fernandez-rejects-multimillion-newcastle-offer-everton" },
   },
   {
     dir: "in", name: "Lamine Camara", find: "camara", from: "Monaco", to: "LIV", type: 3, stage: "talks",

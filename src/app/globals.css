@@ -575,6 +575,7 @@ kbd { font-family: inherit; font-size: .78rem; opacity: .75; }
 .card p { margin-top: .4rem; font-size: .93rem; }
 .card .draft, .card .src { color: var(--mute); }
 .card .src { font-size: .85rem; }
+.card .auto { font-weight: 600; }
 .card a, .feed a, .reports a { text-underline-offset: 3px; }
 .card > header { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .45rem .8rem; }
 .card > header strong button { font: inherit; color: inherit; } .card > header strong button:hover { text-decoration: underline; text-underline-offset: 4px; }

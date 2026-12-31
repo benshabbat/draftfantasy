@@ -5,7 +5,8 @@ import { ownerMap } from "./ownership";
 import { recentGames, recentShare } from "./role";
 import { dutiesByPlayer, dutyValue, setPieceTeams } from "./set-pieces";
 import { upcomingByTeam } from "./strength";
-import { isRisky, loanedFrom, transferFor } from "./transfers";
+import { liveTransfers, type LiveTransfer } from "./live-transfers";
+import { isRisky, loanedFrom } from "./transfers";
 import type { Market, Pos, Rated, RawBundle, RawElement, Recommendation, Upcoming } from "./types";
 
 /** מתחת לזה זה מילוי ספסל, לא המלצה */
@@ -16,7 +17,7 @@ const PER_POSITION = 6;
  * ציון לשחקן: בעיקר הכושר של החודש האחרון, אחר כך הממוצע העונתי,
  * ועוד קצת למי שבועט כדורים נייחים, לפי כמה הוא על הדשא. מתוקן לפי כמה הוא משחק ולפי שלושת המשחקים הבאים.
  */
-export function buildMarket(raw: RawBundle, entryId: number): Market {
+export function buildMarket(raw: RawBundle, entryId: number, known?: LiveTransfer[]): Market {
   const { bootstrap, ownership } = raw;
   const owner = ownerMap(ownership);
   const games = Math.max(1, Math.round(Math.max(0, ...bootstrap.elements.map((e) => e.minutes ?? 0)) / 90));
@@ -24,7 +25,7 @@ export function buildMarket(raw: RawBundle, entryId: number): Market {
   const duties = dutiesByPlayer(raw);
   const teamName = new Map(bootstrap.teams.map((t) => [t.id, t.short_name]));
   const named = (e: RawElement) => ({ name: e.web_name, fullName: `${e.first_name} ${e.second_name}`, team: teamName.get(e.team) ?? "" });
-  const transfers = new Map(bootstrap.elements.flatMap((e) => { const t = transferFor(named(e)); return t ? [[e.id, t] as const] : []; }));
+  const transfers = new Map((known ?? liveTransfers([], bootstrap, Date.now())).flatMap((t) => (t.id === null ? [] : [[t.id, t] as const])));
   const parents = new Map(bootstrap.elements.flatMap((e) => { const from = loanedFrom(named(e)); return from ? [[e.id, from] as const] : []; }));
   const nextGw = raw.game.next_event;
   const recent = recentGames(raw);

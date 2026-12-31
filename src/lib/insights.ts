@@ -1,7 +1,7 @@
 import { canPlay, readAvailability } from "./availability";
-import { UPDATED, WINDOW } from "./january";
+import { WINDOW } from "./january";
 import { movedAt } from "./moves";
-import type { Transfer } from "./transfers";
+import type { LiveTransfer } from "./live-transfers";
 import type { Pos, RaceRow, RawBundle, RawElement, Update } from "./types";
 
 const DAY = 24 * 3600_000;
@@ -11,7 +11,7 @@ const MAX = 80;
 type Owners = Map<number, number | null>;
 
 /** פציעות, מושעים, מעברים וחילופים, על כל מי שבליגה. האחרון ראשון. */
-export function buildUpdates(raw: RawBundle, owner: Owners, transfers: Map<number, Transfer>): Update[] {
+export function buildUpdates(raw: RawBundle, owner: Owners, transfers: Map<number, LiveTransfer>): Update[] {
   const out: Update[] = [];
   const nameOf = new Map(raw.bootstrap.elements.map((e) => [e.id, e.web_name]));
   const when = movedAt(raw);
@@ -41,7 +41,7 @@ export function buildUpdates(raw: RawBundle, owner: Owners, transfers: Map<numbe
     }
     const t = transfers.get(e.id);
     if (t && t.stage !== "stays" && held) {
-      out.push({ ...base, id: `transfer-${e.id}`, kind: "transfer", at: `${UPDATED}T09:00:00Z`, text: t.note, source: t.source });
+      out.push({ ...base, id: `transfer-${e.id}`, kind: "transfer", at: t.at, text: t.note, source: t.source });
     }
     if ((e.added ?? "") >= WINDOW.opens.slice(0, 10)) out.push({ ...base, id: `new-${e.id}`, kind: "new", at: e.added ?? null, text: "נוסף עכשיו ל-FPL" });
   }

@@ -1,3 +1,5 @@
+import type { LiveTransfer, Outsider } from "./live-transfers";
+
 export type Pos = 1 | 2 | 3 | 4;
 export type Phase = "pre" | "live" | "done" | "none";
 
@@ -343,10 +345,13 @@ export interface NewsItem {
   sourceId: string;
   at: string | null;
   players: (PlayerIdentity & { ownerId: number | null })[];
+  /** שחקנים מהכותרת שעוד לא ב-FPL */
+  names?: Outsider[];
 }
 
 export interface NewsState {
   items: NewsItem[];
+  transfers: LiveTransfer[];
   failed: string[];
   updatedAt: string;
 }

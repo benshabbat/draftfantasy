@@ -10,7 +10,7 @@ export const STAGE_NAME: Record<Stage, string> = {
   interest: "עניין", unlikely: "פחות סביר", stays: "כנראה נשאר",
 };
 
-/** מעבר שנחקר ידנית. in: מגיע מחוץ לליגה, move: כבר בליגה ועשוי לעזוב או לעבור קבוצה. */
+/** מעבר שנחקר, או שנוסף לבד (ראו live-transfers.ts). in: מגיע מחוץ לליגה, move: כבר בליגה ועשוי לעזוב או לעבור קבוצה. */
 export interface Transfer {
   dir: "in" | "move";
   name: string;
@@ -39,14 +39,16 @@ export type Group = (typeof GROUPS)[number]["id"];
 export const groupOf = (t: Transfer): Exclude<Group, "all"> => (t.stage === "unlikely" || t.stage === "stays" ? "quiet" : t.dir);
 
 /** מהקרוב ביותר לסגירה אל הרחוק */
-const ORDER: Stage[] = ["official", "agreed", "talks", "wants_out", "for_sale", "interest", "unlikely", "stays"];
+export const ORDER: Stage[] = ["official", "agreed", "talks", "wants_out", "for_sale", "interest", "unlikely", "stays"];
 export const byStage = (a: Transfer, b: Transfer) => ORDER.indexOf(a.stage) - ORDER.indexOf(b.stage);
 
 const wordsOf = (s: string) => new Set(fold(s).split(/[^a-z]+/));
 const hasAll = (find: string, own: Set<string>) => [...wordsOf(find)].every((w) => own.has(w));
 
 type Named = { name: string; fullName: string; team: string };
-const namesOf = (p: Named) => wordsOf(`${p.fullName} ${p.name}`);
+const namesOf = (p: Omit<Named, "team">) => wordsOf(`${p.fullName} ${p.name}`);
+
+export const sameName = (find: string, p: Omit<Named, "team">) => hasAll(find, namesOf(p));
 
 /** הקבוצה שהשאילה אותו, ולכן הוא לא אמור לשחק נגדה */
 export function loanedFrom(p: Named): string | null {
@@ -79,7 +81,7 @@ export interface Tracked { headlines: NewsItem[]; fresh: number; hot: boolean; s
 export function track(t: Transfer, id: number | null, items: NewsItem[], now: number): Tracked {
   // מי שב-FPL כבר זוהה בשרת. לאחרים מחפשים את השם, ושם מלא כשהמשפחה נפוצה (Hall, Scott).
   const name = t.dir === "in" ? t.find : t.name;
-  const headlines = items.filter((i) => (id !== null ? i.players.some((p) => p.id === id) : hasAll(name, wordsOf(i.title))));
+  const headlines = items.filter((i) => (id !== null ? i.players.some((p) => p.id === id) : hasAll(name, wordsOf(i.title)) || !!i.names?.some((n) => sameName(t.find, { name: n.name, fullName: n.name }))));
   const fresh = recent(headlines, now).length;
   return { headlines, fresh, hot: fresh >= HOT, signal: fresh ? readSignal(headlines[0]!.title) : null };
 }

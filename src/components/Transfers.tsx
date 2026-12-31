@@ -2,11 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { fmtAgo, fmtDay } from "@/lib/format";
-import { TRANSFERS, UPDATED } from "@/lib/january";
+import { UPDATED } from "@/lib/january";
+import type { LiveTransfer } from "@/lib/live-transfers";
 import { FILTERS, passes, type Filter } from "@/lib/ownership";
 import { playerPhotos } from "@/lib/player-photos";
 import { fold } from "@/lib/text";
-import { byStage, GROUPS, groupOf, STAGE_NAME, track, trending, type Group, type Signal, type Tracked, type Transfer } from "@/lib/transfers";
+import { byStage, GROUPS, groupOf, STAGE_NAME, track, trending, type Group, type Signal, type Tracked } from "@/lib/transfers";
 import { useFilterContext, useLeague, useLive, usePlayer } from "@/stores/league-provider";
 import { useSettings } from "@/stores/settings-store";
 import { TeamName } from "./Crest";
@@ -52,15 +53,15 @@ export function TransfersView() {
 /** המעברים שנחקרו, עם מה שהכותרות אומרות עליהם עכשיו. הכי מדוברים קודם. */
 function Tracker({ filter }: { filter: Filter }) {
   const items = useLeague((s) => s.news?.items) ?? [];
-  const ids = useLeague((s) => s.market?.transferIds) ?? {};
+  const transfers = useLeague((s) => s.news?.transfers);
   const players = useLeague((s) => s.data?.players) ?? {};
   const pool = useLeague((s) => s.pool);
   const now = useLive((d) => d.updatedAt);
   const ctx = useFilterContext();
   const [group, setGroup] = useState<Group>("all");
 
-  const rows = TRANSFERS.filter((t) => group === "all" || groupOf(t) === group).map((t) => {
-    const id = ids[t.name] ?? null;
+  const rows = (transfers ?? []).filter((t) => group === "all" || groupOf(t) === group).map((t) => {
+    const { id } = t;
     const ownerId = id === null ? null : (players[id] ?? pool?.[id])?.ownerId ?? null;
     return { t, id, ownerId, live: track(t, id, items, Date.parse(now)) };
   })
@@ -70,14 +71,14 @@ function Tracker({ filter }: { filter: Filter }) {
 
   return (
     <>
-      <p className="how">נחקר ב-{fmtDay(`${UPDATED}T12:00:00Z`)}, והכותרות חיות. החלון נפתח ב-1.1 ונסגר ב-2.2 ב-01:00. עד חתימה אלה דיווחים, לא עובדות.</p>
+      <p className="how">השלב, היעד ושחקנים חדשים מתעדכנים לבד לפי הכותרות ו-FPL. ההסברים נכתבו ב-{fmtDay(`${UPDATED}T12:00:00Z`)}. החלון נפתח ב-1.1 ונסגר ב-2.2 ב-01:00. עד חתימה אלה דיווחים, לא עובדות.</p>
       <Segmented<Group> label="סוג המעבר" options={GROUPS} value={group} onChange={setGroup} />
-      {rows.length ? <ul className="cards">{rows.map((r) => <TransferCard key={r.t.name} t={r.t} id={r.id} live={r.live} />)}</ul> : <p className="empty">אין מעבר שמתאים לסינון.</p>}
+      {!transfers ? <p className="empty">טוען את המעברים.</p> : rows.length ? <ul className="cards">{rows.map((r) => <TransferCard key={r.id ?? r.t.name} t={r.t} id={r.id} live={r.live} />)}</ul> : <p className="empty">אין מעבר שמתאים לסינון.</p>}
     </>
   );
 }
 
-function TransferCard({ t, id, live }: { t: Transfer; id: number | null; live: Tracked }) {
+function TransferCard({ t, id, live }: { t: LiveTransfer; id: number | null; live: Tracked }) {
   const p = usePlayer(id);
   const local = useLeague((s) => s.photos[fold(t.name)]);
   const openPlayer = useLeague((s) => s.openPlayer);
@@ -97,8 +98,10 @@ function TransferCard({ t, id, live }: { t: Transfer; id: number | null; live: T
         <Route t={t} />
         {p && <OwnerTag ownerId={p.ownerId} badge />}
       </header>
-      <p>{t.note}</p>
-      <p className="draft">{t.draft}</p>
+      {t.auto && t.auto !== "new" && <p className="auto">{autoText(t)}</p>}
+      {/* מה שנכתב לפני שהשלב השתנה כבר לא נכון */}
+      {t.was === undefined && <p>{t.note}</p>}
+      {t.draft && <p className="draft">{t.draft}</p>}
       {latest && (
         <div className="headline">
           <a href={latest.url} target="_blank" rel="noreferrer" dir="ltr" lang="en">{latest.title}</a>
@@ -109,13 +112,17 @@ function TransferCard({ t, id, live }: { t: Transfer; id: number | null; live: T
           </small>
         </div>
       )}
-      <p className="src"><a href={t.source.url} target="_blank" rel="noreferrer">{t.source.name}</a></p>
+      {!(t.auto === "new" && latest) && <p className="src"><a href={t.source.url} target="_blank" rel="noreferrer">{t.source.name}</a></p>}
     </li>
   );
 }
 
+/** מה השתנה לבד, ולפי מה */
+const autoText = (t: LiveTransfer) =>
+  t.auto === "fpl" ? "אושר ב-FPL." : t.was ? `השלב עודכן לבד לפי הכותרות. לפני כן: ${STAGE_NAME[t.was]}.` : "היעד עודכן לבד לפי הכותרות.";
+
 /** מאיזו קבוצה לאיזו, עם הסמלים */
-function Route({ t }: { t: Transfer }) {
+function Route({ t }: { t: LiveTransfer }) {
   return (
     <span className="route">
       <TeamName team={t.from} />
@@ -127,10 +134,10 @@ function Route({ t }: { t: Transfer }) {
 /** מי חוזר בכותרות ועוד לא ברשימה */
 function Trending() {
   const items = useLeague((s) => s.news?.items) ?? [];
-  const ids = useLeague((s) => s.market?.transferIds) ?? {};
+  const tracked = useLeague((s) => s.news?.transfers) ?? [];
   const now = useLive((d) => d.updatedAt);
   const openPlayer = useLeague((s) => s.openPlayer);
-  const list = trending(items, new Set(Object.values(ids)), Date.parse(now)).slice(0, 8);
+  const list = trending(items, new Set(tracked.flatMap((t) => t.id ?? [])), Date.parse(now)).slice(0, 8);
   return (
     <aside className="panel">
       <h2>עולים בכותרות</h2>

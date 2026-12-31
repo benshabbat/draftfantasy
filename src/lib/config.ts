@@ -17,10 +17,13 @@ export interface NewsSource {
   url: string;
   /** true = כל הפריטים הם על מעברים, אחרת מסננים לפי מילות מפתח */
   transfersOnly: boolean;
+  /** התשובה היא JSON של ESPN ולא RSS, והשחקנים מתויגים בה */
+  espn?: true;
 }
 
 export const NEWS_SOURCES: NewsSource[] = [
   { id: "sky", name: "Sky Sports", url: "https://www.skysports.com/rss/12691", transfersOnly: true },
+  { id: "espn", name: "ESPN", url: `${ESPN_API}/news?limit=50`, transfersOnly: false, espn: true },
   { id: "f365", name: "Football365", url: "https://www.football365.com/feed", transfersOnly: false },
   { id: "teamtalk", name: "TEAMtalk", url: "https://www.teamtalk.com/feed", transfersOnly: false },
   { id: "ffs", name: "Fantasy Football Scout", url: "https://www.fantasyfootballscout.co.uk/feed/", transfersOnly: false },
