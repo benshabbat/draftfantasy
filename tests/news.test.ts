@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { createMatcher } from "@/lib/match-players";
+import { createMatcher } from "@/lib/match/match-players";
 vi.mock("server-only", () => ({}));
 
 const el = (id: number, first_name: string, second_name: string, web_name = second_name) => ({ id, first_name, second_name, web_name });
@@ -25,7 +25,7 @@ describe("זיהוי שחקנים בכותרות", () => {
 
 describe("קריאת RSS", () => {
   it("כותרת, קישור, תאריך כולל BST, ומסנן קישורים לא תקינים", async () => {
-    const { parseFeed } = await import("@/lib/news");
+    const { parseFeed } = await import("@/lib/server/news");
     const items = parseFeed(`<rss version="2.0"><channel><title>x</title>
       <item><title><![CDATA[Bid &amp; deal]]></title><link>https://a.com/1</link><pubDate>Fri, 31 Jul 2026 13:05:00 BST</pubDate></item>
       <item><title>Spurs&#8217; plan</title><link>https://a.com/2</link></item>

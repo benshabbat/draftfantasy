@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { playerPhotos } from "@/lib/player-photos";
+import { playerPhotos } from "@/lib/player/player-photos";
 
 beforeEach(() => {
   vi.resetModules();
@@ -12,7 +12,7 @@ afterEach(() => {
 
 describe("תמונות אוטומטיות לשחקנים חדשים", () => {
   it("מזהה שחקן שנוסף אחרי פתיחת האתר, עם בקשה אחת לכל השחקנים", async () => {
-    const { automaticPhotos, REFRESH_MS } = await import("@/lib/automatic-photos");
+    const { automaticPhotos, REFRESH_MS } = await import("@/lib/player/automatic-photos");
     const get = vi.fn().mockResolvedValueOnce(Response.json({})).mockResolvedValueOnce(Response.json({
       900001: { espn: 100, fotmob: 200 },
       900002: { fotmob: 201 },
@@ -30,7 +30,7 @@ describe("תמונות אוטומטיות לשחקנים חדשים", () => {
   });
 
   it("כשל זמני לא חוסם ניסיון חדש ולא מאפשר טעינת כתובת חיצונית שרירותית", async () => {
-    const { automaticPhotos } = await import("@/lib/automatic-photos");
+    const { automaticPhotos } = await import("@/lib/player/automatic-photos");
     const get = vi.fn().mockRejectedValueOnce(new Error("offline")).mockResolvedValueOnce(Response.json({
       900003: { espn: "123", fotmob: -9, url: "https://example.org" },
       570929: { fotmob: 1630719 },

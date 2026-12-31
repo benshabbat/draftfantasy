@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { changeTitle } from "@/lib/changes";
-import { compose } from "@/lib/compose";
-import { demoBundle } from "@/lib/demo";
-import { pendingFor } from "@/lib/pending";
+import { changeTitle } from "@/lib/league/changes";
+import { compose } from "@/lib/league/compose";
+import { demoBundle } from "@/lib/demo/demo";
+import { pendingFor } from "@/lib/league/pending";
 import { share } from "@/lib/share";
 import { createLeagueStore } from "@/stores/league-store";
 import { settingsStore } from "@/stores/settings-store";

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { demoBundle } from "@/lib/demo";
-import { spotDetail, spotName, spotOf, summarizeSpots, type Start } from "@/lib/spots";
-import { PAST_STARTS } from "@/lib/spots-data";
+import { demoBundle } from "@/lib/demo/demo";
+import { spotDetail, spotName, spotOf, summarizeSpots, type Start } from "@/lib/player/spots";
+import { PAST_STARTS } from "@/lib/player/spots-data";
 vi.mock("server-only", () => ({}));
 
 describe("תפקיד מדויק", () => {
@@ -40,7 +40,7 @@ describe("תפקידים ממחזורים חדשים", () => {
       if (u.endsWith("/bootstrap-static")) return Response.json(demoBundle(0).bootstrap);
       return new Response("", { status: 500 });
     });
-    const { getSpots } = await import("@/lib/fpl");
+    const { getSpots } = await import("@/lib/server/fpl");
     expect((await getSpots())[366]?.main).toBe("am");
     expect([...new Set(urls.filter((u) => u.includes("/event/")))].sort()).toEqual(["/event/19/live", "/event/20/live"]);
   });

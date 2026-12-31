@@ -1,4 +1,4 @@
-import { getAllPlayers } from "@/lib/fpl";
-import { json } from "@/lib/route";
+import { getAllPlayers } from "@/lib/server/fpl";
+import { json } from "@/lib/server/route";
 
 export const GET = () => json("players", getAllPlayers);

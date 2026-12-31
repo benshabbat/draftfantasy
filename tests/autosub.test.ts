@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { benchPlan, effectiveXI, projectSubs, type SubInfo } from "@/lib/autosub";
+import { benchPlan, effectiveXI, projectSubs, type SubInfo } from "@/lib/league/autosub";
 import type { Phase, Pos } from "@/lib/types";
 
 /** 4-4-2: שוער 1, מגנים 2-5, קשרים 6-9, חלוצים 10-11. ספסל: שוער 12 ואז לפי הפרמטר. */

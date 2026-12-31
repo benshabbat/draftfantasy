@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { demoBundle } from "@/lib/demo";
-import { bestLineup, edge, total } from "@/lib/lineup";
-import { buildMarket } from "@/lib/market";
+import { demoBundle } from "@/lib/demo/demo";
+import { bestLineup, edge, total } from "@/lib/league/lineup";
+import { buildMarket } from "@/lib/market/market";
 import type { Pos, Rated } from "@/lib/types";
 
 const squad = (scores: Record<Pos, number[]>): Rated[] => {

@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { compose } from "@/lib/compose";
-import { demoBundle } from "@/lib/demo";
-import { buildMarket } from "@/lib/market";
-import { roleOf } from "@/lib/role";
+import { compose } from "@/lib/league/compose";
+import { demoBundle } from "@/lib/demo/demo";
+import { buildMarket } from "@/lib/market/market";
+import { roleOf } from "@/lib/player/role";
 
 /** חיובי: פתח, שלילי: נכנס מהספסל */
 const of = (...m: number[]) => roleOf({ recent: m.map((x, i) => ({ gw: i + 1, minutes: Math.abs(x), started: x > 0 })) });

@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { compareMetrics, leadersOf } from "@/lib/compare";
-import { compose } from "@/lib/compose";
-import { demoBundle, demoHistory } from "@/lib/demo";
-import { readHistory } from "@/lib/season";
+import { compareMetrics, leadersOf } from "@/lib/player/compare";
+import { compose } from "@/lib/league/compose";
+import { demoBundle, demoHistory } from "@/lib/demo/demo";
+import { readHistory } from "@/lib/league/season";
 import { createLeagueStore } from "@/stores/league-store";
 
 const state = compose(demoBundle(0), { entryId: 716077, now: "2026-12-29T20:36:00Z" });

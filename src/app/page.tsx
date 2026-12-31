@@ -1,5 +1,5 @@
-import { Ready } from "@/components/Ready";
-import { HomeView } from "@/components/HomeView";
+import { HomeView } from "@/components/home/HomeView";
+import { Ready } from "@/components/shared/Ready";
 
 export default function Page() {
   return <Ready><HomeView /></Ready>;

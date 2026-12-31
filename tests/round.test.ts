@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
-import { compose } from "@/lib/compose";
-import { demoBundle } from "@/lib/demo";
-import { buildRound } from "@/lib/round";
+import { compose } from "@/lib/league/compose";
+import { demoBundle } from "@/lib/demo/demo";
+import { buildRound } from "@/lib/league/round";
 import { createLeagueStore } from "@/stores/league-store";
 
 const raw = demoBundle(0);

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { METRICS, ranked, recapRows, squadOf, standouts, type RecapRow } from "@/lib/recap";
+import { METRICS, ranked, recapRows, squadOf, standouts, type RecapRow } from "@/lib/match/recap";
 import type { RawElement, RawLive } from "@/lib/types";
 vi.mock("server-only", () => ({}));
 
@@ -51,13 +51,13 @@ describe("בעיטות מ-ESPN", () => {
           say("Foul by Bukayo Saka (Arsenal).", "Bukayo Saka", "Declan Rice"),
         ],
       }));
-    const { loadShots } = await import("@/lib/espn");
+    const { loadShots } = await import("@/lib/server/espn");
     expect(await loadShots(live, boot)).toEqual({ missing: 0, shots: { 7: { shots: 4, onTarget: 2, created: 0 }, 8: { shots: 0, onTarget: 0, created: 2 } } });
   });
   it("כש-ESPN לא עונה, המשחק נספר כחסר", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     vi.stubGlobal("fetch", async () => new Response("", { status: 500 }));
-    const { loadShots } = await import("@/lib/espn");
+    const { loadShots } = await import("@/lib/server/espn");
     expect(await loadShots(live, boot)).toEqual({ missing: 1, shots: {} });
   });
 });

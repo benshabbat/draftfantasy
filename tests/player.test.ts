@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { readAvailability } from "@/lib/availability";
-import { diff } from "@/lib/changes";
-import { compose } from "@/lib/compose";
-import { demoBundle, demoHistory } from "@/lib/demo";
-import { passes } from "@/lib/ownership";
-import { pointsOf, readHistory, readSchedule, resultOf, storyOf, summarize } from "@/lib/season";
+import { readAvailability } from "@/lib/player/availability";
+import { diff } from "@/lib/league/changes";
+import { compose } from "@/lib/league/compose";
+import { demoBundle, demoHistory } from "@/lib/demo/demo";
+import { passes } from "@/lib/league/ownership";
+import { pointsOf, readHistory, readSchedule, resultOf, storyOf, summarize } from "@/lib/league/season";
 
 describe("הודעות הכשירות של FPL", () => {
   it.each([

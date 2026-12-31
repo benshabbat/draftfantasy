@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { withDecisions, type RawCommentary } from "@/lib/decisions";
-import { demoBundle } from "@/lib/demo";
-import { readTimeline, type RawKeyEvent } from "@/lib/timeline";
+import { withDecisions, type RawCommentary } from "@/lib/match/decisions";
+import { demoBundle } from "@/lib/demo/demo";
+import { readTimeline, type RawKeyEvent } from "@/lib/match/timeline";
 
 const teams = [{ id: "360", displayName: "Manchester United" }, { id: "366", displayName: "Sunderland" }, { id: "349", displayName: "AFC Bournemouth" }, { id: "331", displayName: "Brighton & Hove Albion" }];
 const say = (sequence: number, value: number, text: string, id = `c${sequence}`): RawCommentary => ({ sequence, text, time: { value, displayValue: `${Math.ceil(value / 60)}'` }, play: { id, wallclock: "2026-12-30T19:55:00Z" } });

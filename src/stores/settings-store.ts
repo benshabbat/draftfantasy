@@ -1,7 +1,7 @@
 import { useStore } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { createStore } from "zustand/vanilla";
-import type { Filter } from "@/lib/ownership";
+import type { Filter } from "@/lib/league/ownership";
 import { DEFAULT_THEME, type ThemeId } from "@/lib/themes";
 
 /** ביקור חוזר תוך הזמן הזה נחשב אותו ביקור, כדי שהסימון "חדש" לא ייעלם מרענון */

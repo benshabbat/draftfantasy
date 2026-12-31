@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { demoBundle, demoTimelines } from "@/lib/demo";
+import { demoBundle, demoTimelines } from "@/lib/demo/demo";
 vi.mock("server-only", () => ({}));
 
 const raw = demoBundle(0);
@@ -18,7 +18,7 @@ describe("טעינה מ-ESPN", () => {
   it("מוצא את המשחק לפי היום והקבוצות, ומשחק שלא נמצא פשוט חסר", async () => {
     const f = vi.fn(async (u: string) => Response.json(u.includes("scoreboard") ? board : { keyEvents: [goal] }));
     vi.stubGlobal("fetch", f);
-    const { loadMatches } = await import("@/lib/espn");
+    const { loadMatches } = await import("@/lib/server/espn");
     const [{ timelines: t }] = await Promise.all([loadMatches(raw, NOW), loadMatches(raw, NOW)]);
     expect(Object.keys(t)).toEqual(["176"]);
     expect(t[176]![0]).toMatchObject({ minute: "80", side: "a", who: { id: 335 }, other: { id: 339 }, at: "2026-12-29T21:09:00Z" });
@@ -26,13 +26,13 @@ describe("טעינה מ-ESPN", () => {
   });
   it("כש-ESPN לא עונה אין אירועים, ושום דבר לא נופל", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response("", { status: 500 })));
-    const { loadMatches } = await import("@/lib/espn");
+    const { loadMatches } = await import("@/lib/server/espn");
     expect(await loadMatches(raw, NOW)).toEqual({ timelines: {}, lineups: {}, stats: {} });
   });
   it("מחפש הרכבים רק ב-90 הדקות שלפני הבעיטה", async () => {
     const f = vi.fn(async (_: string) => Response.json({ events: [] }));
     vi.stubGlobal("fetch", f);
-    const { loadMatches } = await import("@/lib/espn");
+    const { loadMatches } = await import("@/lib/server/espn");
     const days = async (now: string) => { f.mockClear(); await loadMatches(raw, Date.parse(now)); return f.mock.calls.map(([u]) => u.split("dates=")[1]); };
     expect(await days("2026-12-30T17:59:00Z")).toEqual(["20261229"]);
     expect(await days("2026-12-30T18:00:00Z")).toEqual(["20261230"]);

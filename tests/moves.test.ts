@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { demoBundle } from "@/lib/demo";
-import { buildMarket } from "@/lib/market";
-import { buildRounds, hasRun, lastMove, newMoves } from "@/lib/moves";
+import { demoBundle } from "@/lib/demo/demo";
+import { buildMarket } from "@/lib/market/market";
+import { buildRounds, hasRun, lastMove, newMoves } from "@/lib/league/moves";
 import { settingsStore } from "@/stores/settings-store";
 
 /** הסבב האמיתי של מחזור 18 */

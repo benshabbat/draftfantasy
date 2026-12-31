@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { demoBundle } from "@/lib/demo";
+import { demoBundle } from "@/lib/demo/demo";
 vi.mock("server-only", () => ({}));
 
 const b = demoBundle(0);
@@ -32,7 +32,7 @@ describe("טעינה מ-FPL", () => {
       return body ? Response.json(body) : new Response("", { status: 404 });
     });
     vi.stubGlobal("fetch", f);
-    const { getLiveState } = await import("@/lib/fpl");
+    const { getLiveState } = await import("@/lib/server/fpl");
     const [a] = await Promise.all([getLiveState(), getLiveState()]);
     expect(a.demo).toBe(false);
     expect(a.duels[0]!.a.score).toBe(11);
@@ -44,7 +44,7 @@ describe("טעינה מ-FPL", () => {
   it("בלי FPL הרגיל הכול עובד, רק בלי הבועטים", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     vi.stubGlobal("fetch", vi.fn(async (u: string) => (u.includes("fantasy.") ? new Response("", { status: 503 }) : Response.json(reply(u)))));
-    const { getLiveState } = await import("@/lib/fpl");
+    const { getLiveState } = await import("@/lib/server/fpl");
     const s = await getLiveState();
     expect(s.duels[0]!.a.score).toBe(11);
     expect(s.players[399]!.duties).toEqual([]);
@@ -53,14 +53,14 @@ describe("טעינה מ-FPL", () => {
   it("מחזור קודם שלא נטען חסר, והשאר ממשיך", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     vi.stubGlobal("fetch", vi.fn(async (u: string) => (u.endsWith("/event/15/live") ? new Response("", { status: 503 }) : Response.json(reply(u)))));
-    const { getLiveState } = await import("@/lib/fpl");
+    const { getLiveState } = await import("@/lib/server/fpl");
     expect((await getLiveState()).players[399]!.recent!.map((g) => g.gw)).toEqual([13, 14, 16, 17]);
   });
 
   it("תקלה לא נשמרת במטמון", async () => {
     let down = true;
     vi.stubGlobal("fetch", vi.fn(async (u: string) => (down ? new Response("", { status: 503 }) : Response.json(reply(u)))));
-    const { getLiveState } = await import("@/lib/fpl");
+    const { getLiveState } = await import("@/lib/server/fpl");
     await expect(getLiveState()).rejects.toThrow("503");
     down = false;
     expect((await getLiveState()).duels).toHaveLength(5);

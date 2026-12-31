@@ -1,9 +1,5 @@
-import { getPlan } from "@/lib/fpl";
-import { quickTransfers } from "@/lib/news";
-import { json } from "@/lib/route";
+import { getPlan } from "@/lib/server/fpl";
+import { quickTransfers } from "@/lib/server/news";
+import { roundRoute } from "@/lib/server/route";
 
-export async function GET(_: Request, { params }: { params: Promise<{ gw: string }> }) {
-  const gw = Number((await params).gw);
-  if (!Number.isInteger(gw) || gw < 1 || gw > 38) return Response.json({ error: "bad_round" }, { status: 400 });
-  return json("plan", async () => getPlan(gw, await quickTransfers()));
-}
+export const GET = roundRoute("plan", async (gw) => getPlan(gw, await quickTransfers()));

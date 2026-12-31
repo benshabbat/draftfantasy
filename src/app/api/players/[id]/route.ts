@@ -1,5 +1,5 @@
-import { getDetails } from "@/lib/fpl";
-import { json } from "@/lib/route";
+import { getDetails } from "@/lib/server/fpl";
+import { json } from "@/lib/server/route";
 
 export async function GET(_: Request, { params }: { params: Promise<{ id: string }> }) {
   const id = Number((await params).id);

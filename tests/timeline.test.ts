@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { compose } from "@/lib/compose";
+import { compose } from "@/lib/league/compose";
 import { espnTeam } from "@/lib/crests";
-import { demoBundle, demoTimelines } from "@/lib/demo";
-import { eventPoints, extraAssists, findPlayer, howScored, readTimeline, type RawKeyEvent } from "@/lib/timeline";
+import { demoBundle, demoTimelines } from "@/lib/demo/demo";
+import { eventPoints, extraAssists, findPlayer, howScored, readTimeline, type RawKeyEvent } from "@/lib/match/timeline";
 
 const raw = demoBundle(0);
 const code = new Map(raw.bootstrap.teams.map((t) => [t.id, espnTeam(t.short_name)]));

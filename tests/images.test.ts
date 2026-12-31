@@ -1,13 +1,13 @@
 import { createElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { Crest } from "@/components/Crest";
-import { PlayerIcon, PlayerName } from "@/components/PlayerIcon";
-import { compose } from "@/lib/compose";
+import { Crest } from "@/components/shared/Crest";
+import { PlayerIcon, PlayerName } from "@/components/shared/PlayerIcon";
+import { compose } from "@/lib/league/compose";
 import { espnBadge } from "@/lib/crests";
-import { demoBundle } from "@/lib/demo";
-import { TRANSFERS } from "@/lib/january";
-import { playerPhotos } from "@/lib/player-photos";
+import { demoBundle } from "@/lib/demo/demo";
+import { TRANSFERS } from "@/lib/transfers/january";
+import { playerPhotos } from "@/lib/player/player-photos";
 import { LeagueStoreProvider } from "@/stores/league-provider";
 
 const initial = compose(demoBundle(0), { entryId: 716077, now: "2026-12-29T20:36:00Z" });

@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
-import { demoBundle } from "@/lib/demo";
-import { clubsIn, namesIn, readStage } from "@/lib/headlines";
-import { consensus, joined, liveTransfers, type Outsider } from "@/lib/live-transfers";
-import { buildMarket } from "@/lib/market";
-import { createMatcher } from "@/lib/match-players";
-import type { NewsItem, RawElement } from "@/lib/types";
+import { demoBundle } from "@/lib/demo/demo";
+import { clubsIn, namesIn, readStage } from "@/lib/transfers/headlines";
+import { consensus, joined, liveTransfers } from "@/lib/transfers/live-transfers";
+import { buildMarket } from "@/lib/market/market";
+import { createMatcher } from "@/lib/match/match-players";
+import type { NewsItem, Outsider, RawElement } from "@/lib/types";
 vi.mock("server-only", () => ({}));
 
 const { bootstrap } = demoBundle(0);
@@ -89,7 +89,7 @@ describe("רשימת מעברים שמתעדכנת לבד", () => {
 describe("ESPN", () => {
   it("כותרת עם שחקן מתויג שמוזכר בה, ובלי תיוגים אחרים", async () => {
     vi.doMock("next/cache", () => ({ cacheLife() {} }));
-    const { parseEspn } = await import("@/lib/news");
+    const { parseEspn } = await import("@/lib/server/news");
     const tag = (description: string) => ({ type: "athlete", description });
     expect(parseEspn({ articles: [{ headline: "Clubs eye move for Zaïre-Emery", published: "2026-12-30T23:03:00Z", links: { web: { href: "https://espn.com/1" } }, categories: [tag("Warren Zaïre-Emery"), tag("Amad Diallo")] }, { headline: "bad" }] }))
       .toEqual([{ title: "Clubs eye move for Zaïre-Emery", url: "https://espn.com/1", at: "2026-12-30T23:03:00Z", tags: ["Warren Zaïre-Emery"] }]);

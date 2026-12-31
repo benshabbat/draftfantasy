@@ -1,5 +1,5 @@
-import { MovesView } from "@/components/MovesView";
-import { Ready } from "@/components/Ready";
+import { MovesView } from "@/components/moves/MovesView";
+import { Ready } from "@/components/shared/Ready";
 
 export default function Page() {
   return <Ready><MovesView /></Ready>;

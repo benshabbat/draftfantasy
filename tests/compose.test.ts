@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { compose } from "@/lib/compose";
-import { demoBundle } from "@/lib/demo";
+import { compose } from "@/lib/league/compose";
+import { demoBundle } from "@/lib/demo/demo";
 
 const state = (elapsed = 0) => compose(demoBundle(elapsed), { entryId: 716077, now: "2026-12-29T20:36:00Z", demo: true });
 

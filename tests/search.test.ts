@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { compose } from "@/lib/compose";
-import { demoBundle } from "@/lib/demo";
+import { compose } from "@/lib/league/compose";
+import { demoBundle } from "@/lib/demo/demo";
 import { searchPlayers } from "@/lib/text";
 
 const raw = demoBundle(0);

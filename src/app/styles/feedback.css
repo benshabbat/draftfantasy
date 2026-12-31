@@ -1,0 +1,41 @@
+/* ---------- מה הלאה, במסך הבית אחרי שהמחזור נגמר ---------- */
+.next-step { display: flex; align-items: center; justify-content: space-between; gap: .8rem 1.2rem; margin-bottom: .8rem; padding: .8rem 1.1rem; background: var(--panel); border-radius: 20px; box-shadow: var(--lift); }
+.next-step > div { min-width: 0; }
+.next-step h2 { display: flex; flex-wrap: wrap; align-items: center; gap: .1rem .4rem; }
+.next-step p { margin-top: .15rem; color: var(--mute); font-size: .95rem; }
+.next-step p b { color: var(--mine); } .next-step small { white-space: nowrap; }
+.next-step .solid { flex: none; white-space: nowrap; padding-block: .6rem; }
+
+/* ---------- שורות נגללות: הקצה מתעמעם כשיש עוד תוכן לצד הזה ---------- */
+@supports (animation-timeline: scroll(self inline)) {
+  .segmented, .strip, .picker .duels { animation: edges linear both; animation-timeline: scroll(self inline); }
+}
+/* המסכה בתוך האנימציה: שורה שלא גולשת לא מקבלת אותה, והצל שלה לא נחתך */
+@keyframes edges {
+  0%, 1% { mask-image: linear-gradient(to left, #000 calc(100% - 3rem), transparent); }
+  2%, 98% { mask-image: linear-gradient(to left, transparent, #000 3rem, #000 calc(100% - 3rem), transparent); }
+  99%, 100% { mask-image: linear-gradient(to left, transparent, #000 3rem); }
+}
+
+/* ---------- הודעות קופצות ---------- */
+.toasts { position: fixed; z-index: 20; bottom: 1.5rem; inset-inline-start: 1.5rem; display: grid; gap: .5rem; width: min(20rem, calc(100vw - 2rem)); }
+.toast { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .9rem; background: var(--tone); color: var(--ink); border-radius: 16px; padding: .7rem 1.1rem; box-shadow: 0 12px 32px var(--shade); animation: rise .45s var(--ease); }
+.toast[data-tone="league"] { background: var(--text); }
+.toast span { display: grid; line-height: 1.3; }
+.toast small { color: inherit; }
+.toast b { font-size: 2rem; line-height: 1; }
+.toast .shirt { width: 2.4rem; }
+@keyframes rise { from { transform: translateY(1.5rem) scale(.96); opacity: 0; } }
+
+/* ---------- טעינה ותקלה ---------- */
+.blank { padding: 6rem 0; display: grid; justify-items: center; gap: 1rem; text-align: center; }
+.skeleton { display: grid; gap: 1rem; }
+.skeleton > * { border-radius: 20px; background: linear-gradient(100deg, var(--panel) 40%, var(--raise) 50%, var(--panel) 60%) 0 0 / 300% 100%; animation: shimmer 1.6s infinite linear; }
+.skeleton i { height: 3.4rem; }
+.skeleton i + i { height: 6rem; width: min(100%, 30rem); margin-inline: auto; }
+.skeleton div { height: 33rem; }
+@keyframes shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
+
+/* ---------- מעבר בין דפים ---------- */
+::view-transition-group(*) { animation-duration: .28s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
+::view-transition-old(*), ::view-transition-new(*) { animation-duration: .2s; }

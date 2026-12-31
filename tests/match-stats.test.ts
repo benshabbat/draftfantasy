@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { demoBundle, demoStats } from "@/lib/demo";
-import { expectedGoals, isFreeKickShot, readDefence, readShooters, readStats } from "@/lib/match-stats";
+import { demoBundle, demoStats } from "@/lib/demo/demo";
+import { expectedGoals, isFreeKickShot, readDefence, readShooters, readStats } from "@/lib/match/match-stats";
 
 const f = { team_h: 1, team_a: 2 };
 const espnId = (t: number) => t * 10;

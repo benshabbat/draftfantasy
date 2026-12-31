@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { demoBundle, demoLineups } from "@/lib/demo";
-import { readLineup, rowsOf, subMinutes, xiRole, type RawRoster } from "@/lib/match-lineup";
+import { demoBundle, demoLineups } from "@/lib/demo/demo";
+import { readLineup, rowsOf, subMinutes, xiRole, type RawRoster } from "@/lib/match/match-lineup";
 import type { TimelineEvent } from "@/lib/types";
 
 const raw = demoBundle(0);

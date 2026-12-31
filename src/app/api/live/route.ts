@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
-import { getLiveState } from "@/lib/fpl";
-import { json } from "@/lib/route";
+import { getLiveState } from "@/lib/server/fpl";
+import { json } from "@/lib/server/route";
 
 export function GET(req: NextRequest) {
   const extra = (req.nextUrl.searchParams.get("watch") ?? "")

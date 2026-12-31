@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { byRelevance } from "@/lib/fixtures";
+import { byRelevance } from "@/lib/league/fixtures";
 import type { Fixture } from "@/lib/types";
 
 describe("סדר המשחקים", () => {

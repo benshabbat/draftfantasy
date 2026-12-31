@@ -1,13 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { demoBundle } from "@/lib/demo";
-import { TRANSFERS } from "@/lib/january";
+import { demoBundle } from "@/lib/demo/demo";
+import { TRANSFERS } from "@/lib/transfers/january";
 import { hasCrest } from "@/lib/crests";
-import { isBack } from "@/lib/availability";
-import { buildMarket, hotPicks, replacementFor, roundReplacement, roundSwaps } from "@/lib/market";
-import { dutiesByPlayer } from "@/lib/set-pieces";
-import { easeLevel, easeOf, teamStrength } from "@/lib/strength";
-import { byStage, groupOf, loanedFrom, readSignal, sourcesOf, track, transferFor, trending } from "@/lib/transfers";
+import { isBack } from "@/lib/player/availability";
+import { buildMarket } from "@/lib/market/market";
+import { dutiesByPlayer } from "@/lib/player/set-pieces";
+import { easeLevel, easeOf, teamStrength } from "@/lib/league/strength";
+import { byStage, groupOf, loanedFrom, readSignal, sourcesOf, track, transferFor, trending } from "@/lib/transfers/transfers";
 import type { NewsItem } from "@/lib/types";
+import { hotPicks, replacementFor, roundReplacement, roundSwaps } from "@/lib/market/swaps";
 
 const raw = demoBundle(0);
 const market = buildMarket(raw, 716077);
