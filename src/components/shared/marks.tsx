@@ -1,5 +1,6 @@
-/** סימני שער ובישול. מצוירים במילוי ולא בקו, כדי שיהיו ברורים גם בגודל קטן על המגרש. */
-export function Ball({ own = false }: { own?: boolean }) {
+/** סימני המשחק: שער, בישול, כרטיס וחילוף. צבעוניים ומלאים, כדי שיהיו ברורים גם בגודל קטן על המגרש. */
+
+export function Ball({ own = false, missed = false }: { own?: boolean; missed?: boolean }) {
   return (
     <svg className="mark mark-ball" data-own={own || undefined} viewBox="0 0 24 24" aria-hidden>
       <circle cx="12" cy="12" r="10.6" />
@@ -10,18 +11,37 @@ export function Ball({ own = false }: { own?: boolean }) {
           <path className="seam" d="M12 4.7v2.9" />
         </g>
       ))}
+      {missed && <g className="miss"><circle cx="19" cy="19" r="6" /><path d="m16.9 16.9 4.2 4.2M21.1 16.9l-4.2 4.2" /></g>}
     </svg>
   );
 }
 
-/** נעל בתוך עיגול, באותו גודל ומשקל כמו הכדור, כדי שתיראה גם על רקע כהה */
+/** נעל כדורגל, מאותו סט של שאר האיקונים, בתוך עיגול בגודל הכדור */
 export function Boot() {
   return (
     <svg className="mark mark-boot" viewBox="0 0 24 24" aria-hidden>
       <circle cx="12" cy="12" r="10.6" />
-      <path d="M4.6 6.2h4.6c.5 2.4 2 3.9 4.3 4.5l3 .7c2 .5 3.3 1.6 3.3 3.3H4.2c0-2.8.7-5.3.4-8.5z" />
-      <path d="M4.2 15.5h15.6v.4c0 .5-.4.9-.9.9h-.3v1.4h-1.9v-1.4h-1.1v1.4h-1.9v-1.4h-3.2v1.4H8.6v-1.4H7.3v1.4H5.4v-1.4h-.3c-.5 0-.9-.4-.9-.9z" />
-      <path className="lace" d="m9.7 9.7 1.5-1.3M11.7 11.5l1.2-1.6" />
+      <path transform="translate(3.36 3.29) scale(.72)" d="M5.55 22.025q-.8 0-1.537-.3t-1.313-.9l-.175-.175q-.225-.2-.287-.5t.062-.575l1.55-3.95l2.325.8q.3.1.575-.037t.375-.438q.125-.275-.012-.55T6.7 15l-2.3-.775l.425-1.1l2.425.825q.3.1.575-.038t.375-.437q.1-.275-.025-.55t-.4-.375l-2.4-.825l.425-1.1l2.5.85q.3.125.575-.012t.375-.438q.125-.3-.013-.562t-.412-.388L6.35 9.25l.8-2.05q.2-.5.688-.762T8.85 6.3l1.45.275q.425.075.8-.062t.675-.438q.325-.35.45-.775t0-.85l-.125-.375q-.125-.4-.037-.812t.387-.713l1.075-1.075q.425-.45 1.063-.45t1.062.425l4.525 4.6q.55.575.563 1.363t-.513 1.362l.475.475q.15.175.263.363t.112.387q0 .175-.075.35t-.275.375q-.3.275-.712.288t-.713-.288l-.45-.475l-.7.725l.45.45q.275.275.275.7t-.275.7q-.3.275-.712.288t-.713-.288l-.45-.425l-2.8 2.85l.425.4q.3.3.3.713t-.3.712q-.3.275-.712.288t-.713-.288l-.4-.425l-.7.725l.4.4q.275.275.275.7t-.275.7q-.3.275-.712.287t-.713-.287l-.4-.375l-.7.7l.4.375q.275.3.275.713t-.275.712q-.3.275-.712.288t-.713-.288l-.4-.4q-.575.575-1.263.85t-1.462.275" />
+    </svg>
+  );
+}
+
+/** second: צהוב שני, כלומר צהוב ומעליו אדום */
+export function Card({ kind }: { kind: "yellow" | "red" | "second" }) {
+  return (
+    <svg className="mark mark-card" data-kind={kind} viewBox={kind === "second" ? "0 0 19 24" : "0 0 14 24"} aria-hidden>
+      {kind === "second" && <rect className="yellow" x="1.8" y="2.6" width="11" height="16.4" rx="2.4" transform="rotate(-9 7 11)" />}
+      <rect className={kind === "yellow" ? "yellow" : "red"} x={kind === "second" ? 6.6 : 1.5} y={kind === "second" ? 5 : 3.8} width="11" height="16.4" rx="2.4" transform={kind === "second" ? "rotate(5 12 13)" : undefined} />
+    </svg>
+  );
+}
+
+/** חילוף: ירוק נכנס, אדום יוצא */
+export function Subs() {
+  return (
+    <svg className="mark mark-subs" viewBox="0 0 24 24" aria-hidden>
+      <path className="in" d="M17 20V4.6M12.6 9 17 4.6 21.4 9" />
+      <path className="out" d="M7 4v15.4M2.6 15 7 19.4 11.4 15" />
     </svg>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { Icon } from "@/components/shared/icons";
 
 export interface Head { id: string; label: string; title: string }
 
@@ -18,7 +19,7 @@ export function Grid<T>({ caption, name, heads, sort, onSort, rows, keyOf, title
           <th scope="col">{name}</th>
           {order.map((h) => (
             <th key={h.id} scope="col" aria-sort={h.id === sort.id ? (sort.up ? "ascending" : "descending") : undefined}>
-              <button title={h.title} onClick={() => onSort(h.id)}>{h.label}{h.id === sort.id && <i aria-hidden>{sort.up ? "▲" : "▼"}</i>}</button>
+              <button title={h.title} onClick={() => onSort(h.id)}>{h.label}{h.id === sort.id && <Icon name={sort.up ? "up" : "down"} />}</button>
             </th>
           ))}
         </tr></thead>

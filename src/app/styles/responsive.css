@@ -42,7 +42,7 @@
   .top-tools { grid-column: 2; gap: .1rem; }
   .top nav { position: fixed; z-index: 10; bottom: calc(.7rem + env(safe-area-inset-bottom)); inset-inline: .8rem; border-radius: 22px; padding: .35rem; background: var(--raise); box-shadow: 0 10px 30px var(--shade); }
   .top nav a { flex: 1; flex-direction: column; gap: .05rem; padding: .4rem .2rem .35rem; font-size: .78rem; border-radius: 17px; }
-  .top nav .icon { display: block; width: 1.35rem; height: 1.35rem; }
+  .top nav .icon { display: block; width: 1.5rem; height: 1.5rem; }
   .top nav a > .badge { position: absolute; top: .15rem; inset-inline-end: calc(50% - 1.5rem); }
   .nav-pill { border-radius: 17px; }
   [data-theme="night"] .nav-pill { background: var(--line-2); }

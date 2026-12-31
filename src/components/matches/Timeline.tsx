@@ -8,7 +8,7 @@ import type { Fixture, TimelineEvent, TimelineWho } from "@/lib/types";
 import { useLeague, useLive, useMyDuel, useOwner, usePlayer } from "@/stores/league-provider";
 import { Crest } from "@/components/shared/Crest";
 import { Icon } from "@/components/shared/icons";
-import { Ball, Boot } from "@/components/shared/marks";
+import { Ball, Boot, Card, Subs } from "@/components/shared/marks";
 import { PlayerName } from "@/components/shared/PlayerIcon";
 import { Segmented } from "@/components/shared/ui";
 
@@ -42,11 +42,11 @@ function Told({ e }: { e: TimelineEvent }): ReactNode {
   }
 }
 
-function Badge({ kind }: { kind: TimelineEvent["kind"] }) {
-  const name = kind === "sub" ? "news" : kind === "penMissed" ? "close" : kind === "penGiven" ? "penalties" : null;
-  if (kind === "var") return <span className="ev-badge ev-var">VAR</span>;
-  return <span className="ev-badge" data-kind={kind} aria-hidden>{isGoal(kind) ? <Ball own={kind === "own"} /> : name ? <Icon name={name} /> : <i />}</span>;
-}
+const BADGE: Record<TimelineEvent["kind"], ReactNode> = {
+  goal: <Ball />, penalty: <Ball />, own: <Ball own />, penMissed: <Ball missed />, penGiven: <Icon name="penalties" />,
+  yellow: <Card kind="yellow" />, secondYellow: <Card kind="second" />, red: <Card kind="red" />, sub: <Subs />, var: <b>VAR</b>,
+};
+const Badge = ({ kind }: { kind: TimelineEvent["kind"] }) => <span className="ev-badge" data-kind={kind} aria-hidden={kind !== "var" || undefined}>{BADGE[kind]}</span>;
 
 const Minute = ({ e }: { e: TimelineEvent }) => <b className="num ev-min"><bdi dir="ltr">{e.minute}′</bdi></b>;
 /** כמו בתוצאה שלמעלה: הבית מימין */

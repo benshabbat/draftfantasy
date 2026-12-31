@@ -53,7 +53,7 @@ function Picks() {
   return (
     <>
       <section className="hot">
-        <h2><Icon name="fire" />המלצות חמות</h2>
+        <h2><Icon name="fire" filled />המלצות חמות</h2>
         {hot.length ? <ol>{hot.map((h) => <HotCard key={h.rec.id} h={h} />)}</ol> : <p className="empty">אין כרגע פנוי שעדיף בבירור על מי שיש לך.</p>}
       </section>
       <section className="picks">

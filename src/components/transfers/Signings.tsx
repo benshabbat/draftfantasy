@@ -71,7 +71,7 @@ function Row({ s, fresh }: { s: Signing; fresh: boolean }) {
     <li data-new={fresh || undefined}>
       <div>
         <strong>{s.id !== null ? <button className="link" onClick={() => openPlayer(s.id!)}><bdi>{s.name}</bdi></button> : <bdi>{s.name}</bdi>} {s.type && <PosTag type={s.type} id={s.id ?? undefined} />}</strong>
-        <span className="route">{s.from && <><TeamName team={s.from} /><i role="img" aria-label="אל">←</i></>}<TeamName team={s.to} /></span>
+        <span className="route">{s.from && <><TeamName team={s.from} /><i role="img" aria-label="אל"><Icon name="to" /></i></>}<TeamName team={s.to} /></span>
         <span className="feed-kind"><b data-kind={s.official ? "back" : "doubt"}>{s.official ? "ב-FPL" : "לפי הכותרות"}</b><small>{fresh && <em>חדש</em>} {s.at && <time dateTime={s.at}>{fmtAgo(s.at)}</time>}</small></span>
       </div>
       <p>{p && s.official ? <OwnerTag ownerId={p.ownerId} locked={p.locked} badge /> : !s.official && s.id === null && "עוד לא ב-FPL, אז אי אפשר לבקש אותו עדיין."}{s.source && <> <a href={s.source.url} target="_blank" rel="noreferrer"><Icon name="news" /><bdi>{s.source.title ?? s.source.name}</bdi></a></>}</p>

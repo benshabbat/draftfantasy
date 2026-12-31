@@ -4,7 +4,7 @@ import { fmtTime, POS_NAME, XI_NAME } from "@/lib/format";
 import type { PlayerLive, Slot } from "@/lib/types";
 import { useLeague, usePlayer, useXiRole } from "@/stores/league-provider";
 import { Crest } from "./Crest";
-import { Ball, Boot } from "./marks";
+import { Ball, Boot, Card } from "./marks";
 import { PlayerIcon } from "./PlayerIcon";
 import { PosTag } from "./PosTag";
 
@@ -53,8 +53,8 @@ export function Pips({ player: p }: { player: PlayerLive }) {
       {p.goals > 0 && <span className="tally"><Ball />{p.goals > 1 && <b>{p.goals}</b>}</span>}
       {p.assists > 0 && <span className="tally"><Boot />{p.assists > 1 && <b>{p.assists}</b>}</span>}
       {p.ownGoals > 0 && <span className="tally"><Ball own />{p.ownGoals > 1 && <b>{p.ownGoals}</b>}</span>}
-      {p.yellow > 0 && !p.red && <i className="pip yellow" />}
-      {p.red > 0 && <i className="pip red" />}
+      {p.yellow > 0 && !p.red && <span className="tally"><Card kind="yellow" /></span>}
+      {p.red > 0 && <span className="tally"><Card kind="red" /></span>}
     </span>
   );
 }

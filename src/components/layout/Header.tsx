@@ -19,7 +19,7 @@ const NAV = [
   { href: "/moves", label: "חילופים", icon: "moves" },
   { href: "/market", label: "שוק", icon: "market" },
   { href: "/stats", label: "נתונים", icon: "stats" },
-  { href: "/transfers", label: "מעברים", icon: "news" },
+  { href: "/transfers", label: "מעברים", icon: "transfers" },
 ] as const;
 
 export function Header() {
@@ -42,7 +42,7 @@ export function Header() {
             {NAV.map((n) => (
               <Link key={n.href} href={n.href} aria-current={path === n.href ? "page" : undefined}>
                 {path === n.href && <ViewTransition name="nav-pill" share="nav-pill" default="none"><i className="nav-pill" /></ViewTransition>}
-                <Icon name={n.icon} /><span>{n.label}</span>{path !== n.href && (n.href === "/transfers" ? <NewUpdates /> : n.href === "/moves" && <NewMoves />)}
+                <Icon name={n.icon} filled={path === n.href} /><span>{n.label}</span>{path !== n.href && (n.href === "/transfers" ? <NewUpdates /> : n.href === "/moves" && <NewMoves />)}
               </Link>
             ))}
           </nav>

@@ -24,7 +24,7 @@
 .route { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .4rem; font-weight: 500; }
 .route:last-child { grid-column: 1 / -1; }
 .route .named { gap: .4rem; } .route .crest { width: 1.6rem; }
-.route i, .route .unknown { color: var(--mute); font-weight: 400; }
+.route i, .route .unknown { color: var(--mute); font-weight: 400; } .route i .icon { display: block; width: 1.15rem; height: 1.15rem; }
 .headline { margin-top: .6rem; padding-top: .55rem; border-top: 1px solid var(--line); }
 .headline a { display: block; text-align: left; font-weight: 500; font-size: .93rem; line-height: 1.4; text-decoration: none; } .headline a:hover { text-decoration: underline; }
 .headline small { display: flex; flex-wrap: wrap; align-items: center; gap: .1rem .8rem; margin-top: .2rem; }

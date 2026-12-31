@@ -112,7 +112,7 @@ function TransferCard({ t, id, live }: { t: LiveTransfer; id: number | null; liv
           <small>
             {latest.source}{latest.at && `, ${fmtAgo(latest.at)}`}
             {live.signal && <b data-signal={live.signal}>{SIGNAL_NAME[live.signal]}</b>}
-            {live.hot && <b data-signal="hot"><Icon name="fire" />{live.fresh} כותרות ב-3 ימים</b>}
+            {live.hot && <b data-signal="hot"><Icon name="fire" filled />{live.fresh} כותרות ב-3 ימים</b>}
           </small>
         </div>
       )}
@@ -130,7 +130,7 @@ function Route({ t }: { t: LiveTransfer }) {
   return (
     <span className="route">
       <TeamName team={t.from} />
-      {t.stage !== "stays" && <><i role="img" aria-label="אל">←</i>{t.to ? <TeamName team={t.to} /> : <span className="unknown">עוד לא ידוע לאן</span>}</>}
+      {t.stage !== "stays" && <><i role="img" aria-label="אל"><Icon name="to" /></i>{t.to ? <TeamName team={t.to} /> : <span className="unknown">עוד לא ידוע לאן</span>}</>}
     </span>
   );
 }
