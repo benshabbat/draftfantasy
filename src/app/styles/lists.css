@@ -99,4 +99,3 @@
 .profile-grid .panel > * + p { margin-top: .4rem; } .profile-grid ul > li { padding-block: .5rem; }
 .profile [data-good] { color: var(--live); } .profile [data-bad] { color: var(--down); }
 .profile .swap button { min-height: 2rem; } .profile .swap > small { margin-inline-start: auto; }
-
