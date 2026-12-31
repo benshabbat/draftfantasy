@@ -275,6 +275,18 @@ export const TRANSFERS: Transfer[] = [
     source: { name: "CaughtOffside", url: "https://www.caughtoffside.com/2026/12/28/spurs-eye-major-statement-signing-after-scouting-22-year-old-liverpool-target-extensively/" },
   },
   {
+    dir: "in", name: "Gustavo Varela", find: "gustavo varela", from: "Monza", to: "TOT", type: 4, stage: "talks",
+    photos: { espn: 384482 },
+    checked: "2026-12-31T15:45:00Z",
+    note: "לפי AS (ספרד) ספרס פתחה בשיחות עליו, והמחיר קצת יותר מ-30 מיליון יורו. מנגד, לפי Football Insider מונזה מעדיפה להשאיר אותו, ויש דיווחים שתדרוש כ-40 מיליון.",
+    draft: "חלוץ בכושר: 13 שערים ב-15 הופעות העונה, לפי הדיווחים. אם יחתום זה יפגע ב-Solanke וב-Marmoush. לעקוב, עוד לא לפעול.",
+    source: { name: "Football365", url: "https://www.football365.com/news/tottenham-now-in-official-talks-for-striker-signing-with-serie-a-side-open-to-selling-in-january" },
+    more: [
+      { name: "Football Insider", url: "https://www.footballinsider247.com/tottenham-hotspur/sources-tottenhams-chances-of-signing-gustavo-varela-in-january-revealed" },
+      { name: "To The Lane And Back", url: "https://tothelaneandback.com/2026/12/30/tottenham-open-talks-sign-ac-monza-striker-gustavo-varela/" },
+    ],
+  },
+  {
     dir: "in", name: "Mauro Icardi", find: "icardi", from: "Galatasaray", to: "TOT", type: 4, stage: "interest",
     photos: { fotmob: 282770 },
     checked: "2026-12-31T15:15:00Z",
@@ -424,16 +436,26 @@ export const TRANSFERS: Transfer[] = [
     source: { name: "FootballTransfers", url: "https://www.footballtransfers.com/en/transfer-news/uk-premier-league/2026/12/chelsea-star-pushing-january-exit-disastrous-summer-transfer-geovany-quenda" },
   },
   {
-    dir: "move", name: "Callum Hudson-Odoi", find: "hudson odoi", from: "NFO", to: null, stage: "interest",
-    note: "עשוי לזוז בינואר. עוד לא ידוע לאן.",
-    draft: "כמעט לא משחק ב-Forest. שווה בדיקה רק אחרי מעבר.",
-    source: { name: "Sky Sports", url: "https://www.skysports.com/football/news/13626605/premier-league-transfer-news-what-every-club-plans-to-do-in-2027-january-window" },
+    dir: "move", name: "Callum Hudson-Odoi", find: "hudson odoi", from: "NFO", to: "Roma", stage: "interest",
+    checked: "2026-12-31T15:45:00Z",
+    note: "רומא התעניינה בו בנובמבר, סביב 10 מיליון פאונד, אולי בהשאלה עם אופציה לקנייה. מאז אין דיווח על הצעה. החוזה שלו עד 2028.",
+    draft: "כמעט לא משחק ב-Forest. אם יעבור לרומא, הוא יוצא מהליגה.",
+    source: { name: "TEAMtalk", url: "https://www.teamtalk.com/nottingham-forest/callum-hudson-odoi-nottingham-forest-as-roma" },
+    more: [
+      { name: "Sky Sports", url: "https://www.skysports.com/football/news/13626605/premier-league-transfer-news-what-every-club-plans-to-do-in-2027-january-window" },
+    ],
   },
   {
-    dir: "move", name: "Arnaud Kalimuendo", find: "kalimuendo", from: "NFO", to: null, stage: "interest",
-    note: "Forest עשויה לשחרר אותו.",
+    dir: "move", name: "Arnaud Kalimuendo", find: "kalimuendo", from: "NFO", to: "Frankfurt", stage: "for_sale",
+    checked: "2026-12-31T15:45:00Z",
+    note: "פרנקפורט, שבה היה מושאל בעונה שעברה, רוצה אותו שוב, וגם Milan מתעניינת. Forest מבקשת 30 מיליון יורו. הדיווחים סותרים אם היא תסכים להשאלה.",
     draft: "כמעט לא משחק. אין סיבה להחזיק.",
-    source: { name: "Sky Sports", url: "https://www.skysports.com/football/news/13626605/premier-league-transfer-news-what-every-club-plans-to-do-in-2027-january-window" },
+    source: { name: "GOAL", url: "https://www.goal.com/en/news/eintracht-frankfurt-nottingham-forest-arnaud-kalimuendo-january-target-transfer-loan-exit/blt0af9fc82db2e306a" },
+    more: [
+      { name: "Sport Witness", url: "https://sportwitness.co.uk/nottingham-forest-want-e30m-for-january-exit-not-considering-loan/" },
+      { name: "Football Insider", url: "https://www.footballinsider247.com/nottingham-forest/transfers/sources-eintracht-frankfurt-join-race-to-sign-nottingham-forest-star-in-january" },
+      { name: "Sky Sports", url: "https://www.skysports.com/football/news/13626605/premier-league-transfer-news-what-every-club-plans-to-do-in-2027-january-window" },
+    ],
   },
   {
     dir: "move", name: "Joe Willock", find: "willock", from: "NEW", to: null, stage: "interest",
@@ -442,10 +464,14 @@ export const TRANSFERS: Transfer[] = [
     source: { name: "Sky Sports", url: "https://www.skysports.com/football/news/13626605/premier-league-transfer-news-what-every-club-plans-to-do-in-2027-january-window" },
   },
   {
-    dir: "move", name: "Cody Gakpo", find: "gakpo", from: "LIV", to: "TOT", stage: "interest",
-    note: "ספרס רוצה לחדש את הניסיון מהקיץ. דיווח יחיד מצרפת.",
+    dir: "move", name: "Cody Gakpo", find: "gakpo", from: "LIV", to: "TOT", stage: "unlikely",
+    checked: "2026-12-31T15:45:00Z",
+    note: "לפי Foot Mercato (27.12) ספרס שוקלת לחזור אליו כבר בינואר. אבל לפי העיתונאי ההולנדי Joost Blaauwhof יש סיכוי קטן מאוד שיעזוב עכשיו. החוזה שלו עד 2030.",
     draft: "בספרס כנראה היה פותח יותר. לא לפעול לפי זה עדיין.",
-    source: { name: "BBC (Yahoo Sports)", url: "https://sports.yahoo.com/soccer/articles/gossip-spurs-resume-interest-liverpools-085350285.html" },
+    source: { name: "To The Lane And Back", url: "https://tothelaneandback.com/2026/12/30/tottenham-january-transfer-blow-pursuit-liverpool-star-cody-gakpo/" },
+    more: [
+      { name: "BBC (Yahoo Sports)", url: "https://sports.yahoo.com/soccer/articles/gossip-spurs-resume-interest-liverpools-085350285.html" },
+    ],
   },
   {
     dir: "move", name: "Rayan Aït-Nouri", find: "nouri", from: "MCI", to: "Atlético Madrid", stage: "for_sale",

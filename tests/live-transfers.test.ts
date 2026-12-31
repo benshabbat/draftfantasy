@@ -6,6 +6,11 @@ import { buildMarket } from "@/lib/market/market";
 import { createMatcher } from "@/lib/match/match-players";
 import type { NewsItem, Outsider, RawElement } from "@/lib/types";
 vi.mock("server-only", () => ({}));
+// כרטיס קבוע ל-Gakpo: הרשימה האמיתית משתנה כל יום, והבדיקות כאן על הלוגיקה ולא עליה
+vi.mock("@/lib/transfers/january", async (original) => {
+  const real = await original<typeof import("@/lib/transfers/january")>();
+  return { ...real, TRANSFERS: real.TRANSFERS.map((t) => (t.name === "Cody Gakpo" ? { ...t, stage: "interest", to: "TOT", checked: undefined } : t)) };
+});
 
 const { bootstrap } = demoBundle(0);
 const NOW = Date.parse("2027-01-03T12:00:00Z");
