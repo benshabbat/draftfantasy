@@ -6,7 +6,7 @@ import { isBack } from "@/lib/availability";
 import { buildMarket, hotPicks, replacementFor, roundReplacement, roundSwaps } from "@/lib/market";
 import { dutiesByPlayer } from "@/lib/set-pieces";
 import { easeLevel, easeOf, teamStrength } from "@/lib/strength";
-import { byStage, groupOf, loanedFrom, readSignal, track, transferFor, trending } from "@/lib/transfers";
+import { byStage, groupOf, loanedFrom, readSignal, sourcesOf, track, transferFor, trending } from "@/lib/transfers";
 import type { NewsItem } from "@/lib/types";
 
 const raw = demoBundle(0);
@@ -151,6 +151,15 @@ describe("המלצות לפי מחזור", () => {
 });
 
 describe("מעברים", () => {
+  it("לכל מעבר יש מקור, ואין אותו קישור פעמיים באותו כרטיס", () => {
+    for (const t of TRANSFERS) {
+      const urls = sourcesOf(t).map((s) => s.url);
+      expect(urls.every((u) => u.startsWith("https://")), t.name).toBe(true);
+      expect(new Set(urls).size, t.name).toBe(urls.length);
+    }
+    expect(new Set(TRANSFERS.map((t) => t.name)).size).toBe(TRANSFERS.length);
+  });
+
   const me = { id: 716077, news: (title: string, at: string, players: number[] = []): NewsItem => ({
     id: title, title, url: "https://a.com", source: "x", sourceId: "x", at,
     players: players.map((id) => ({ id, name: "", team: "MCI", type: 3 as const, ownerId: null })),

@@ -6,7 +6,7 @@ import type { LiveTransfer } from "@/lib/live-transfers";
 import { FILTERS, passes, type Filter } from "@/lib/ownership";
 import { playerPhotos } from "@/lib/player-photos";
 import { fold } from "@/lib/text";
-import { byStage, GROUPS, groupOf, STAGE_NAME, track, trending, type Group, type Signal, type Tracked } from "@/lib/transfers";
+import { byStage, GROUPS, groupOf, sourcesOf, STAGE_NAME, track, trending, type Group, type Signal, type Tracked } from "@/lib/transfers";
 import { useFilterContext, useLeague, useLive, usePlayer } from "@/stores/league-provider";
 import { useSettings } from "@/stores/settings-store";
 import { TeamName } from "./Crest";
@@ -16,7 +16,7 @@ import { NewsBoard } from "./News";
 import { OwnerTag } from "./Owner";
 import { PlayerIcon, PlayerLabel, PlayerName } from "./PlayerIcon";
 import { PosTag } from "./PosTag";
-import { Segmented } from "./ui";
+import { Segmented, Sources } from "./ui";
 import { UpdateList } from "./Updates";
 
 type View = "updates" | "tracker" | "news";
@@ -111,7 +111,7 @@ function TransferCard({ t, id, live }: { t: LiveTransfer; id: number | null; liv
           </small>
         </div>
       )}
-      {!(t.auto === "new" && latest) && <p className="src"><a href={t.source.url} target="_blank" rel="noreferrer">{t.source.name}</a>{t.noted && t.was === undefined && <>, נבדק {fmtAgo(t.noted)}</>}</p>}
+      {!(t.auto === "new" && latest) && <p className="src">{t.more ? "מקורות: " : "מקור: "}<Sources list={sourcesOf(t)} />{t.noted && t.was === undefined && <>, נבדק {fmtAgo(t.noted)}</>}</p>}
     </li>
   );
 }

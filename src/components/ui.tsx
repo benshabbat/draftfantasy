@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, type ReactNode } from "react";
 import { signed } from "@/lib/format";
+import type { Source } from "@/lib/transfers";
 
 /** בחירה אחת מתוך כמה כפתורים */
 export function Segmented<T extends string | number | null>({ label, options, value, onChange }: {
@@ -44,4 +45,9 @@ export function Lines({ items, label }: { items: { key: string; text: ReactNode;
       {items.map((x) => <div key={x.key}><dt>{x.text}</dt><dd dir="ltr" data-down={x.points < 0 || undefined}>{signed(x.points)}</dd></div>)}
     </dl>
   );
+}
+
+/** קישורים למקורות, מופרדים בפסיק */
+export function Sources({ list }: { list: Source[] }) {
+  return list.map((s, i) => <Fragment key={s.url}>{i > 0 && ", "}<a href={s.url} target="_blank" rel="noreferrer"><bdi>{s.name}</bdi></a></Fragment>);
 }

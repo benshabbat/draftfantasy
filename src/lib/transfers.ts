@@ -10,6 +10,8 @@ export const STAGE_NAME: Record<Stage, string> = {
   interest: "עניין", unlikely: "פחות סביר", stays: "כנראה נשאר",
 };
 
+export interface Source { name: string; url: string }
+
 /** מעבר שנחקר, או שנוסף לבד (ראו live-transfers.ts). in: מגיע מחוץ לליגה, move: כבר בליגה ועשוי לעזוב או לעבור קבוצה. */
 export interface Transfer {
   dir: "in" | "move";
@@ -29,8 +31,12 @@ export interface Transfer {
   note: string;
   /** מה זה אומר לדראפט */
   draft: string;
-  source: { name: string; url: string };
+  source: Source;
+  /** מקורות נוספים, מהחשוב לפחות חשוב */
+  more?: Source[];
 }
+
+export const sourcesOf = (t: Pick<Transfer, "source" | "more">): Source[] => [t.source, ...(t.more ?? [])];
 
 /** מי שבשלב כזה עלול להחליף קבוצה בקרוב */
 export const isRisky = (s: Stage) => s === "official" || s === "talks" || s === "wants_out" || s === "for_sale";
