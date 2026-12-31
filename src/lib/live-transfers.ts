@@ -14,6 +14,8 @@ export interface LiveTransfer extends Transfer {
   auto: "fpl" | "headlines" | "new" | null;
   /** השלב שנכתב במחקר, אם השתנה מאז */
   was?: Stage;
+  /** מתי ההסבר נבדק. ריק בכרטיס שנוסף לבד */
+  noted?: string;
   /** מתי זה עודכן */
   at: string;
 }
@@ -22,7 +24,6 @@ const DAY = 24 * 3600_000;
 const FRESH = 3 * DAY;
 /** אחרי שבוע בלי מחקר ובלי אף כותרת, עניין כבר לא נחשב פעיל */
 const STALE = 7 * DAY;
-const RESEARCHED = `${UPDATED}T07:00:00Z`;
 
 const time = (i: NewsItem) => (i.at ? Date.parse(i.at) : 0);
 /** כותרת על שחקן אחד בלבד. כשיש כמה, אי אפשר לדעת על מי מהם מדובר. */
@@ -75,7 +76,8 @@ export function liveTransfers(items: NewsItem[], bootstrap: Pick<RawBootstrap, "
     const e = known.get(t.name)
       // מי שהגיע מחוץ לליגה: FPL מוסיף אותו כשהוא חותם
       ?? (t.dir === "in" ? bootstrap.elements.find((x) => x.status !== "u" && (x.added ?? "") >= UPDATED && sameName(t.find, named(x))) : undefined);
-    const base = { ...t, id: e?.id ?? null, auto: null, at: RESEARCHED };
+    const noted = t.checked ?? UPDATED;
+    const base = { ...t, id: e?.id ?? null, auto: null, noted, at: noted };
     if (e) {
       const team = short.get(e.team)!;
       const left = e.status === "u" ? joined(e.news) : null;
@@ -85,14 +87,14 @@ export function liveTransfers(items: NewsItem[], bootstrap: Pick<RawBootstrap, "
     if (t.stage === "official") return base;
 
     const all = track(t, e?.id ?? null, fresh, now).headlines.filter(isSolo);
-    const since = all.filter((i) => time(i) > Date.parse(RESEARCHED));
+    const since = all.filter((i) => time(i) > Date.parse(noted));
     const said = consensus(since);
     const goal = destination(since, t.from, t.dir === "in" ? isPremier : undefined);
     const to = goal && goal.votes >= 2 ? goal.team : t.to;
     // "עניין" הוא המעט שכותרת אומרת, אז הוא לא מבטל שלב מתקדם יותר
     const moved = said && said.stage !== t.stage && !(said.stage === "interest" && !["unlikely", "stays"].includes(t.stage));
     if (moved || to !== t.to) return { ...base, to, stage: moved ? said.stage : t.stage, was: moved ? t.stage : undefined, auto: "headlines", at: since[0]!.at! };
-    if (!all.length && items.length && now - Date.parse(RESEARCHED) > STALE && (t.stage === "interest" || t.stage === "talks")) return { ...base, stage: "unlikely", was: t.stage, auto: "headlines", at: new Date(now).toISOString() };
+    if (!all.length && items.length && now - Date.parse(noted) > STALE && (t.stage === "interest" || t.stage === "talks")) return { ...base, stage: "unlikely", was: t.stage, auto: "headlines", at: new Date(now).toISOString() };
     return base;
   });
 

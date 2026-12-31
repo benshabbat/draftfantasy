@@ -24,6 +24,8 @@ export interface Transfer {
   /** רק למי שעוד לא ב-FPL */
   type?: Pos;
   stage: Stage;
+  /** מתי ההסבר נבדק, אם זה אחרי הבדיקה של כל הרשימה (UPDATED) */
+  checked?: string;
   note: string;
   /** מה זה אומר לדראפט */
   draft: string;

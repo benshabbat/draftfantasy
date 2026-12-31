@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { fmtAgo, fmtDay } from "@/lib/format";
-import { UPDATED } from "@/lib/january";
+import { fmtAgo } from "@/lib/format";
 import type { LiveTransfer } from "@/lib/live-transfers";
 import { FILTERS, passes, type Filter } from "@/lib/ownership";
 import { playerPhotos } from "@/lib/player-photos";
@@ -71,7 +70,7 @@ function Tracker({ filter }: { filter: Filter }) {
 
   return (
     <>
-      <p className="how">השלב, היעד ושחקנים חדשים מתעדכנים לבד לפי הכותרות ו-FPL. ההסברים נכתבו ב-{fmtDay(`${UPDATED}T12:00:00Z`)}. החלון נפתח ב-1.1 ונסגר ב-2.2 ב-01:00. עד חתימה אלה דיווחים, לא עובדות.</p>
+      <p className="how">השלב, היעד ושחקנים חדשים מתעדכנים לבד לפי הכותרות ו-FPL. בכל כרטיס כתוב מתי ההסבר נבדק. החלון נפתח ב-1.1 ונסגר ב-2.2 ב-01:00. עד חתימה אלה דיווחים, לא עובדות.</p>
       <Segmented<Group> label="סוג המעבר" options={GROUPS} value={group} onChange={setGroup} />
       {!transfers ? <p className="empty">טוען את המעברים.</p> : rows.length ? <ul className="cards">{rows.map((r) => <TransferCard key={r.id ?? r.t.name} t={r.t} id={r.id} live={r.live} />)}</ul> : <p className="empty">אין מעבר שמתאים לסינון.</p>}
     </>
@@ -112,7 +111,7 @@ function TransferCard({ t, id, live }: { t: LiveTransfer; id: number | null; liv
           </small>
         </div>
       )}
-      {!(t.auto === "new" && latest) && <p className="src"><a href={t.source.url} target="_blank" rel="noreferrer">{t.source.name}</a></p>}
+      {!(t.auto === "new" && latest) && <p className="src"><a href={t.source.url} target="_blank" rel="noreferrer">{t.source.name}</a>{t.noted && t.was === undefined && <>, נבדק {fmtAgo(t.noted)}</>}</p>}
     </li>
   );
 }

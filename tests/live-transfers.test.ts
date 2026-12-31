@@ -53,6 +53,11 @@ describe("רשימת מעברים שמתעדכנת לבד", () => {
     const same = get("Maxi Araújo", [item("Forest keen on Maxi Araujo"), item("Forest eye Maxi Araujo")]);
     expect(same).toMatchObject({ stage: "talks", auto: null });
   });
+  it("כל הסבר והשעה שלו: כותרת שקדמה לבדיקה לא משנה שלב, ואחריה כן", () => {
+    const at = "2026-12-30T20:00:00Z"; const now = Date.parse("2026-12-31T09:00:00Z");
+    expect(get("Cody Gakpo", [item("Gakpo Everton medical", 367, at), item("Gakpo deal agreed", 367, at)], bootstrap, now)).toMatchObject({ stage: "agreed", noted: "2026-12-30T12:54:00Z" });
+    expect(get("Lamine Camara", [item("Lamine Camara medical", undefined, at), item("Lamine Camara deal agreed", undefined, at)], bootstrap, now)).toMatchObject({ stage: "talks", auto: null, noted: "2026-12-31T07:35:00Z" });
+  });
   it("כותרת על שני שחקנים לא נספרת", () => {
     const two = { ...item("deal agreed", 367), players: [367, 144].map((id) => ({ id, name: "p", team: "LIV", type: 3 as const, ownerId: null })) };
     expect(get("Cody Gakpo", [two, { ...two, id: "b" }]).auto).toBeNull();

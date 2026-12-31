@@ -1,12 +1,13 @@
 /**
  * חלון ינואר: מעברים שנחקרו ונכתבו ידנית. הלוגיקה ב-transfers.ts, כאן רק הנתונים.
- * כל עוד לא חתם, זו הערכה לפי הדיווחים ולא עובדה. לעדכון: משנים פריט ואת UPDATED.
+ * כל עוד לא חתם, זו הערכה לפי הדיווחים ולא עובדה. לעדכון: משנים פריט ואת השעה ב-checked שלו.
  * כותרות חדשות, הודעות מעבר רשמיות ושחקנים שנוספו ל-FPL מגיעים לבד.
  */
 import type { Transfer } from "./transfers";
 
 export const WINDOW = { opens: "2027-01-01T00:00:00Z", closes: "2027-02-01T23:00:00Z" } as const;
-export const UPDATED = "2026-12-31";
+/** מתי נבדקה כל הרשימה. מי שנבדק אחר כך מקבל checked משלו. */
+export const UPDATED = "2026-12-30T12:54:00Z";
 
 /** מושאלים בין קבוצות מהליגה. לפי חוק V.7.2 הם לא משחקים נגד הקבוצה המשאילה, אלא אם שתי הקבוצות הסכימו בכתב. */
 export const LOANS: { find: string; team: string; parent: string }[] = [
@@ -32,6 +33,7 @@ export const TRANSFERS: Transfer[] = [
   {
     dir: "in", name: "Maxi Araújo", find: "maxi araujo", from: "Sporting", to: "NFO", type: 2, stage: "talks",
     photos: { fotmob: 1031656 },
+    checked: "2026-12-31T07:20:00Z",
     note: "Forest במשא ומתן מתקדם. לפי ה-Telegraph ו-Record הוגשה הצעה של כ-40 מיליון פאונד, וספורטינג רוצה 50 מיליון יורו. לפי InsideFutbol עוד לא הוגשה הצעה רשמית. גם Milan מתעניינת.",
     draft: "מגן שמאלי התקפי. Glasner מחפש בדיוק את התפקיד הזה, אז אם יחתום הוא צפוי לפתוח. יעד waiver ראשון בהגנה.",
     source: { name: "Yahoo Sports", url: "https://sports.yahoo.com/soccer/articles/nottingham-forest-40m-bid-sportings-100900746.html" },
@@ -46,6 +48,7 @@ export const TRANSFERS: Transfer[] = [
   {
     dir: "in", name: "Roberto Fernández", find: "roberto fernandez", from: "Espanyol", to: "EVE", type: 4, stage: "talks",
     photos: { fotmob: 1252373 },
+    checked: "2026-12-31T07:20:00Z",
     note: "דחה את Newcastle (31.12). Everton מוכנה לשלם את סעיף השחרור, 29 מיליון פאונד, ולפי Romano הוא יחליט אחרי הדרבי מול ברצלונה בשבת. דיווח אחד מספרד טוען שהוא דחה גם את Everton ומעדיף להישאר.",
     draft: "10 שערים העונה. אם יחתום הוא יעד waiver ראשון בהתקפה. ב-Everton זה יפגע ב-Barry.",
     source: { name: "TEAMtalk", url: "https://www.teamtalk.com/news/roberto-fernandez-rejects-multimillion-newcastle-offer-everton" },
@@ -53,9 +56,10 @@ export const TRANSFERS: Transfer[] = [
   {
     dir: "in", name: "Lamine Camara", find: "camara", from: "Monaco", to: "LIV", type: 3, stage: "talks",
     photos: { fotmob: 1436305 },
-    note: "ליברפול מכינה הצעה רשמית ראשונה, והוא רוצה להגיע. מונאקו מעדיפה לחכות לקיץ, וליברפול כנראה צריכה קודם למכור.",
+    checked: "2026-12-31T07:35:00Z",
+    note: "לפי Romano ליברפול היא הכי רצינית וכבר בקשר עם הסביבה שלו, וצ'לסי ירדה מהעניין. מונאקו מעדיפה לחכות לקיץ, אבל תמכור בהצעה טובה, סביב 47 מיליון פאונד.",
     draft: "קשר אחורי: בעיקר נקודות מפעולות הגנה, פחות משערים.",
-    source: { name: "Football Talk", url: "https://football-talk.co.uk/241381/liverpool-preparing-formal-offer-to-sign-lamine-camara-from-monaco" },
+    source: { name: "Football365", url: "https://www.football365.com/news/liverpool-fabrizio-romano-dream-394-word-update-lamine-camara-transfer" },
   },
   {
     dir: "in", name: "Younes Ebnoutalib", find: "ebnoutalib", from: "Frankfurt", to: "TOT", type: 4, stage: "interest",
@@ -93,11 +97,12 @@ export const TRANSFERS: Transfer[] = [
     source: { name: "BBC, Yahoo Sports", url: "https://sports.yahoo.com/soccer/articles/gossip-spurs-target-gloukh-gakpo-082754956.html" },
   },
   {
-    dir: "in", name: "John Stones", find: "john stones", from: "Inter", to: "EVE", type: 2, stage: "wants_out",
+    dir: "in", name: "John Stones", find: "john stones", from: "Inter", to: "EVE", type: 2, stage: "talks",
     photos: { fotmob: 263653 },
-    note: "לפי TEAMtalk (30.12) הוא רוצה לחזור לאנגליה, ואינטר מוכנה לשחרר אותו בסכום קטן או בחינם. Everton מובילה, וגם יונייטד, ניוקאסל ופאלאס בתמונה. עוד אין סיכום.",
-    draft: "בלם. שווה רק אם יפתח קבוע.",
-    source: { name: "Football365", url: "https://www.football365.com/news/everton-set-beat-man-utd-newcastle-seal-january-double-deal-toffees-close-agreement" },
+    checked: "2026-12-31T07:35:00Z",
+    note: "Everton מדברת עם הנציגים שלו, ואינטר מוכנה לשחרר אותו. עוד אין סיכום, והדיווחים חלוקים אם צריך לשלם עליו. גם יונייטד, צ'לסי, ניוקאסל ופאלאס מתעניינות.",
+    draft: "בלם. שיחק רק 8 פעמים באינטר בגלל פציעות. שווה רק אם יפתח קבוע.",
+    source: { name: "Football Italia", url: "https://football-italia.net/inter-open-door-to-stones-exit-everton/" },
   },
   {
     dir: "in", name: "Lloyd Kelly", find: "lloyd kelly", from: "Juventus", to: "MUN", type: 2, stage: "interest",
@@ -193,13 +198,15 @@ export const TRANSFERS: Transfer[] = [
   {
     dir: "in", name: "Folarin Balogun", find: "balogun", from: "Monaco", to: "EVE", type: 4, stage: "for_sale",
     photos: { fotmob: 982677 },
-    note: "מונאקו מוכנה למכור סביב 40 מיליון פאונד, והסוכן Mendes הציע אותו ליונייטד (Romano, 24.12). לפי ESPN יונייטד לא מעוניינת. גם Everton, Milan וקבוצה מטורקיה בתמונה.",
+    checked: "2026-12-31T07:35:00Z",
+    note: "הוא רוצה לעזוב, ומונאקו פתוחה למכור אבל כבר לא חייבת. לפי Romano יונייטד לא מתקדמת עליו. גם Everton, Milan ויובנטוס הוזכרו.",
     draft: "חלוץ, 40 שערים ב-106 משחקים במונאקו. אם יחתום באנגליה הוא יעד waiver בהתקפה.",
-    source: { name: "TEAMtalk", url: "https://www.teamtalk.com/manchester-united/jorge-mendes-directly-offers-40m-transfer-folarin-balogun-fabrizio-romano" },
+    source: { name: "FootballTransfers", url: "https://www.footballtransfers.com/en/transfer-news/fr-ligue-1/2026/12/folarin-baloguns-monaco-escape-route-is-rapidly-closing" },
   },
   {
     dir: "in", name: "Anis Hadj Moussa", find: "hadj moussa", from: "Feyenoord", to: "NEW", type: 3, stage: "interest",
     photos: { fotmob: 1576876 },
+    checked: "2026-12-30T17:35:00Z",
     note: "פיינורד הציעה אותו לכמה קבוצות, כולל ניוקאסל, סביב 29 עד 35 מיליון יורו. עוד לא ברור אם ניוקאסל תלך על זה בינואר.",
     draft: "כנף ימני, 9 שערים ו-2 בישולים ב-20 משחקים. אם יחתום ויפתח, שווה waiver.",
     source: { name: "FootballTransfers", url: "https://www.footballtransfers.com/nl/transfernieuws/uk-premier-league/2026/12/feyenoord-biedt-anis-hadj-moussa-aan-bij-newcastle-united-dit-wacht-hem-bij-een-transfer" },
@@ -207,6 +214,7 @@ export const TRANSFERS: Transfer[] = [
   {
     dir: "in", name: "Barış Alper Yılmaz", find: "alper yilmaz", from: "Galatasaray", to: "CRY", type: 3, stage: "unlikely",
     photos: { fotmob: 890232 },
+    checked: "2026-12-30T17:35:00Z",
     note: "הסוכן שלו אישר פגישות עם פאלאס (Sport Witness), וגם ניוקאסל ו-Everton מתעניינות. אבל לפי Sabah (30.12) גלאטסראיי לא תמכור אותו באמצע העונה.",
     draft: "כנף, 7 שערים ו-4 בישולים העונה. כנראה סיפור לקיץ, לא לחכות לו.",
     source: { name: "Sabah", url: "https://www.sabah.com.tr/spor/futbol/2026/12/30/galatasaraydan-baris-alper-yilmaz-karari-ingiltereye-gitmek-icin-dil-egitimi-aliyordu" },
@@ -214,6 +222,7 @@ export const TRANSFERS: Transfer[] = [
   {
     dir: "in", name: "Luis Suárez", find: "luis suarez", from: "Sporting", to: "EVE", type: 4, stage: "unlikely",
     photos: { fotmob: 792303 },
+    checked: "2026-12-30T17:35:00Z",
     note: "לפי Romano (24.12) ספורטינג דחתה הצעה רשמית של 45 מיליון יורו מ-Everton, שמאז התקדמה עם Roberto Fernández.",
     draft: "חלוץ קולומביאני, 9 שערים ו-2 בישולים ב-15 משחקי ליגה. רלוונטי רק אם Everton תחזור עם הצעה גבוהה יותר.",
     source: { name: "GiveMeSport", url: "https://www.givemesport.com/romano-everton-submit-37m-bid-sign-striker-luis-suarez/" },
@@ -221,6 +230,7 @@ export const TRANSFERS: Transfer[] = [
   {
     dir: "in", name: "Christian Kofane", find: "kofane", from: "Leverkusen", to: "EVE", type: 4, stage: "unlikely",
     photos: { fotmob: 1705081 },
+    checked: "2026-12-30T17:35:00Z",
     note: "לברקוזן דחתה הצעה של Everton. המאמן Moyes אמר ב-19.12: \"ניסינו, אבל אמרו לנו שלא ימכרו\".",
     draft: "חלוץ בן 20. אין מה לחכות לו בינואר.",
     source: { name: "Read Everton", url: "https://readeverton.com/moyes-everton-tried-for-christian-kofane-but-leverkusen-will-not-sell-in-january" },
@@ -228,6 +238,7 @@ export const TRANSFERS: Transfer[] = [
   {
     dir: "in", name: "Samu Aghehowa", find: "aghehowa", from: "Porto", to: "TOT", type: 4, stage: "unlikely",
     photos: { fotmob: 1414859 },
+    checked: "2026-12-30T17:35:00Z",
     note: "לפי CaughtOffside (28.12) הוא העדיפות של ספרס בחוד, אבל פורטו רוצה להשאיר אותו ויש לו סעיף שחרור של 100 מיליון יורו.",
     draft: "חלוץ, 5 שערים ב-3 המשחקים האחרונים. אם יפתיע ויגיע, הוא יעד waiver ראשון.",
     source: { name: "CaughtOffside", url: "https://www.caughtoffside.com/2026/12/28/spurs-eye-major-statement-signing-after-scouting-22-year-old-liverpool-target-extensively/" },
@@ -242,27 +253,31 @@ export const TRANSFERS: Transfer[] = [
   },
   {
     dir: "move", name: "Fábio Carvalho", find: "fabio carvalho", from: "BRE", to: "HUL", stage: "interest",
+    checked: "2026-12-30T17:35:00Z",
     note: "האל וליון עדיין רוצות אותו (Sky, 30.12), אבל המאמן Andrews אמר שהוא מהשחקנים שברנטפורד רוצה להשאיר. היא לא תשאיל אותו לקבוצה מהליגה, אז האל תצטרך לקנות.",
     draft: "עוד לא פתח בליגה העונה, 25 דקות בסך הכול. בהאל יקבל יותר. לעקוב, לא לקחת עדיין.",
     source: { name: "Sky Sports", url: "https://www.skysports.com/transfer-centre" },
   },
   {
-    dir: "move", name: "Michael Keane", find: "keane", from: "EVE", to: "CRY", stage: "talks",
-    note: "פאלאס הציעה 3 מיליון פאונד. החוזה שלו נגמר בקיץ.",
+    dir: "move", name: "Michael Keane", find: "keane", from: "EVE", to: "CRY", stage: "interest",
+    checked: "2026-12-31T07:35:00Z",
+    note: "פאלאס מוכנה להציע 3 מיליון פאונד. Everton רוצה קודם מחליף, והחוזה שלו נגמר בקיץ.",
     draft: "אם יעבור, יכול לפתוח בהגנה של פאלאס.",
-    source: { name: "Sky Sports", url: "https://www.skysports.com/football/news/13626605/premier-league-transfer-news-what-every-club-plans-to-do-in-2027-january-window" },
+    source: { name: "GiveMeSport", url: "https://www.givemesport.com/crystal-palace-want-sign-everton-michael-keane-january-transfer/" },
   },
   {
     dir: "move", name: "Alejandro Garnacho", find: "garnacho", from: "AVL", to: "Roma", stage: "wants_out",
-    note: "ביקש לעזוב בינואר, ו-Emery אישר זאת. רומא מוכנה לעסקה, אבל הוא מושאל מצ'לסי ורק היא יכולה להחליט לאן ילך.",
+    checked: "2026-12-31T07:35:00Z",
+    note: "ביקש לעזוב בינואר, ו-Emery אישר זאת. רומא מתעניינת, אבל בודקת גם את Gittens ואת Kevin. הוא מושאל מצ'לסי, אז צריך גם את ההסכמה שלה.",
     draft: "שיחק מעט מאוד, ועלול לעזוב את הליגה. לא להחזיק.",
-    source: { name: "FootballTransfers", url: "https://www.footballtransfers.com/en/transfer-news/uk-premier-league/2026/12/transfer-rumours-30-december-arsenal-chelsea-man-utd-jean-philippe-mateta-fabian-rieder-alejandro-garnacho" },
+    source: { name: "Goal", url: "https://www.goal.com/en/news/as-roma-revive-interest-transfer-alejandro-garnacho-aston-villa-exit/blt64c8e6a313b3ecca" },
   },
   {
     dir: "move", name: "Tammy Abraham", find: "abraham", from: "AVL", to: "Galatasaray", stage: "wants_out",
-    note: "נתן אור ירוק להשאלה לגלאטסראיי. וילה עוד לא אישרה ואין הצעה רשמית. גם Everton בודקת אותו.",
+    checked: "2026-12-31T07:35:00Z",
+    note: "גלאטסראיי פנתה לנציגים שלו לגבי השאלה, ולפי הדיווחים הוא הסכים. העמדה של וילה עוד לא ברורה.",
     draft: "אם יעבור ל-Everton, שווה בדיקה מחדש. לטורקיה: יוצא מהליגה.",
-    source: { name: "dave.sport", url: "https://dave.sport/news/aston-villa-news-today-26-december-2026/" },
+    source: { name: "The Hard Tackle", url: "https://thehardtackle.com/transfer-news/2026/12/25/galatasaray-establish-contact-for-tammy-abraham-move-player-stance-revealed/" },
   },
   {
     dir: "move", name: "Wesley Fofana", find: "wesley fofana", from: "CHE", to: null, stage: "unlikely",
@@ -272,9 +287,10 @@ export const TRANSFERS: Transfer[] = [
   },
   {
     dir: "move", name: "Amad Diallo", find: "amad", from: "MUN", to: "PSG", stage: "talks",
-    note: "לפי Sky הוא פתוח לעבור ל-PSG, ויש שיחות. יונייטד דורשת 50 מיליון פאונד. גם Milan, ארסנל וסנדרלנד בתמונה.",
+    checked: "2026-12-31T07:35:00Z",
+    note: "PSG פנתה ליונייטד, והוא פתוח לעבור, אבל הוא לא הבחירה הראשונה שלה. לפי Romano הוא לא עומד למכירה, ויונייטד תקשיב להצעה טובה, סביב 50 מיליון פאונד. גם Milan, ארסנל ואתלטיקו מתעניינות.",
     draft: "לא פותח קבוע. אם יעבור לסנדרלנד הוא יעד טוב, כי שם הוא כנראה יפתח.",
-    source: { name: "GiveMeSport", url: "https://givemesport.com/amad-diallo-tells-psg-open-january-transfer-man-utd-sky-sports" },
+    source: { name: "Football365", url: "https://www.football365.com/news/romano-reveals-man-utd-psg-calls-shock-transfer" },
   },
   {
     dir: "move", name: "Alex Scott", find: "scott", from: "BOU", to: "CHE", stage: "interest",
@@ -284,9 +300,10 @@ export const TRANSFERS: Transfer[] = [
   },
   {
     dir: "move", name: "Yoane Wissa", find: "wissa", from: "NEW", to: null, stage: "for_sale",
-    note: "ניוקאסל מוכנה לשמוע הצעות. המחיר ששילמה עליו, 55 מיליון פאונד, מקשה למכור.",
+    checked: "2026-12-31T07:35:00Z",
+    note: "הדיווחים סותרים: לפי Football Insider ניוקאסל תקבל הצעות עליו, אבל המאמן Jaissle מכחיש שהוא למכירה.",
     draft: "לא מבקיע ולא פותח קבוע. לא לקחת.",
-    source: { name: "Daily Mail, All Football", url: "https://www.allfootballapp.com/stories/ar_afX9urtWZ0Pu-mail-newcastle-keen-strengthen-attack-january" },
+    source: { name: "Football Insider", url: "https://www.footballinsider247.com/newcastle-united/newcastle-will-accept-yoane-wissa-offer-in-january-move-twist-expert" },
   },
   {
     dir: "move", name: "Dejan Kulusevski", find: "kulusevski", from: "TOT", to: null, stage: "wants_out",
@@ -301,10 +318,11 @@ export const TRANSFERS: Transfer[] = [
     source: { name: "Turkish Football", url: "https://turkish-football.com/fenerbahce-eye-opportunistic-premier-league-raid-on-crystal-palace-ahead-of-january-window/" },
   },
   {
-    dir: "move", name: "Lisandro Martínez", find: "lisandro martinez", from: "MUN", to: null, stage: "interest",
-    note: "החוזה שלו נגמר בקיץ, ויונייטד עשויה למכור אותו כבר בינואר.",
+    dir: "move", name: "Lisandro Martínez", find: "lisandro martinez", from: "MUN", to: null, stage: "for_sale",
+    checked: "2026-12-31T07:35:00Z",
+    note: "יונייטד פתוחה להצעות עליו, אבל רק אם תמצא קודם מחליף. החוזה שלו נגמר בקיץ, ולא מתכננים להאריך אותו.",
     draft: "לא לבנות עליו עד שיתברר.",
-    source: { name: "AOL", url: "https://www.aol.co.uk/articles/man-utd-suffer-transfer-blow-113106000.html" },
+    source: { name: "Yahoo Sports", url: "https://sports.yahoo.com/soccer/articles/sources-man-utd-open-four-193830068.html" },
   },
   {
     dir: "move", name: "Yankuba Minteh", find: "minteh", from: "BHA", to: "LIV", stage: "interest",
@@ -326,9 +344,10 @@ export const TRANSFERS: Transfer[] = [
   },
   {
     dir: "move", name: "Geovany Quenda", find: "quenda", from: "CHE", to: null, stage: "wants_out",
-    note: "פתוח להשאלה בינואר אחרי פתיחה אחת בליגה. שטרסבורג היא אפשרות, אם יתפנה שם מקום למושאל.",
+    checked: "2026-12-31T07:35:00Z",
+    note: "פתוח להשאלה בינואר כדי לשחק יותר. צ'לסי בודקת את שטרסבורג, אבל כרגע אין לה מקום פנוי למושאל נוסף מחוץ לאנגליה.",
     draft: "לא משחק. אין סיבה לקחת.",
-    source: { name: "Goal", url: "https://www.goal.com/en-ca/news/chelsea-winger-geovany-quenda-reportedly-open-january-loan-exit-just-one-premier-league-start-40m-sporting-move/bltc97ed50763a977dc" },
+    source: { name: "FootballTransfers", url: "https://www.footballtransfers.com/en/transfer-news/uk-premier-league/2026/12/chelsea-star-pushing-january-exit-disastrous-summer-transfer-geovany-quenda" },
   },
   {
     dir: "move", name: "Callum Hudson-Odoi", find: "hudson odoi", from: "NFO", to: null, stage: "interest",
@@ -373,10 +392,11 @@ export const TRANSFERS: Transfer[] = [
     source: { name: "Sky Sports", url: "https://www.skysports.com/football/news/13626605/premier-league-transfer-news-what-every-club-plans-to-do-in-2027-january-window" },
   },
   {
-    dir: "move", name: "Joshua Zirkzee", find: "zirkzee", from: "MUN", to: null, stage: "interest",
-    note: "יונייטד דחתה בקשות השאלה מאיטליה, אבל מוכנה למכור אם תביא חלוץ. יובנטוס, Como ו-Everton מתעניינות.",
+    dir: "move", name: "Joshua Zirkzee", find: "zirkzee", from: "MUN", to: null, stage: "for_sale",
+    checked: "2026-12-31T07:35:00Z",
+    note: "יונייטד פתוחה להצעות, סביב 30 מיליון פאונד, אבל רק אם תביא קודם חלוץ אחר.",
     draft: "תלוי בשרשרת שלמה של עסקאות. לא לחכות לו.",
-    source: { name: "OneFootball", url: "https://onefootball.com/en/news/man-utd-not-considering-loan-offers-from-juventus-44043021" },
+    source: { name: "Yahoo Sports", url: "https://sports.yahoo.com/soccer/articles/sources-man-utd-open-four-193830068.html" },
   },
   {
     dir: "move", name: "Federico Chiesa", find: "chiesa", from: "LIV", to: null, stage: "interest",
@@ -392,6 +412,7 @@ export const TRANSFERS: Transfer[] = [
   },
   {
     dir: "move", name: "Rayan Cherki", find: "cherki", from: "MCI", to: null, stage: "unlikely",
+    checked: "2026-12-30T17:35:00Z",
     note: "לפי Romano (30.12) הוא לא דוחף לעזוב בינואר, ואין שום תזוזה בינו, בין סיטי ובין הסוכנים. זה סותר את L'Équipe, שכתב שהוא פתוח לעזוב.",
     draft: "הסיכון הקרוב הוא דקות ולא מעבר: פתח ב-2 מ-6 המחזורים האחרונים, והוחלף אחרי שעה מול אברטון (29.12).",
     source: { name: "FootballTransfers", url: "https://www.footballtransfers.com/en/transfer-news/uk-premier-league/2026/12/fabrizio-romano-transfer-news-real-madrid-olise-man-city-star-january-future-confirmed" },
@@ -482,6 +503,7 @@ export const TRANSFERS: Transfer[] = [
   },
   {
     dir: "move", name: "Jean-Philippe Mateta", find: "mateta", from: "CRY", to: "MUN", stage: "interest",
+    checked: "2026-12-30T17:35:00Z",
     note: "הוא רוצה לעבור, ויונייטד מדברת ברצף עם הסוכנים שלו (Romano, 30.12). פאלאס מסרבת למכור בינואר, ולפי ESPN וה-Mail יונייטד תלך על חלוץ אחר.",
     draft: "פצוע לכמה שבועות. אם יעזוב, Nketiah ירוויח דקות ופנדלים. אם יישאר ויחזור, Nketiah יפסיד אותם.",
     source: { name: "FootballTransfers", url: "https://www.footballtransfers.com/en/transfer-news/uk-premier-league/2026/12/transfer-rumours-30-december-arsenal-chelsea-man-utd-jean-philippe-mateta-fabian-rieder-alejandro-garnacho" },
