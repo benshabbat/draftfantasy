@@ -32,7 +32,8 @@ const LABEL: Record<RoleId, string> = { regular: "פותח קבוע", rotation: 
 
 export function roleOf(p: Pick<PlayerLive, "recent">): Role | null {
   const games = p.recent;
-  if (!games?.length) return null;
+  // ממשחק או שניים אי אפשר לדעת אם הוא קבוע
+  if (!games || games.length < 3) return null;
   const starts = games.filter((g) => g.started).length;
   const played = games.filter((g) => g.minutes > 0).length;
   const last = games.slice(-3);

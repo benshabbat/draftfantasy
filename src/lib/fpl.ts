@@ -105,6 +105,7 @@ export async function getMarket(transfers?: LiveTransfer[]): Promise<{ market: M
     ...[...market.recommended, ...market.mine].map((r) => r.id),
     ...market.updates.map((u) => u.playerId),
     ...market.rounds.flatMap((r) => r.claims.flatMap((c) => [c.inId, c.outId])),
+    ...market.byRound.flatMap((r) => r.free.map((x) => x.id)),
     ...market.freeTakers,
     ...Object.values(market.transferIds),
     ...market.setPieces.flatMap((t) => [...t.penalties, ...t.corners, ...t.freeKicks]),

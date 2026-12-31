@@ -10,6 +10,17 @@ const PARTS: Record<string, string> = {
 };
 const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
 
+/** האם פצוע או מושעה אמור לחזור לפני המשחק, לפי התאריך של FPL. החודש הוא הקרוב למשחק, כדי שדצמבר וינואר לא יתבלבלו. */
+export function isBack(e: { news: string }, kickoff: string | null): boolean {
+  const m = e.news.match(/(?:expected back|until|back on) (\d{1,2}) ([a-z]{3})/i);
+  const month = m ? MONTHS.indexOf(m[2]!.toLowerCase()) : -1;
+  if (!m || month < 0 || !kickoff) return false;
+  const game = Date.parse(kickoff);
+  const year = new Date(game).getUTCFullYear();
+  const back = [year - 1, year, year + 1].map((y) => Date.UTC(y, month, Number(m[1]))).sort((a, b) => Math.abs(a - game) - Math.abs(b - game))[0]!;
+  return back <= game;
+}
+
 function reasonOf(text: string): string | null {
   const t = text.toLowerCase();
   if (t.startsWith("knock")) return "חבלה";

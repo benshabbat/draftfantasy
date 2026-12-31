@@ -15,6 +15,7 @@ describe("האם הוא פותח קבוע", () => {
     expect(of(83, -1, -10, -19, 0)).toMatchObject({ id: "bench", detail: "פתח ב-1 מ-5 האחרונים, לא שיחק באחרון" });
     expect(of(0, 0, 0, 0, 0)).toMatchObject({ id: "unused", detail: "לא שיחק ב-5 האחרונים" });
     expect(roleOf({ recent: null })).toBeNull();
+    expect(of(90, 79)).toBeNull();
   });
   it("מי שלא שיחק שלושה ברצף לא נחשב פותח", () => {
     expect(of(90, 90, 0, 0, 0)).toMatchObject({ id: "unused", detail: "פתח ב-2 מ-5 האחרונים, לא שיחק ב-3 האחרונים" });

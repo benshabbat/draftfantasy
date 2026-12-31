@@ -270,6 +270,9 @@ export interface Recommendation {
   cons: string[];
 }
 
+/** המלצות למחזור אחד. overall: הציון לשלושת המשחקים, כדי לא לוותר על שחקן טוב בגלל שבוע אחד */
+export interface RoundPicks { gw: number; free: (Recommendation & { overall: number })[]; mine: (Rated & { overall: number })[] }
+
 /** ציון של שחקן למשחק הקרוב או לכמה משחקים */
 export interface Rated { id: number; type: Pos; score: number }
 
@@ -278,6 +281,8 @@ export interface Market {
   recommended: Recommendation[];
   /** הציון של השחקנים שלי, כדי להציע את מי להחליף */
   mine: Rated[];
+  /** הפנויים הכי טובים בכל אחד מהמחזורים הקרובים */
+  byRound: RoundPicks[];
   /** ציון למחזור הבא בלבד, לכל סגל בליגה לפי entry_id */
   squads: Record<number, Rated[]>;
   /** שם השחקן ברשימת המעברים, אל המספר שלו ב-FPL */

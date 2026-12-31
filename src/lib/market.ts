@@ -1,4 +1,4 @@
-import { canPlay } from "./availability";
+import { canPlay, isBack } from "./availability";
 import { buildRace, buildUpdates } from "./insights";
 import { buildRounds } from "./moves";
 import { ownerMap } from "./ownership";
@@ -7,11 +7,12 @@ import { dutiesByPlayer, dutyValue, setPieceTeams } from "./set-pieces";
 import { upcomingByTeam } from "./strength";
 import { liveTransfers, type LiveTransfer } from "./live-transfers";
 import { isRisky, loanedFrom } from "./transfers";
-import type { Market, Pos, Rated, RawBundle, RawElement, Recommendation, Upcoming } from "./types";
+import type { Market, Pos, Rated, RawBundle, RawElement, Recommendation, RoundPicks, Upcoming } from "./types";
 
 /** מתחת לזה זה מילוי ספסל, לא המלצה */
 const MIN_SCORE = 1;
 const PER_POSITION = 6;
+const PER_ROUND = 4;
 
 /**
  * ציון לשחקן: בעיקר הכושר של החודש האחרון, אחר כך הממוצע העונתי,
@@ -56,11 +57,13 @@ export function buildMarket(raw: RawBundle, entryId: number, known?: LiveTransfe
   };
 
   /** רק המחזור הבא, להרכב. בלי משחק: אפס, שני משחקים: סכום. */
-  const rateNext = (e: RawElement): Rated => {
-    const available = { a: 1, d: doubt(e) }[e.status] ?? 0;
-    const list = (next[e.team] ?? []).filter((u) => u.gw === nextGw);
-    return { id: e.id, type: e.element_type as Pos, score: base(e).quality * available * list.reduce((n, u) => n + worth(e, u), 0) };
+  const rateRound = (e: RawElement, gw: number | null): Rated => {
+    // הספק הוא לגבי המשחק הקרוב. למחזור מאוחר יותר סומכים על תאריך החזרה, אם יש.
+    const available = (u: Upcoming) => (gw === nextGw ? { a: 1, d: doubt(e) }[e.status] ?? 0 : { a: 1, d: 0.9, n: 1 }[e.status] ?? (isBack(e, u.kickoff) ? 0.8 : 0));
+    const list = (next[e.team] ?? []).filter((u) => u.gw === gw);
+    return { id: e.id, type: e.element_type as Pos, score: base(e).quality * list.reduce((n, u) => n + available(u) * worth(e, u), 0) };
   };
+  const rateNext = (e: RawElement) => rateRound(e, nextGw);
 
   const recommend = (e: RawElement): Recommendation => {
     const r = rate(e);
@@ -78,15 +81,39 @@ export function buildMarket(raw: RawBundle, entryId: number, known?: LiveTransfe
     return { id: e.id, type: e.element_type as Pos, score: r.score, pros, cons };
   };
 
+  /** מי הכי כדאי במחזור מסוים, לפי היריבה שלו באותו שבוע */
+  const picksFor = (gw: number): RoundPicks => {
+    const free = active.filter(isFree).map((e) => {
+      const list = (next[e.team] ?? []).filter((u) => u.gw === gw);
+      const pros: string[] = [];
+      const cons: string[] = [];
+      if (list.length > 1) pros.push(`${list.length} משחקים במחזור`);
+      if (Number(e.form) >= 4) pros.push("בכושר גבוה");
+      if (e.status === "d" && gw === nextGw) cons.push("בספק");
+      if (!canPlay(e.status) && e.status !== "n") cons.push("אמור לחזור עד אז");
+      const transfer = transfers.get(e.id);
+      if (transfer && isRisky(transfer.stage)) cons.push("עלול לעבור קבוצה");
+      return { ...rateRound(e, gw), overall: rate(e).score, pros, cons };
+    }).filter((r) => r.score >= MIN_SCORE).sort((a, b) => b.score - a.score);
+    return {
+      gw,
+      free: ([1, 2, 3, 4] as Pos[]).flatMap((type) => free.filter((r) => r.type === type).slice(0, PER_ROUND)),
+      mine: bootstrap.elements.filter((e) => owner.get(e.id) === entryId).map((e) => ({ ...rateRound(e, gw), overall: rate(e).score })),
+    };
+  };
+
+  const isFree = (e: RawElement) => owner.has(e.id) && owner.get(e.id) === null;
+  const active = bootstrap.elements.filter((e) => e.status !== "u");
+  const gws = [...new Set(Object.values(next).flat().map((u) => u.gw))].filter((gw) => gw >= (nextGw ?? Infinity)).sort((a, b) => a - b).slice(0, 3);
+
   const squads: Market["squads"] = {};
   for (const e of bootstrap.elements) {
     const entry = owner.get(e.id);
     if (entry) (squads[entry] ??= []).push(rateNext(e));
   }
 
-  const isFree = (e: RawElement) => owner.has(e.id) && owner.get(e.id) === null;
-  const active = bootstrap.elements.filter((e) => e.status !== "u");
   return {
+    byRound: gws.map(picksFor),
     recommended: ([1, 2, 3, 4] as Pos[]).flatMap((type) =>
       active.filter((e) => e.element_type === type && isFree(e)).map(recommend)
         .filter((r) => r.score >= MIN_SCORE).sort((a, b) => b.score - a.score).slice(0, PER_POSITION)),
@@ -106,6 +133,12 @@ export function buildMarket(raw: RawBundle, entryId: number, known?: LiveTransfe
 /** השחקן החלש שלי באותה עמדה, אם ההמלצה באמת עדיפה עליו */
 export function replacementFor(rec: Recommendation, mine: Market["mine"], keep: number[]): number | null {
   const worst = mine.filter((m) => m.type === rec.type && !keep.includes(m.id)).sort((a, b) => a.score - b.score)[0];
+  return worst && rec.score > worst.score * 1.15 ? worst.id : null;
+}
+
+/** את מי להוציא בשביל מחזור אחד: רק מי שגם לטווח של שלושה משחקים לא טוב ממנו בהרבה */
+export function roundReplacement(rec: RoundPicks["free"][number], mine: RoundPicks["mine"], keep: number[]): number | null {
+  const worst = mine.filter((m) => m.type === rec.type && !keep.includes(m.id) && m.overall <= rec.overall * 1.1).sort((a, b) => a.score - b.score)[0];
   return worst && rec.score > worst.score * 1.15 ? worst.id : null;
 }
 

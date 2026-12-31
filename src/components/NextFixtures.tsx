@@ -10,14 +10,15 @@ import { Crest } from "./Crest";
 type Who = Pick<PlayerLive, "teamId" | "type" | "name" | "fullName" | "team">;
 const easeFor = (p: Who, u: Upcoming) => easeLevel(p.type <= 2 ? u.easeDef : u.easeAtk);
 
-/** שלושת המשחקים הבאים, בצבע לפי הקושי לעמדה של השחקן */
-export function NextFixtures({ player: p, large }: { player: Who; large?: boolean }) {
+/** שלושת המשחקים הבאים, או רק של מחזור אחד, בצבע לפי הקושי לעמדה של השחקן */
+export function NextFixtures({ player: p, large, gw }: { player: Who; large?: boolean; gw?: number }) {
   const list = useLeague((s) => s.data?.upcoming[p.teamId]);
   if (!list?.length) return null;
   const parent = loanedFrom(p);
+  const shown = gw === undefined ? list.slice(0, 3) : list.filter((u) => u.gw === gw);
   return (
     <ol className={large ? "upcoming" : "run"} aria-label="המשחקים הבאים">
-      {list.slice(0, 3).map((u) => (
+      {shown.map((u) => (
         <li key={`${u.gw}${u.opponent}`} data-ease={u.opponent === parent ? "barred" : easeFor(p, u)} title={u.opponent === parent ? `מושאל מ-${parent}, לא אמור לשחק נגדה` : undefined}>
           {large && <small>מחזור {u.gw}</small>}
           <Crest team={u.opponent} /><strong><bdi>{u.opponent}</bdi></strong><small>{u.opponent === parent ? "לא משחק" : u.home ? "בית" : "חוץ"}</small>

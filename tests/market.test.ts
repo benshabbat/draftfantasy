@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { demoBundle } from "@/lib/demo";
 import { TRANSFERS } from "@/lib/january";
 import { hasCrest } from "@/lib/crests";
-import { buildMarket, hotPicks, replacementFor } from "@/lib/market";
+import { isBack } from "@/lib/availability";
+import { buildMarket, hotPicks, replacementFor, roundReplacement } from "@/lib/market";
 import { dutiesByPlayer } from "@/lib/set-pieces";
 import { easeLevel, easeOf, teamStrength } from "@/lib/strength";
 import { byStage, groupOf, loanedFrom, readSignal, track, transferFor, trending } from "@/lib/transfers";
@@ -86,6 +87,37 @@ describe("קושי משחקים", () => {
     const s = teamStrength(raw.bootstrap);
     expect(easeLevel(easeOf(s, 20, true).easeDef)).toBe("easy");
     expect(easeLevel(easeOf(s, 15, false).easeDef)).toBe("hard");
+  });
+});
+
+describe("המלצות לפי מחזור", () => {
+  it("המחזורים הבאים לפי הסדר, רק פנויים, הטוב ראשון בכל עמדה", () => {
+    expect(market.byRound.map((r) => r.gw)).toEqual([19, 20, 21]);
+    const owned = new Set(raw.ownership.element_status.filter((o) => o.owner !== null).map((o) => o.element));
+    for (const r of market.byRound) {
+      expect(r.free.length).toBeGreaterThan(0);
+      expect(r.free.some((x) => owned.has(x.id))).toBe(false);
+      for (const t of [1, 2, 3, 4]) { const s = r.free.filter((x) => x.type === t).map((x) => x.score); expect(s).toEqual([...s].sort((a, b) => b - a)); }
+      expect(r.mine).toHaveLength(15);
+    }
+  });
+  it("יריבה חלשה מעלה את הציון באותו מחזור", () => {
+    const b = structuredClone(raw); const id = market.byRound[0]!.free[0]!.id;
+    const team = b.bootstrap.elements.find((e) => e.id === id)!.team;
+    const score = (home: boolean) => { b.bootstrap.fixtures = { 19: [home ? { id: 1, team_h: team, team_a: 20, kickoff_time: null } : { id: 1, team_h: 13, team_a: team, kickoff_time: null }] }; return buildMarket(b, 716077).byRound[0]!.free.find((x) => x.id === id)?.score ?? 0; };
+    expect(score(true)).toBeGreaterThan(score(false));
+  });
+  it("לא מוציאים שחקן טוב בגלל שבוע אחד", () => {
+    const rec = { id: 1, type: 3 as const, score: 5, overall: 3, pros: [], cons: [] };
+    expect(roundReplacement(rec, [{ id: 2, type: 3, score: 2, overall: 6 }], [])).toBeNull();
+    expect(roundReplacement(rec, [{ id: 2, type: 3, score: 2, overall: 6 }, { id: 3, type: 3, score: 3, overall: 2 }], [])).toBe(3);
+    expect(roundReplacement(rec, [{ id: 3, type: 3, score: 3, overall: 2 }], [3])).toBeNull();
+  });
+  it("חזרה מפציעה לפי תאריך, גם מעבר לשנה חדשה", () => {
+    expect(isBack({ news: "Suspended until 5 Jan" }, "2027-01-05T19:30:00Z")).toBe(true);
+    expect(isBack({ news: "Knee injury - Expected back 16 Jan" }, "2027-01-05T19:30:00Z")).toBe(false);
+    expect(isBack({ news: "Knock - Expected back 28 Dec" }, "2027-01-02T15:00:00Z")).toBe(true);
+    expect(isBack({ news: "Knee injury - Unknown return date" }, "2027-01-05T19:30:00Z")).toBe(false);
   });
 });
 

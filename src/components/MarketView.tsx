@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { canPlay } from "@/lib/availability";
 import { fmtDay, fmtTime } from "@/lib/format";
-import { hotPicks, replacementFor, type HotPick } from "@/lib/market";
+import { hotPicks, replacementFor, roundReplacement, type HotPick } from "@/lib/market";
 import type { PlayerLive, Pos, Recommendation } from "@/lib/types";
 import { useLeague, useLive, usePlayer } from "@/stores/league-provider";
 import { useSettings } from "@/stores/settings-store";
@@ -28,7 +28,7 @@ const POSITIONS: { id: Pos; label: string; empty: string }[] = [
 export function MarketView() {
   const next = useLive((d) => d.next);
   const now = useLive((d) => d.updatedAt);
-  const [view, setView] = useState<"picks" | "lineup" | "set">("picks");
+  const [view, setView] = useState<"picks" | "round" | "lineup" | "set">("picks");
 
   return (
     <div className="split">
@@ -37,8 +37,8 @@ export function MarketView() {
         {next?.waivers && next.waivers > now && (
           <p className="notice"><Icon name="clock" />בקשות waiver למחזור {next.gw} נסגרות ב{fmtDay(next.waivers)}, {fmtTime(next.waivers)}.</p>
         )}
-        <Segmented label="תצוגה" options={[{ id: "picks", label: "מומלצים" }, { id: "lineup", label: "ההרכב הבא" }, { id: "set", label: "כדורים נייחים" }]} value={view} onChange={setView} />
-        {view === "set" ? <SetPieceBoard /> : view === "lineup" ? <NextLineup /> : <Picks />}
+        <Segmented label="תצוגה" options={[{ id: "picks", label: "מומלצים" }, { id: "round", label: "לפי מחזור" }, { id: "lineup", label: "ההרכב הבא" }, { id: "set", label: "כדורים נייחים" }]} value={view} onChange={setView} />
+        {view === "set" ? <SetPieceBoard /> : view === "round" ? <RoundPicks /> : view === "lineup" ? <NextLineup /> : <Picks />}
       </div>
       <aside className="panel"><WaiverRace /></aside>
     </div>
@@ -71,11 +71,38 @@ function Picks() {
         return (
           <section key={p.id} className="picks">
             <h3>{p.label}</h3>
-            {list.length ? <ol>{list.map((r) => <Pick key={r.id} rec={r} />)}</ol> : <p className="empty">{p.empty}</p>}
+            {list.length ? <ol>{list.map((r) => <Pick key={r.id} rec={r} out={replacementFor(r, market.mine, keep)} />)}</ol> : <p className="empty">{p.empty}</p>}
           </section>
         );
       })}
       <p className="how">הדירוג משלב כושר, ממוצע עונתי, דקות משחק, כדורים נייחים ושלושת המשחקים הבאים. אלה מספרים בלבד: כדאי לבדוק הרכבים ופציעות לפני שמחליטים.</p>
+    </>
+  );
+}
+
+/** מי הכי כדאי מהפנויים במחזור אחד, לפי היריבה באותו שבוע */
+function RoundPicks() {
+  const market = useLeague((s) => s.market);
+  const error = useLeague((s) => s.marketError);
+  const load = useLeague((s) => s.loadMarket);
+  const keep = useSettings((s) => s.keep);
+  const [chosen, setChosen] = useState<number | null>(null);
+  if (!market) return <Pending error={error} loading="מחשב המלצות" failed="ההמלצות לא נטענו." retry={() => void load()} />;
+  const round = market.byRound.find((r) => r.gw === chosen) ?? market.byRound[0];
+  if (!round) return <p className="empty">אין עוד מחזורים קבועים.</p>;
+  return (
+    <>
+      <Segmented<string> label="מחזור" options={market.byRound.map((r) => ({ id: String(r.gw), label: `מחזור ${r.gw}` }))} value={String(round.gw)} onChange={(v) => setChosen(Number(v))} />
+      {POSITIONS.map((p) => {
+        const list = round.free.filter((r) => r.type === p.id);
+        return (
+          <section key={p.id} className="picks">
+            <h3>{p.label}</h3>
+            {list.length ? <ol>{list.map((r) => <Pick key={r.id} rec={r} out={roundReplacement(r, round.mine, keep)} gw={round.gw} />)}</ol> : <p className="empty">{p.empty}</p>}
+          </section>
+        );
+      })}
+      <p className="how">הפנויים שצפויים להביא הכי הרבה במחזור {round.gw}, לפי כושר, דקות משחק וקושי היריבה באותו שבוע. ירוק: משחק נוח, אדום: קשה. &quot;במקום&quot; מופיע רק כשהחילוף לא פוגע בך גם במשחקים שאחריו.</p>
     </>
   );
 }
@@ -122,21 +149,19 @@ function PickTags({ rec, p }: { rec: Recommendation; p: PlayerLive }) {
   );
 }
 
-function Pick({ rec }: { rec: Recommendation }) {
+function Pick({ rec, out: outId, gw }: { rec: Recommendation; out: number | null; gw?: number }) {
   const p = usePlayer(rec.id);
-  const mine = useLeague((s) => s.market?.mine) ?? [];
-  const keep = useSettings((s) => s.keep);
   const watched = useSettings((s) => s.watch.includes(rec.id));
   const toggleWatch = useSettings((s) => s.toggleWatch);
   const openPlayer = useLeague((s) => s.openPlayer);
-  const out = usePlayer(replacementFor(rec, mine, keep));
+  const out = usePlayer(outId);
   if (!p) return null;
   const label = watched ? "הפסקת מעקב" : "מעקב";
 
   return (
     <li className="pick">
       <button className="pick-main" onClick={() => openPlayer(p.id)}><PlayerIcon player={p} /><PickTitle p={p} /><PickTags rec={rec} p={p} /></button>
-      <NextFixtures player={p} />
+      <NextFixtures player={p} gw={gw} />
       <p className="swap">{out ? <>במקום <PlayerName id={out.id} name={out.name} /></> : "לא עדיף על מי שיש לך"}</p>
       <button className="icon-btn" aria-pressed={watched} aria-label={`${label} אחרי ${p.name}`} title={label} onClick={() => toggleWatch(p.id)}><Icon name="star" filled={watched} /></button>
     </li>
