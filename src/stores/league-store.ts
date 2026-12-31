@@ -5,6 +5,7 @@ import { MAX_COMPARE } from "@/lib/compare";
 import type { Recap } from "@/lib/recap";
 import { share } from "@/lib/share";
 import type { Lineups, LiveState, Market, NewsState, PlayerDetails, PlayerLive, Round, Stats, Timelines } from "@/lib/types";
+import type { Spots } from "@/lib/spots";
 import { settingsStore } from "./settings-store";
 
 /* ---------- נתונים חיים ---------- */
@@ -25,6 +26,9 @@ interface LiveSlice {
   /** מחזורים עתידיים שנפתחו. null: לא נטען */
   rounds: Record<number, Round | null>;
   loadRound: (gw: number) => Promise<void>;
+  /** התפקיד המדויק של כל שחקן. ריק עד שנטען, ואז מוצגת העמדה הכללית. */
+  spots: Spots;
+  loadSpots: () => Promise<void>;
   /** מי הרשים בכל מחזור שנפתח. null: לא נטען */
   recaps: Record<number, Recap | null>;
   loadRecap: (gw: number) => Promise<void>;
@@ -161,6 +165,12 @@ export function createLeagueStore(initial: LiveState | null, photos: Record<stri
         loadRound: async (gw) => {
           const fresh = await getJson<Round>(`/api/round/${gw}`).catch(() => get().rounds[gw] ?? null);
           set((s) => ({ rounds: { ...s.rounds, [gw]: fresh } }), false, "round/done");
+        },
+
+        spots: {},
+        loadSpots: async () => {
+          const spots = await getJson<Spots>("/api/spots", 25_000).catch(() => null);
+          if (spots) set((s) => ({ spots: share(s.spots, spots) }), false, "spots/done");
         },
 
         recaps: {},

@@ -6,6 +6,7 @@ import { readLineup, type RawRoster } from "./match-lineup";
 import { expectedGoals, isFreeKickShot, readDefence, readShooters, readStats, STAT_KEYS, type RawComment, type RawTeamStats } from "./match-stats";
 import { withDecisions, type RawCommentary } from "./decisions";
 import { squadOf, type Shots } from "./recap";
+import { spotOf, type Spot } from "./spots";
 import { findPlayer, readTimeline, type RawKeyEvent } from "./timeline";
 import type { Lineups, RawBootstrap, RawBundle, RawFixture, RawLive, Stats, Timelines } from "./types";
 
@@ -75,6 +76,31 @@ export async function loadShots(live: RawLive, { teams, elements }: Pick<RawBoot
     }
   }));
   return { shots, missing };
+}
+
+/** באיזה תפקיד פתח כל שחקן במחזור. משחק שלא נטען פשוט חסר. */
+export async function loadSpots(live: RawLive, { teams, elements }: Pick<RawBootstrap, "teams" | "elements">): Promise<[id: number, spot: Spot][]> {
+  const code = new Map(teams.map((t) => [t.id, espnTeam(t.short_name)]));
+  const games = await Promise.all(live.fixtures.filter((f) => f.started).map(async (f) => {
+    try {
+      const id = await matchId(f, (t) => code.get(t));
+      if (!id) return [];
+      const { rosters } = await summary(id, f.finished ? 60 * 60 : 180);
+      return (["h", "a"] as const).flatMap((side) => {
+        const squad = squadOf(live, elements, f, side);
+        const r = rosters.find((x) => Number(x.team.id) === code.get(side === "h" ? f.team_h : f.team_a));
+        return (r?.roster ?? []).filter((p) => p.starter).flatMap((p): [number, Spot][] => {
+          const spot = spotOf(p.position?.abbreviation?.toUpperCase() ?? "", r?.formation ?? "");
+          const who = spot && findPlayer(p.athlete.displayName, squad);
+          return who ? [[who, spot]] : [];
+        });
+      });
+    } catch (err) {
+      console.error("[spots]", err);
+      return [];
+    }
+  }));
+  return games.flat();
 }
 
 /** ההרכבים מתפרסמים כ-75 דקות לפני הבעיטה, אז מתחילים לחפש קצת קודם */

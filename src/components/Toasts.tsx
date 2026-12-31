@@ -22,7 +22,7 @@ function Toast({ change: c }: { change: Change }) {
   return (
     <button className="toast" data-tone={c.tone} onClick={() => { dismiss(c.id); openPlayer(c.playerId); }}>
       {p && <PlayerIcon player={p} />}
-      <span><strong>{changeTitle(c)}</strong><small>{p && <PosTag type={p.type} />} {c.detail}</small></span>
+      <span><strong>{changeTitle(c)}</strong><small>{p && <PosTag type={p.type} id={p.id} />} {c.detail}</small></span>
       {c.points !== null && <b className="num">{c.points}</b>}
     </button>
   );

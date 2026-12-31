@@ -5,6 +5,7 @@ import { canPlay, readAvailability } from "@/lib/availability";
 import { fmtAgo, fmtTime, STAT_NAME, STATUS_NAME } from "@/lib/format";
 import { pendingFor } from "@/lib/pending";
 import { roleOf } from "@/lib/role";
+import { spotDetail } from "@/lib/spots";
 import { DUTY_NAME } from "@/lib/set-pieces";
 import { STAGE_NAME, transferFor } from "@/lib/transfers";
 import type { PlayerLive } from "@/lib/types";
@@ -64,7 +65,7 @@ function Details({ p, onMore }: { p: PlayerLive; onMore: () => void }) {
         <PlayerIcon player={p} />
         <div>
           <h2><bdi>{p.name}</bdi></h2>
-          <p className="sheet-team"><PosTag type={p.type} /><TeamName team={p.team} /></p>
+          <p className="sheet-team"><PosTag type={p.type} id={p.id} /><TeamName team={p.team} /></p>
         </div>
         <span className="owner" data-tone={tone}><OwnerTag ownerId={p.ownerId} locked={p.locked} /></span>
       </header>
@@ -119,9 +120,11 @@ function Details({ p, onMore }: { p: PlayerLive; onMore: () => void }) {
 /** האם הוא פותח קבוע, ומה עשה בחמשת המשחקים האחרונים */
 function Status({ p }: { p: PlayerLive }) {
   const role = roleOf(p);
+  const spot = useLeague((s) => s.spots[p.id]);
   return (
     <section className="standing">
       <h3>{role && canPlay(p.status) ? <RoleTag p={p} /> : "כמה הוא משחק"}</h3>
+      {spot && p.type !== 1 && <p>{spotDetail(spot)}.</p>}
       <p>
         {role && `${role.detail}. `}
         {p.starts !== null && `העונה: ${p.starts} פעמים בהרכב`}{p.seasonMinutes !== null && `, ${p.seasonMinutes.toLocaleString("en")} דקות`}

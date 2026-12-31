@@ -107,7 +107,7 @@ function ClubTaker({ id, kind }: { id: number; kind: DutyKind }) {
   return (
     <button onClick={() => openPlayer(id)} data-tone={tone} data-out={out || undefined}
       data-acting={p.duties.some((d) => d.kind === kind && d.acting) || undefined}>
-      <span><bdi>{p.name}</bdi> <PosTag type={p.type} /></span>
+      <span><bdi>{p.name}</bdi> <PosTag type={p.type} id={p.id} /></span>
       <RoleTag p={p} withStarts />
       <small><OwnerTag ownerId={p.ownerId} /></small>
     </button>

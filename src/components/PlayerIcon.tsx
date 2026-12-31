@@ -43,10 +43,10 @@ export function PlayerIcon({ player: p }: { player: PlayerIdentity }) {
 }
 
 /** שם ותפקיד, לכותרת של שורה */
-export const PlayerLabel = ({ player: p }: { player: Pick<PlayerIdentity, "name" | "type"> }) => <strong><bdi>{p.name}</bdi> <PosTag type={p.type} /></strong>;
+export const PlayerLabel = ({ player: p }: { player: Pick<PlayerIdentity, "id" | "name" | "type"> }) => <strong><bdi>{p.name}</bdi> <PosTag type={p.type} id={p.id} /></strong>;
 
 /** שם של שחקן בתוך טקסט, עם הסמל לידו */
 export function PlayerName({ id, name, fallback }: { id: number; name: string; fallback?: PlayerIdentity }) {
   const p = usePlayer(id) ?? fallback;
-  return <span className="named">{p && <PlayerIcon player={p} />}<bdi>{name}</bdi>{p && <PosTag type={p.type} />}</span>;
+  return <span className="named">{p && <PlayerIcon player={p} />}<bdi>{name}</bdi>{p && <PosTag type={p.type} id={p.id} />}</span>;
 }

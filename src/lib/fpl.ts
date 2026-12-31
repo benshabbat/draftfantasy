@@ -2,12 +2,14 @@ import "server-only";
 import { DEMO, ENTRY_ID, FPL_CLASSIC, LEAGUE_ID } from "./config";
 import { compose } from "./compose";
 import { demoBundle, demoHistory, demoLineups, demoStats, demoTimelines } from "./demo";
-import { loadMatches, loadShots } from "./espn";
+import { loadMatches, loadShots, loadSpots } from "./espn";
 import { cached, fetchJson, SEC } from "./http";
 import { buildMarket } from "./market";
 import { recapRows, type Recap } from "./recap";
 import { RECENT_ROUNDS, roundOf } from "./role";
 import { buildRound } from "./round";
+import { PAST_STARTS, SPOTS_UNTIL } from "./spots-data";
+import { summarizeSpots, type Spots, type Start } from "./spots";
 import { readHistory, readSchedule } from "./season";
 import type {
   Lineups, Stats, LiveState, Market, PlayerDetails, PlayerLive, RawBootstrap, RawBundle, RawClassicElement, RawGame, RawHistory, RawLeague, RawLive, RawOwnership, RawPicks, RawTransaction, RawNextFixture, RecentRound, Round, Timelines,
@@ -142,6 +144,24 @@ export async function getRecap(gw: number): Promise<{ recap: Recap; players: Pla
   const ids = rows.map((r) => r.id).filter((id) => gone.has(id));
   const { players } = stateOf(raw, ids);
   return { recap: { gw, over: live.fixtures.length > 0 && live.fixtures.every((f) => f.finished || f.finished_provisional), missing, rows }, players: ids.flatMap((id) => players[id] ?? []) };
+}
+
+const SPOT_ROUNDS = 6;
+/** התפקיד המדויק של כל שחקן. המחזורים הישנים שמורים בקובץ, והאחרונים נטענים. */
+export async function getSpots(): Promise<Spots> {
+  const starts = new Map<number, Start[]>(Object.entries(PAST_STARTS).map(([id, list]) => [Number(id), [...list]]));
+  if (!DEMO) {
+    const [game, bootstrap] = await Promise.all([cached<RawGame>("/game", 30 * SEC), getBootstrap()]);
+    const gw = game.current_event ?? 0;
+    const from = Math.max(SPOTS_UNTIL + 1, gw - SPOT_ROUNDS + 1);
+    await Promise.all(Array.from({ length: Math.max(0, gw - from + 1) }, (_, i) => from + i).map(async (n) => {
+      const list = await cached(`spots:${n}`, n === gw ? 5 * 60 * SEC : 6 * 60 * 60 * SEC, async () =>
+        loadSpots(await cached<RawLive>(`/event/${n}/live`, n === gw ? 15 * SEC : 60 * 60 * SEC), bootstrap))
+        .catch((err: unknown) => { console.error("[spots]", err); return []; });
+      for (const [id, spot] of list) starts.set(id, [...(starts.get(id) ?? []), [n, spot]]);
+    }));
+  }
+  return Object.fromEntries([...starts].flatMap(([id, list]) => { const s = summarizeSpots(list); return s ? [[id, s]] : []; }));
 }
 
 /** כל המשחקים של שחקן העונה, ומה נשאר לו. בהדגמה יש היסטוריה רק לשחקן אחד. */

@@ -119,7 +119,7 @@ function OwnedTag({ id }: { id: number }) {
   if (!p) return null;
   return (
     <button data-tone={tone} data-off={(p.phase !== "pre" && p.minutes === 0) || undefined} onClick={() => openPlayer(id)}>
-      <PlayerIcon player={p} /><bdi>{p.name}</bdi><PosTag type={p.type} />{tone === "league" && <small><bdi>{owner?.manager}</bdi></small>}{xi && <small>{XI_NAME[xi]}</small>}{p.phase !== "pre" && <b className="num" dir="ltr">{p.points}</b>}
+      <PlayerIcon player={p} /><bdi>{p.name}</bdi><PosTag type={p.type} id={p.id} />{tone === "league" && <small><bdi>{owner?.manager}</bdi></small>}{xi && <small>{XI_NAME[xi]}</small>}{p.phase !== "pre" && <b className="num" dir="ltr">{p.points}</b>}
     </button>
   );
 }
@@ -133,7 +133,7 @@ function PointsRow({ id }: { id: number }) {
     <button data-tone={tone} data-off={p.minutes === 0 || undefined} onClick={() => openPlayer(id)}>
       <PlayerIcon player={p} />
       <span>
-        <span className="earned-who"><bdi>{p.name}</bdi><PosTag type={p.type} />{tone === "league" && <small><bdi>{owner?.manager}</bdi></small>}</span>
+        <span className="earned-who"><bdi>{p.name}</bdi><PosTag type={p.type} id={p.id} />{tone === "league" && <small><bdi>{owner?.manager}</bdi></small>}</span>
         <small className="earned-why">
           {p.breakdown.map((l) => <span key={l.stat} data-down={l.points < 0 || undefined}>{STAT_NAME[l.stat] ?? l.stat} <bdi dir="ltr">{signed(l.points)}</bdi></span>)}
           {p.breakdown.length === 0 && (p.minutes > 0 ? "עוד אין נקודות" : p.phase === "live" ? "לא על הדשא" : "לא שיחק")}

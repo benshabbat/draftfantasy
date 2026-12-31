@@ -48,7 +48,7 @@ function PlayerLine({ r, team }: { r: Row; team: string }) {
   const { owner, tone } = useOwner(p?.ownerId);
   return (
     <tr data-tone={tone}>
-      <th scope="row"><span><Crest team={team} /><span><bdi>{p?.name ?? r.who.name}</bdi>{p && <PosTag type={p.type} />}{owner && <small>{owner.isMe ? "שלי" : <bdi>{owner.manager}</bdi>}</small>}</span></span></th>
+      <th scope="row"><span><Crest team={team} /><span><bdi>{p?.name ?? r.who.name}</bdi>{p && <PosTag type={p.type} id={p.id} />}{owner && <small>{owner.isMe ? "שלי" : <bdi>{owner.manager}</bdi>}</small>}</span></span></th>
       {r.values.map((v, i) => <td key={i} data-none={v === 0 || undefined}><b className="num">{v}</b></td>)}
     </tr>
   );

@@ -76,7 +76,7 @@ function Spot({ id, gw, order }: { id: number; gw: number; order?: number }) {
   const parent = loanedFrom(p);
   return (
     <button className="chip" data-side="mine" onClick={() => openPlayer(id)}>
-      <span className="chip-shirt"><PlayerIcon player={p} /><PosTag type={p.type} />{order !== undefined && <em>{order}</em>}</span>
+      <span className="chip-shirt"><PlayerIcon player={p} /><PosTag type={p.type} id={p.id} short />{order !== undefined && <em>{order}</em>}</span>
       <span className="plate">
         <strong dir="ltr">{p.name}</strong>
         {games.map((u) => (

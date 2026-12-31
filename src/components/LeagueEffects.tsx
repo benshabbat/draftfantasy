@@ -55,6 +55,8 @@ export function LeagueEffects() {
     return () => clearInterval(t);
   }, [store]);
 
+  useEffect(() => { void store.getState().loadSpots(); }, [store]);
+
   useEffect(() => {
     if (title) document.title = title;
   }, [title]);

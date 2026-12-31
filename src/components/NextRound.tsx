@@ -89,7 +89,7 @@ function Tag({ p, tone, against }: { p: PlayerLive; tone: string; against: strin
   const barred = loanedFrom(p) === against;
   return (
     <button data-tone={tone} data-off={barred || undefined} onClick={() => openPlayer(p.id)}>
-      <PlayerIcon player={p} /><bdi>{p.name}</bdi><PosTag type={p.type} />{tone === "league" && <small><bdi>{manager}</bdi></small>}{barred && <small>מושאל, לא משחק</small>}
+      <PlayerIcon player={p} /><bdi>{p.name}</bdi><PosTag type={p.type} id={p.id} />{tone === "league" && <small><bdi>{manager}</bdi></small>}{barred && <small>מושאל, לא משחק</small>}
     </button>
   );
 }

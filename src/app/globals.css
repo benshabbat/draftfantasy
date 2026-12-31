@@ -379,7 +379,8 @@ kbd { font-family: inherit; font-size: .78rem; opacity: .75; }
 .match-score time { grid-column: 1 / -1; font-size: 1.7rem; }
 .match-score small { grid-column: 1 / -1; font: 500 .82rem/1.4 "IBM Plex Sans Hebrew", sans-serif; }
 .match[data-phase="live"] .match-score small { color: var(--live); font-weight: 700; } .match[data-phase="live"] { box-shadow: var(--lift), inset 0 3px 0 var(--live); }
-.scorers { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; margin-top: .4rem; font-size: .9rem; color: var(--mute); }
+.scorers .named { flex-wrap: wrap; } .scorers ul:last-child .named { justify-content: flex-end; }
+.scorers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5rem; margin-top: .4rem; font-size: .9rem; color: var(--mute); }
 .scorers ul:last-child { text-align: end; }
 .owned { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .9rem; }
 .owned button { display: inline-flex; align-items: center; gap: .4rem; border-radius: 99px; padding: .15rem .3rem .15rem .75rem; padding-inline: .75rem .3rem; font-size: .9rem; font-weight: 500; background: color-mix(in srgb, var(--tone) 13%, var(--panel)); color: var(--text); transition: filter .15s; }
@@ -896,7 +897,7 @@ dialog[open]::backdrop { opacity: 1; }
   .bench[data-side="rival"] h3 { text-align: start; }
   .bench .chip { flex: 1 1 0; }
   .stage-side { margin: 1rem -.3rem 0; }
-  .scorers { gap: 3rem; }
+  .scorers { gap: 1.2rem; }
   .match { padding-inline: 1rem; }
   .match-score { grid-template-columns: 1.8rem minmax(0, 1fr) auto minmax(0, 1fr) 1.8rem; gap: .45rem; font-size: .9rem; } .match-score .crest { width: 1.8rem; } .match-score .num { min-width: 4rem; } .match-score time { font-size: 1.5rem; }
   .hot .run, .hot .swap, .plan > .swap { padding: 0; }

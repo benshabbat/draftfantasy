@@ -30,7 +30,7 @@ export function PlayerChip({ slot, side, order = 0 }: { slot: Slot; side: "mine"
         <Crest team={p.team} />
         {/* key גורם למספר לקפוץ כשהניקוד משתנה */}
         {!waiting && <b key={p.points}><bdi dir="ltr">{p.points}</bdi></b>}
-        <PosTag type={p.type} />
+        <PosTag type={p.type} id={p.id} short />
         <Pips player={p} />
         {order > 0 && slot.sub === null && <em title={`מקום ${order} בתור העלייה מהספסל`}>{order}</em>}
       </span>
