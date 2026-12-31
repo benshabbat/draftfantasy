@@ -14,12 +14,14 @@ export function Ball({ own = false }: { own?: boolean }) {
   );
 }
 
+/** נעל בתוך עיגול, באותו גודל ומשקל כמו הכדור, כדי שתיראה גם על רקע כהה */
 export function Boot() {
   return (
     <svg className="mark mark-boot" viewBox="0 0 24 24" aria-hidden>
-      <path d="M2 4.6c1.9 1.7 4.7 1.8 6.7.4l4.6 5.4c1.1 1.3 2.7 2 4.5 2.3 2.8.4 4.9 1.7 4.9 4v.6H3.6c-1.1 0-1.9-.7-2-1.8C1.3 12 1.5 8.3 2 4.6z" />
-      <path className="sole" d="M2.6 18.4h20M5 18.6v2.2M9.3 18.6v2.2M16 18.6v2.2M20 18.6v2.2" />
-      <path className="seam" d="m9.2 9.6 2-1.700M11.4 12.2l2-1.700" />
+      <circle cx="12" cy="12" r="10.6" />
+      <path d="M4.6 6.2h4.6c.5 2.4 2 3.9 4.3 4.5l3 .7c2 .5 3.3 1.6 3.3 3.3H4.2c0-2.8.7-5.3.4-8.5z" />
+      <path d="M4.2 15.5h15.6v.4c0 .5-.4.9-.9.9h-.3v1.4h-1.9v-1.4h-1.1v1.4h-1.9v-1.4h-3.2v1.4H8.6v-1.4H7.3v1.4H5.4v-1.4h-.3c-.5 0-.9-.4-.9-.9z" />
+      <path className="lace" d="m9.7 9.7 1.5-1.3M11.7 11.5l1.2-1.6" />
     </svg>
   );
 }
