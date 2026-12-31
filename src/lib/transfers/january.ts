@@ -57,11 +57,12 @@ export const TRANSFERS: Transfer[] = [
   {
     dir: "in", name: "Roberto Fernández", find: "roberto fernandez", from: "Espanyol", to: "EVE", type: 4, stage: "talks",
     photos: { fotmob: 1252373 },
-    checked: "2026-12-31T12:30:00Z",
-    note: "Everton מובילה, ולפי Moretto (28.12) כבר הגישה הצעה. היא מוכנה לשלם את סעיף השחרור, 29 מיליון פאונד. עוד אין הסכם, וההחלטה שלו. צפויה תזוזה אחרי הדרבי מול ברצלונה ב-2.1, כי הסעיף מתייקר ב-15.1. על Newcastle הדיווחים סותרים: בספרד כתבו שהוא דחה אותה, ולפי TEAMtalk היא בכלל לא הציעה.",
+    checked: "2026-12-31T15:15:00Z",
+    note: "Everton מובילה ומוכנה לשלם את סעיף השחרור, 29 מיליון פאונד, אבל לפי COPE (ספרד) הוא אמר לה בינתיים לא. הוא ישחק בדרבי מול ברצלונה ב-2.1. הסעיף מתייקר באמצע ינואר, ואם יהיה עדיין באספניול ב-15.1 הוא צפוי להישאר עד הקיץ. TEAMtalk דווקא מדווח על התקדמות.",
     draft: "9 שערים ב-17 משחקי ליגה. אם יחתום הוא יעד waiver ראשון בהתקפה. ב-Everton זה יפגע ב-Barry.",
     source: { name: "TEAMtalk", url: "https://www.teamtalk.com/news/everton-pushing-hard-seal-29m-roberto-fernandez-transfer-newcastle-bid-truths" },
     more: [
+      { name: "Goodison News (COPE)", url: "https://www.goodisonnews.com/transfers/everton-learn-roberto-fernandez-stance-as-agent-pressure-builds-at-espanyol" },
       { name: "Goodison News", url: "https://www.goodisonnews.com/transfers/everton-submit-bid-to-sign-roberto-fernandez-amid-update-on-espanyol-strikers-decision" },
       { name: "Sport Witness", url: "https://sportwitness.co.uk/2-sources-state-newcastle-united-table-offer-for-january-signing-offer-lucrative-package-to-player/" },
     ],
@@ -276,11 +277,12 @@ export const TRANSFERS: Transfer[] = [
   {
     dir: "in", name: "Mauro Icardi", find: "icardi", from: "Galatasaray", to: "TOT", type: 4, stage: "interest",
     photos: { fotmob: 282770 },
-    checked: "2026-12-31T12:30:00Z",
-    note: "שחקן חופשי מאז שעזב את גלאטסראיי בקיץ. לפי Calciomercato (איטליה) De Zerbi אישר מהלך עליו. אין דיווח על הצעה, ויש סימני שאלה על הכושר שלו.",
+    checked: "2026-12-31T15:15:00Z",
+    note: "שחקן חופשי מאז שעזב את גלאטסראיי בקיץ. לפי Calciomercato (איטליה) De Zerbi אישר מהלך עליו. מנגד, לפי Ben Jacobs ספרס עשויה לדחות את החיפוש אחרי חלוץ לקיץ. אין דיווח על הצעה, ויש סימני שאלה על הכושר שלו.",
     draft: "בן 33 ולא שיחק מאז הקיץ. אם יחתום זה יפגע ב-Solanke וב-Marmoush. לא לתפוס עליו מקום לפני שהוא פותח.",
     source: { name: "Spurs Web", url: "https://www.spurs-web.com/spurs-news/roberto-de-zerbi-gives-green-light-for-tottenham-to-sign-striker-on-free-transfer/" },
     more: [
+      { name: "CaughtOffside (Ben Jacobs)", url: "https://caughtoffside.com/2026/12/31/tottenham-could-abandon-january-striker-plans-summer-target" },
       { name: "dave.sport", url: "https://dave.sport/news/tottenham-transfer-rumour-icardi-january/" },
     ],
   },
@@ -506,11 +508,12 @@ export const TRANSFERS: Transfer[] = [
   },
   {
     dir: "move", name: "Malo Gusto", find: "gusto", from: "CHE", to: null, stage: "stays",
-    checked: "2026-12-31T12:30:00Z",
+    checked: "2026-12-31T15:15:00Z",
     note: "המאמן Alonso אמר ב-27.12 שהוא בטוח נשאר, למרות עניין של יונייטד, סיטי וליברפול.",
-    draft: "נשאר, אבל לא פותח קבוע, ו-James אמור לחזור בתחילת השנה. לבדוק הרכב לפני כל מחזור.",
+    draft: "נשאר, אבל לא פותח קבוע. James חזר להתאמן על הדשא ומכוון ל-10.1 בגביע, ו-Palestra בחוץ עד סוף ינואר. לבדוק הרכב לפני כל מחזור.",
     source: { name: "Football365", url: "https://www.football365.com/news/chelsea-malo-gusto-final-verdict-liverpool-man-utd-january" },
     more: [
+      { name: "Kiosk (Evening Standard)", url: "https://kiosknews.app/article/333fdb978c04be91" },
       { name: "Sports Mole", url: "https://www.sportsmole.co.uk/football/chelsea/news/xabi-alonso-delivers-contrasting-gusto-and-fofana-transfer-updates_611880.html" },
       { name: "TEAMtalk", url: "https://www.teamtalk.com/news/man-utd-transfer-news-malo-gusto-chelsea-reach-final-decision-sale-january" },
     ],
