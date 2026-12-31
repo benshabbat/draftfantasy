@@ -114,3 +114,15 @@
 .why li .shirt { width: 2.3rem; } .why li button > span { display: grid; line-height: 1.35; } .why li small { color: var(--mute); font-size: .92rem; }
 .why li button > b { font-size: 1.3rem; } .why li button:hover strong { text-decoration: underline; text-underline-offset: 4px; }
 .why .tags { margin: .4rem 0 0; margin-inline-start: 3.1rem; }
+
+/* ---------- הכר את היריב ---------- */
+.profile { margin-top: 1rem; }
+.profile > header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem; }
+.profile > header h2 { font-size: 1.6rem; } .profile > header p { color: var(--mute); } .profile > header p b { color: var(--mine); }
+.profile-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: .8rem; margin-block: 1rem 1.6rem; align-items: start; }
+.profile .panel > * + p { margin-top: .4rem; } .profile .panel small { color: var(--mute); }
+.profile [data-good] { color: var(--live); } .profile [data-bad] { color: var(--down); }
+.profile .swap { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .5rem; } .profile .swap button { min-height: 2rem; } .profile .swap button:hover { text-decoration: underline; text-underline-offset: 4px; }
+.profile .panel li + li { border-top: 1px solid var(--line); } .profile .panel ul > li { padding-block: .5rem; } .profile .swap > small { margin-inline-start: auto; }
+.profile section > h2 { font-size: 1.25rem; margin-bottom: .5rem; }
+.next-step h2 a { text-underline-offset: 4px; }

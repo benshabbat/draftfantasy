@@ -19,7 +19,7 @@ export function NextStep() {
   return (
     <section className="next-step" aria-label={`מחזור ${next.gw}`}>
       <div>
-        <h2>מחזור {next.gw}{next.opponentEntryId !== null && <> מול <ManagerName entryId={next.opponentEntryId} /></>}</h2>
+        <h2>מחזור {next.gw}{next.opponentEntryId !== null && <> מול <Link href={{ pathname: "/rivals", hash: "about" }}><ManagerName entryId={next.opponentEntryId} /></Link></>}</h2>
         <p>{step.what}: <b>{step.left}</b> <small>{fmtDay(step.at)}, {fmtTime(step.at)}</small></p>
       </div>
       <Link className="solid" href={step.href}>{step.todo}</Link>

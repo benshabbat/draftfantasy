@@ -97,7 +97,7 @@ function outlook(before: number, after: number, rival: number) {
   return `יחד הם מחזקים את ההרכב שלך ב-${gain}%. ${was === now ? `על הנייר עדיין ${now}` : `על הנייר ${now}, במקום ש${was}`}.`;
 }
 
-function Threat({ t, games }: { t: Rated; games: RoundPicks["games"] }) {
+export function Threat({ t, games }: { t: Rated; games: RoundPicks["games"] }) {
   const p = usePlayer(t.id);
   const openPlayer = useLeague((s) => s.openPlayer);
   if (!p) return null;

@@ -2,7 +2,7 @@
 
 import { fmtDay, fmtTime, POS_NAME, STATUS_NAME } from "@/lib/format";
 import { effectiveXI } from "@/lib/league/autosub";
-import { bestLineup, edge, total } from "@/lib/league/lineup";
+import { bestLineup, edge, total, type Lineup } from "@/lib/league/lineup";
 import { easeLevel } from "@/lib/league/strength";
 import { readAvailability } from "@/lib/player/availability";
 import { loanedFrom } from "@/lib/transfers/transfers";
@@ -38,13 +38,7 @@ export function NextLineup() {
     <div className="plan">
       <h2>ההרכב המומלץ למחזור {next.gw}</h2>
       {next.deadline && <p className="notice"><Icon name="clock" />ההרכב ננעל ב{fmtDay(next.deadline)}, {fmtTime(next.deadline)}.</p>}
-      <div className="lineup">
-        {LINES.map((t) => <div key={t}>{best.xi.filter((p) => p.type === t).map((p) => <Spot key={p.id} id={p.id} gw={next.gw} />)}</div>)}
-        <div className="lineup-bench">
-          {best.keeper && <Spot id={best.keeper.id} gw={next.gw} />}
-          {best.bench.map((p, i) => <Spot key={p.id} id={p.id} gw={next.gw} order={i + 1} />)}
-        </div>
-      </div>
+      <LineupPitch lineup={best} gw={next.gw} side="mine" />
 
       {(enter.length > 0 || leave.length > 0) && (
         <p className="swap">לעומת ההרכב במחזור הנוכחי: להכניס {enter.map((p) => <Name key={p.id} id={p.id} />)} ולהוציא {leave.map((id) => <Name key={id} id={id} />)}</p>
@@ -53,6 +47,20 @@ export function NextLineup() {
       <LineupReasons lineup={best} squad={market.squads[me.entryId] ?? []} reasons={market.reasons} />
       {next.opponentEntryId !== null && <Forecast mine={best.xi} squad={market.squads[next.opponentEntryId]} rivalId={next.opponentEntryId} meId={me.entryId} title="מולך במחזור הבא:" />}
       <p className="how">לפי כושר, ממוצע עונתי, דקות, כדורים נייחים, קושי המשחק וכשירות. זה ציון ולא תחזית נקודות. ההרכבים מתפרסמים כ-75 דקות לפני כל משחק, אז כדאי לבדוק לפני הנעילה מי צפוי לפתוח.</p>
+    </div>
+  );
+}
+
+type PitchSide = "mine" | "rival";
+/** הרכב על המגרש עם הספסל, והמשחק של כל שחקן במחזור */
+export function LineupPitch({ lineup, gw, side }: { lineup: Lineup; gw: number; side: PitchSide }) {
+  return (
+    <div className="lineup">
+      {LINES.map((t) => <div key={t}>{lineup.xi.filter((p) => p.type === t).map((p) => <Spot key={p.id} id={p.id} gw={gw} side={side} />)}</div>)}
+      <div className="lineup-bench">
+        {lineup.keeper && <Spot id={lineup.keeper.id} gw={gw} side={side} />}
+        {lineup.bench.map((p, i) => <Spot key={p.id} id={p.id} gw={gw} side={side} order={i + 1} />)}
+      </div>
     </div>
   );
 }
@@ -68,14 +76,14 @@ function Warning({ id }: { id: number }) {
   return <p className="warn"><bdi>{p.name}</bdi>: {readAvailability(p.news).text || STATUS_NAME[p.status]}. כדאי שהראשון בספסל יהיה מישהו שבטוח משחק.</p>;
 }
 
-function Spot({ id, gw, order }: { id: number; gw: number; order?: number }) {
+function Spot({ id, gw, side, order }: { id: number; gw: number; side: PitchSide; order?: number }) {
   const p = usePlayer(id);
   const games = useLeague((s) => (p ? s.data?.upcoming[p.teamId] : undefined))?.filter((u) => u.gw === gw) ?? [];
   const openPlayer = useLeague((s) => s.openPlayer);
   if (!p) return null;
   const parent = loanedFrom(p);
   return (
-    <button className="chip" data-side="mine" onClick={() => openPlayer(id)}>
+    <button className="chip" data-side={side} onClick={() => openPlayer(id)}>
       <span className="chip-shirt"><PlayerIcon player={p} /><PosTag type={p.type} id={p.id} short />{order !== undefined && <em>{order}</em>}</span>
       <span className="plate">
         <strong dir="ltr">{p.name}</strong>
