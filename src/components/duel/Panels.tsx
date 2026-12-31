@@ -17,7 +17,7 @@ import { Ago, Fact, When } from "@/components/shared/text";
 
 export function DuelList({ duels, selected, onSelect }: { duels: Duel[]; selected?: string; onSelect?: (id: string) => void }) {
   return (
-    <ul className="duels">
+    <ul className={onSelect ? "duels" : "duels lined"}>
       {duels.map((d) => {
         const lead = Math.sign(d.a.projected - d.b.projected);
         const line = (s: Side, win: boolean) => (
@@ -109,7 +109,7 @@ export function Moves() {
   const moves = useLive((d) => d.moves);
   if (!moves.length) return <p className="empty">עוד לא היו חילופים בליגה.</p>;
   return (
-    <ul className="moves">
+    <ul className="moves lined">
       {moves.slice(0, 14).map((m) => (
         <li key={m.id} data-me={m.isMe || undefined}>
           <span><strong><ManagerName entryId={m.entryId} /></strong><small>{MOVE_NAME[m.kind]}, <Ago at={m.at} /></small></span>

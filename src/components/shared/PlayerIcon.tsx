@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { automaticPhotos, REFRESH_MS } from "@/lib/player/automatic-photos";
 import { playerPhotos } from "@/lib/player/player-photos";
 import { fold } from "@/lib/text";
@@ -45,6 +45,9 @@ export function PlayerIcon({ player: p }: { player: PlayerIdentity }) {
 
 /** שם ותפקיד, לכותרת של שורה */
 export const PlayerLabel = ({ player: p }: { player: Pick<PlayerIdentity, "id" | "name" | "type"> }) => <strong><bdi>{p.name}</bdi> <PosTag type={p.type} id={p.id} /></strong>;
+
+/** שם ותפקיד, ושורה קטנה מתחת */
+export const PlayerTitle = ({ player, children }: { player: Pick<PlayerIdentity, "id" | "name" | "type">; children: ReactNode }) => <span className="who"><PlayerLabel player={player} /><small>{children}</small></span>;
 
 /** שם של שחקן בתוך טקסט, עם הסמל לידו. name: כשהמקור קורא לו אחרת, או כשאולי הוא לא בליגה. */
 export function PlayerName({ id, name, fallback }: { id: number; name?: string; fallback?: PlayerIdentity }) {

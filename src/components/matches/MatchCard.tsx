@@ -32,7 +32,7 @@ export function MatchCard({ f }: { f: Fixture }) {
   const told = events !== undefined && events.length > 0 && events.filter((e) => isGoal(e.kind)).length === (f.homeScore ?? 0) + (f.awayScore ?? 0);
   const goals = f.events.filter((e) => e.kind !== "assist" && e.kind !== "yellow");
   // אחרי הבעיטה כל שחקן מוצג עם כל מה שהביא או הוריד לו נקודות
-  const [Row, list] = f.phase === "pre" ? [OwnedTag, "owned"] as const : [PointsRow, "earned"] as const;
+  const [Row, list] = f.phase === "pre" ? [OwnedTag, "owned"] as const : [PointsRow, "earned lined"] as const;
 
   return (
     <article id={`m${f.id}`} className="match" data-phase={f.phase}>

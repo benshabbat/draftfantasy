@@ -3,10 +3,8 @@
 input::placeholder { color: var(--mute); opacity: 1; }
 .warn { color: var(--down); margin-bottom: .6rem; }
 .news li { padding: .85rem 0; }
-.news li + li { border-top: 1px solid var(--line); }
 .news a { display: block; text-align: left; font-weight: 500; font-size: 1.1rem; line-height: 1.4; text-decoration: none; text-wrap: pretty; }
-.news a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .news p { display: flex; flex-flow: row-reverse wrap; justify-content: flex-start; gap: .2rem .7rem; color: var(--mute); font-size: .88rem; margin-top: .3rem; }
-.news em { font-style: normal; color: var(--text); }
+.news em { color: var(--text); }
 .news[data-compact] a { font-size: .98rem; }
 .news[data-compact] li { padding: .65rem 0; }

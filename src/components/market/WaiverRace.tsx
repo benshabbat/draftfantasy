@@ -17,7 +17,7 @@ export function WaiverRace() {
   return (
     <>
       <p className="empty">{done ? "הסדר הרשמי מ-FPL, הראשון בתור למעלה." : <>הסדר כרגע ב-FPL. הוא מתעדכן בסוף המחזור לפי הטבלה, האחרון ראשון. אם המחזור נגמר עכשיו, תהיה מקום {place} בתור.</>}</p>
-      <ol className="race">{race.map((r, i) => <Row key={r.entryId} r={r} pick={r.pick ?? i + 1} />)}</ol>
+      <ol className="race lined">{race.map((r, i) => <Row key={r.entryId} r={r} pick={r.pick ?? i + 1} />)}</ol>
     </>
   );
 }
@@ -27,7 +27,7 @@ function Row({ r, pick }: { r: RaceRow; pick: number }) {
     <li data-me={r.entryId === useMyEntryId() || undefined}>
       <b className="num">{pick}</b>
       <div>
-        <p><ManagerName entryId={r.entryId} /><NextRivalMark entryId={r.entryId} />{r.needs.map((n) => <i key={n} data-con>חסר {POS_NAME[n]}</i>)}</p>
+        <p><ManagerName entryId={r.entryId} /><NextRivalMark entryId={r.entryId} />{r.needs.map((n) => <i key={n} className="tag" data-con>חסר {POS_NAME[n]}</i>)}</p>
         <PlayerNames label="לא כשירים" ids={r.out} />
         <PlayerNames label="בספק" ids={r.doubt} />
         {r.out.length + r.doubt.length === 0 && <small>כל הסגל כשיר</small>}

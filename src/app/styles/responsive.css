@@ -7,15 +7,13 @@
   .stage { grid-template-columns: minmax(0, 1fr) 20.5rem; gap: 1.2rem; }
   .plate { padding-inline: .35rem; }
   .plate strong { font-size: .78rem; letter-spacing: -.01em; }
-}
-@media (max-width: 1280px) {
   .split { grid-template-columns: minmax(0, 1fr) 21rem; gap: 1.4rem; }
   .pick { grid-template-columns: minmax(0, 1fr) auto auto; gap: .3rem 1rem; }
-  .pick-main { grid-template-columns: 2.900rem 1fr; grid-row: 1 / 3; }
-  .tags { grid-column: 2; }
+  .pick-main { grid-template-columns: 2.9rem 1fr; grid-row: 1 / 3; }
+  .pick .tags { grid-column: 2; }
   .pick .icon-btn { grid-row: 1 / 3; grid-column: 3; }
-  .run { grid-column: 2; padding-top: .7rem; }
-  .swap { grid-column: 2; padding-bottom: .6rem; }
+  .pick .run { grid-column: 2; padding-top: .7rem; }
+  .pick .swap { grid-column: 2; padding-bottom: .6rem; }
 }
 @media (max-width: 1080px) {
   .split { grid-template-columns: minmax(0, 1fr); }
@@ -47,11 +45,11 @@
   main { padding: .7rem .8rem calc(6.5rem + env(safe-area-inset-bottom)); }
   h1 { font-size: 1.6rem; }
   .demo-note { padding-inline: .8rem; }
-  .top-in { padding-inline: .8rem; grid-template-columns: 1fr auto; gap: .8rem; }
+  .top-in { padding-inline: .8rem; grid-template-columns: 1fr auto; }
   .top-tools { grid-column: 2; gap: .1rem; }
   .top nav { position: fixed; z-index: 10; bottom: calc(.7rem + env(safe-area-inset-bottom)); inset-inline: .8rem; border-radius: 22px; padding: .35rem; background: var(--raise); box-shadow: 0 10px 30px var(--shade); }
   .top nav a { flex: 1; flex-direction: column; gap: .05rem; padding: .4rem .2rem .35rem; font-size: .78rem; border-radius: 17px; }
-  .top nav .icon { display: block; width: 1.5rem; height: 1.5rem; }
+  .top nav .icon { display: block; width: 1.5rem; }
   .top nav a > .badge { position: absolute; top: .15rem; inset-inline-end: calc(50% - 1.5rem); }
   .nav-pill { border-radius: 17px; }
   [data-theme="night"] .nav-pill { background: var(--line-2); }
@@ -60,12 +58,12 @@
   .stands { padding: 3.4rem .6rem .7rem; }
   .scoreline { gap: .5rem; padding: .6rem .75rem .7rem; border-radius: 18px; }
   .score { font-size: 3.5rem; }
-  .team-head h2 { font-size: .92rem; } .team-head h2 bdi { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .team-head h2 { font-size: .92rem; }
   .team-head p { font-size: .76rem; }
   .progress { gap: 2px; } .progress i { height: 5px; }
   .boards { font-size: .76rem; }
   .pitch { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; min-height: 45rem; }
-  .turf { inset: 0; transform: none; background: radial-gradient(100% 50% at 50% 50%, var(--turf-glow), transparent), repeating-linear-gradient(0deg, var(--turf-stripe) 0 8.333%, transparent 8.333% 16.666%), var(--turf); }
+  .turf { --light: initial; --mow: initial; inset: 0; transform: none; }
   .markings { width: 45rem; height: calc(100vw - 1rem); inset: 50% auto auto 50%; transform: translate(-50%, -50%) rotate(90deg); }
   .half, .half[data-side="rival"] { grid-template-columns: 1fr; grid-template-rows: repeat(4, 1fr); padding: .6rem .2rem; }
   .half[data-side="rival"] { order: -1; }
@@ -77,21 +75,21 @@
   .line { flex-direction: row; }
   .chip { flex: 0 1 5.6rem; min-width: 0; width: auto; }
   .chip .shirt { width: 2.7rem; }
-  .plate { padding-inline: .35rem; }
   .plate strong { font-size: .76rem; }
   .chip-shirt .pos { font-size: .68rem; padding: 0 .24rem; inset-inline-end: -1.05rem; }
   .team-head .mbadge { display: none; }
   .team-head h2 .named { gap: .3rem; }
   .plate small { font-size: .75rem; }
-  .mini { min-width: 0; } .mini small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .mini { min-width: 0; }
+  /* שם ארוך יורד לשורה שנייה, לא יותר */
+  .team-head h2 bdi, .mini small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
   .next-step { padding: .75rem .9rem; } .next-step p small { display: block; }
   .benches { grid-template-columns: minmax(0, 1fr); padding-inline: .5rem; }
   .bench[data-side="rival"] h3 { text-align: start; }
   .bench .chip { flex: 1 1 0; }
   .stage-side { margin: 1rem -.3rem 0; }
-  .hot .run, .hot .swap, .plan > .swap { padding: 0; }
   .forecast-row:not([data-total]) { grid-template-columns: 4.2rem 1fr 4.2rem; gap: .2rem .5rem; } .lineup .plate .crest { display: inline-block; } .lineup > div { gap: .1rem; padding-inline: .15rem; } .lineup .chip { flex: 0 1 25%; min-width: 0; }
-  .compare .run { grid-column: auto; padding: 0; gap: .15rem; } .compare .run li { font-size: .72rem; }
+  .compare .run { gap: .15rem; } .compare .run li { font-size: .72rem; }
   .compare-last li { grid-template-columns: 1.2rem 1fr auto; } .compare-last small:first-of-type { display: none; }
   .compare-head .shirt { width: 3.2rem; }
   .pick { grid-template-columns: minmax(0, 1fr) auto; padding-bottom: .8rem; }
@@ -101,15 +99,14 @@
   /* מי נכנס בשורה אחת, ומה קרה איתו בשורה שמתחת */
   .claims p > b { flex-basis: 100%; }
   .claims li:has(.in) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .6rem; } .claims li:has(.in) > small { align-content: flex-start; justify-content: flex-end; max-width: 7.5rem; text-align: end; }
-  .run { grid-column: 1 / -1; padding: 0 1rem; } .run li { flex: 1; }
+  .pick .run { grid-column: 1 / -1; padding: 0 1rem; } .run li { flex: 1; }
   /* משחק אחד בלבד: תגית קטנה בשורה, לא פס על כל הרוחב */
   .pick .run:has(> :only-child) { padding-top: .5rem; } .pick .run > :only-child { flex: none; width: auto; display: flex; align-items: center; gap: .35rem; padding: .2rem .7rem; }
   .matches-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .swap { grid-column: 1 / -1; padding: .2rem 1rem 0; }
+  .pick .swap { grid-column: 1 / -1; padding: .2rem 1rem 0; }
   .themes { inset-inline-end: .8rem; left: .8rem; }
   .toasts { bottom: calc(5.6rem + env(safe-area-inset-bottom)); inset-inline: 1rem; width: auto; }
-  .sheet { inset: auto 0 0; width: 100vw; max-width: none; height: auto; max-height: 88dvh; border-radius: 24px 24px 0 0; transform: translateY(100%); }
-  @starting-style { .sheet[open] { transform: translateY(100%); } }
+  .sheet { inset: auto 0 0; width: 100vw; max-width: none; height: auto; max-height: 88dvh; border-radius: 24px 24px 0 0; --away: translateY(100%); }
   .full { width: calc(100vw - 1rem); max-height: calc(100dvh - 1rem); border-radius: 20px; } .full > div { padding: 1rem .9rem 1.2rem; }
   .games :is(th, td) { padding: .4rem .25rem; } .games th > button { grid-template-columns: 3.5rem 1.7rem 1.8rem auto; gap: .25rem; } .games .result { padding: 0; }
   .told .story { position: sticky; inset-inline-start: .5rem; max-width: calc(100vw - 5.6rem); }
@@ -120,7 +117,7 @@
 @media (pointer: coarse) {
   .owned button { min-height: 2.4rem; } .owned { gap: .45rem; }
   .claims button { padding-block: .45rem; margin-block: -.2rem; } .updates a, .news a { padding-block: .6rem; }
-  .match summary, .round summary { padding-block: .5rem; }
+  summary { padding-block: .5rem; }
   .icon-btn, .search-btn { min-width: 2.75rem; min-height: 2.75rem; }
   .status { min-height: 2.75rem; } [role="tab"] { min-height: 2.5rem; }
   .chip:hover { transform: none; } .chip:active, .ghost:active, .card button:active { transform: scale(.97); }
@@ -133,7 +130,9 @@
 @media (max-width: 720px) {
   .stats .toolbar { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .5rem; } .stats .toolbar > * { min-width: 0; } .stats .toolbar > :nth-child(-n + 2) { grid-column: 1 / -1; justify-self: start; max-width: 100%; }
   .sort-by { font-size: 0; } .sort-by select { width: 100%; font-size: .95rem; }
-  .grid :is(thead, tbody) th:first-child { padding-inline-start: .7rem; } .grid tbody th { width: 11.8rem; gap: .4rem; overflow: hidden; } .grid tbody th > .named { min-width: 0; } .grid tbody th > .named > bdi { overflow: hidden; text-overflow: ellipsis; } .grid tbody th > small { min-width: 1rem; flex: none; } .grid tbody th button .shirt, .grid tbody th .crest, .grid tbody th .pos { flex: none; } .grid tbody th button strong { display: block; } .grid tbody th .shirt { width: 1.8rem; }
-  .grid tbody th strong, .grid tbody th small > bdi { overflow: hidden; text-overflow: ellipsis; } .grid tbody th button { min-width: 0; } .grid tbody th button > span { min-width: 0; grid-template-columns: minmax(0, 1fr); } .grid tbody th small > bdi { min-width: 0; }
+  /* עמודת השם ברוחב קבוע, ושם ארוך נחתך */
+  .grid :is(thead, tbody) th:first-child { padding-inline-start: .7rem; } .grid tbody th { width: 11.8rem; gap: .4rem; overflow: hidden; }
+  .grid tbody th :is(.named, button, small > bdi) { min-width: 0; } .grid tbody th :is(.named > bdi, strong, small > bdi) { overflow: hidden; text-overflow: ellipsis; } .grid tbody th strong { display: block; } .grid .who { grid-template-columns: minmax(0, 1fr); }
+  .grid tbody th > small { min-width: 1rem; flex: none; } .grid tbody th .pos { flex: none; } .grid tbody th .shirt { width: 1.8rem; }
   .why { padding-inline: 1rem; } .why .tags { margin-inline-start: 0; }
 }

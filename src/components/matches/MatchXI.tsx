@@ -66,7 +66,7 @@ function Bench({ team, name, list, events }: { team: string; name: string; list:
   return (
     <section>
       <h3><Crest team={team} /> ספסל<span className="sr"> של {name}</span></h3>
-      <ul>{list.map((p) => <BenchRow key={p.name} p={p} on={subMinutes(p, events).on} />)}</ul>
+      <ul className="lined">{list.map((p) => <BenchRow key={p.name} p={p} on={subMinutes(p, events).on} />)}</ul>
     </section>
   );
 }

@@ -77,7 +77,7 @@ function Taker({ id, kind }: { id: number; kind: DutyKind | null }) {
   return (
     <PlayerButton id={id} className="taker">
       <PlayerIcon player={p} />
-      <span><PlayerLabel player={p} /><small><TeamName team={p.team} />, כושר {p.form.toFixed(1)}</small><RoleTag p={p} withStarts /></span>
+      <span className="who"><PlayerLabel player={p} /><small><TeamName team={p.team} />, כושר {p.form.toFixed(1)}</small><RoleTag p={p} withStarts /></span>
       <DutyBadges duties={kind ? p.duties.filter((d) => d.kind === kind) : p.duties} />
     </PlayerButton>
   );
@@ -87,7 +87,7 @@ function Club({ t, kinds }: { t: SetPieceTeam; kinds: DutyKind[] }) {
   return (
     <article className="club">
       <h3><Crest team={t.team} />{t.name}</h3>
-      <dl>
+      <dl className="lined">
         {kinds.map((k) => (
           <div key={k}>
             <dt title={DUTY_NAME[k]}><Icon name={k} /><span className="sr">{DUTY_NAME[k]}</span></dt>

@@ -17,6 +17,7 @@ import { BenchPlace, Chip } from "@/components/shared/PlayerChip";
 import { PlayerIcon, PlayerName } from "@/components/shared/PlayerIcon";
 import { PosTag } from "@/components/shared/PosTag";
 import { Notice } from "@/components/shared/text";
+import { Panel } from "@/components/shared/ui";
 import { LineupReasons } from "./LineupReasons";
 
 /** ההרכב הכי חזק למחזור הבא, סדר הספסל, ומה מצבי מול היריב הבא */
@@ -98,14 +99,13 @@ export function Forecast({ mine, squad, rivalId, meId, title }: { mine: Rated[];
   const share = Math.round(shareOf(total(mine), total(rival)) * 100);
   const gaps = rows.map((r) => ({ ...r, gap: r.a - r.b })).sort((x, y) => y.gap - x.gap);
   return (
-    <section className="forecast">
-      <h2>{title} <ManagerName entryId={rivalId} /></h2>
+    <Panel className="forecast" title={<>{title} <ManagerName entryId={rivalId} /></>}>
       <p>על הנייר {edge(total(mine), total(rival))}. {gaps[0]!.gap > CLOSE && <>היתרון הכי גדול שלך: {POS_NAME[gaps[0]!.t]}. </>}{gaps[3]!.gap < -CLOSE && <>החולשה הכי גדולה: {POS_NAME[gaps[3]!.t]}.</>}</p>
       <div className="forecast-names"><ManagerName entryId={meId} /><ManagerName entryId={rivalId} /></div>
       <div className="forecast-row" data-total><i><b style={{ width: `${share}%` }} /></i></div>
       {rows.map((r) => (
         <div key={r.t} className="forecast-row"><span className="num">{r.a.toFixed(1)}</span><i><b style={{ width: `${shareOf(r.a, r.b) * 100}%` }} /></i><span className="num">{r.b.toFixed(1)}</span><small>{POS_NAME[r.t]}, ממוצע לשחקן</small></div>
       ))}
-    </section>
+    </Panel>
   );
 }

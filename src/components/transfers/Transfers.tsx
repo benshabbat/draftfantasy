@@ -97,7 +97,7 @@ function TransferCard({ t, id, live }: { t: LiveTransfer; id: number | null; liv
             <bdi>{t.name}</bdi> {t.type && <PosTag type={t.type} />}
           </strong>
         )}
-        <span className="stage-tag" data-stage={t.stage}>{STAGE_NAME[t.stage]}</span>
+        <span className="tag" data-stage={t.stage}>{STAGE_NAME[t.stage]}</span>
         <Route from={t.from} to={t.stage === "stays" ? undefined : t.to} />
         {p && <OwnerTag ownerId={p.ownerId} badge />}
       </header>
@@ -134,7 +134,7 @@ function Trending() {
     <Panel as="aside" title="עולים בכותרות">
       <p className="empty">שחקנים שהוזכרו לפחות פעמיים ב-3 הימים האחרונים ועוד לא במעקב.</p>
       {list.length ? (
-        <ul className="feed">
+        <ul className="feed lined">
           {list.map(({ player: p, count, latest }) => (
             <FeedItem key={p.id} player={p} ownerId={p.ownerId} kind={<FeedKind>{count} כותרות</FeedKind>}>
               <p dir="ltr"><Headline item={latest} /></p>

@@ -54,7 +54,7 @@ function Who({ r }: { r: SeasonRow }) {
   return (
     <PlayerButton id={p ? r.id : null} data-tone={tone}>
       {p && <PlayerIcon player={p} />}
-      <span><strong><bdi>{r.name}</bdi></strong><small><Crest team={r.team} /><PosTag type={r.type} id={r.id} short />{owner ? <OwnerName owner={owner} /> : "פנוי"}</small></span>
+      <span className="who"><strong><bdi>{r.name}</bdi></strong><small><Crest team={r.team} /><PosTag type={r.type} id={r.id} short />{owner ? <OwnerName owner={owner} /> : "פנוי"}</small></span>
     </PlayerButton>
   );
 }

@@ -15,7 +15,7 @@
   .mini { gap: .2rem; } .mini b { font-size: 1.35rem; } .mini i { font-size: 1.05rem; }
   .top nav { grid-area: 2 / 1; align-self: stretch; min-height: 0; flex-direction: column; gap: 1px; padding: 0; background: none; border-radius: 0; }
   .top nav a { flex: 1 1 0; min-height: 0; gap: .4rem; padding: 0 .45rem; font-size: .85rem; border-radius: 12px; }
-  .top nav .icon { display: block; width: 1.15rem; height: 1.15rem; }
+  .top nav .icon { display: block; width: 1.15rem; }
   .top nav a > .badge { position: absolute; inset-block-start: 2px; inset-inline-start: 1.1rem; min-width: 1rem; height: 1rem; padding-inline: .2rem; font-size: .7rem; }
   .nav-pill { border-radius: 12px; }
   .top-tools { grid-area: 3 / 1; gap: 0; }

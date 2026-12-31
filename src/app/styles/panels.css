@@ -1,34 +1,26 @@
 /* ---------- שני טורים: תוכן ופאנל צד ---------- */
 .split { display: grid; grid-template-columns: minmax(0, 1fr) 25rem; gap: 2rem; align-items: start; padding-top: .8rem; }
 .split h1 { margin-bottom: .6rem; }
-.panel, .card { background: var(--panel); border-radius: 20px; box-shadow: var(--lift); }
-.panel { padding: 1.1rem 1.3rem; }
-.panel > h2 { font-size: 1.25rem; margin-bottom: .3rem; }
 .toolbar { display: flex; flex-wrap: wrap; gap: .7rem; margin-bottom: 1rem; }
-.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--col, 24rem)), 1fr)); gap: .9rem; margin-top: .9rem; }
-.card { padding: 1rem 1.2rem; }
+.cards { gap: .9rem; margin-top: .9rem; }
 .card p { margin-top: .4rem; font-size: .93rem; }
 .card .draft, .card .src { color: var(--mute); }
 .card .src { font-size: .85rem; }
 .card .auto { font-weight: 600; }
-.card a, .feed a, .reports a { text-underline-offset: 3px; }
 .card > header { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .45rem .8rem; }
-.card > header strong button { font: inherit; color: inherit; } .card > header strong button:hover { text-decoration: underline; text-underline-offset: 4px; }
 .card > header .shirt { width: 1.8rem; }
-.stage-tag, .card > header .held { justify-self: end; }
-.stage-tag, .feed-kind b, .race i { font-size: .8rem; font-weight: 700; border-radius: 99px; padding: .08rem .65rem; background: var(--raise); white-space: nowrap; }
-.stage-tag[data-stage="agreed"], .stage-tag[data-stage="official"], .feed-kind [data-kind="back"], .feed-kind [data-kind="new"] { background: var(--live); color: var(--live-ink); }
-.stage-tag[data-stage="talks"] { background: var(--mine); color: var(--mine-ink); }
-.stage-tag:is([data-stage="wants_out"], [data-stage="for_sale"]), .feed-kind :is([data-kind="out"], [data-kind="left"]), .race [data-con] { background: color-mix(in srgb, var(--down) 16%, transparent); color: var(--down); }
-.stage-tag:is([data-stage="unlikely"], [data-stage="stays"]), .feed-kind [data-kind="doubt"] { background: transparent; box-shadow: inset 0 0 0 1px var(--line-2); color: var(--mute); }
+.card > header > :is(.tag, .held) { justify-self: end; }
+.tag:is([data-stage="agreed"], [data-stage="official"], [data-kind="back"], [data-kind="new"]) { background: var(--live); color: var(--live-ink); }
+.tag[data-stage="talks"] { background: var(--mine); color: var(--mine-ink); }
+.tag:is([data-stage="wants_out"], [data-stage="for_sale"], [data-kind="out"], [data-kind="left"], [data-con]) { background: var(--down-soft); color: var(--down); }
 .route { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .4rem; font-weight: 500; }
 .route:last-child { grid-column: 1 / -1; }
 .route .named { gap: .4rem; } .route .crest { width: 1.6rem; }
-.route i, .route .unknown { color: var(--mute); font-weight: 400; } .route i .icon { display: block; width: 1.15rem; height: 1.15rem; }
+.route i, .route .unknown { color: var(--mute); font-weight: 400; } .route i .icon { display: block; width: 1.15rem; }
 .headline { margin-top: .6rem; padding-top: .55rem; border-top: 1px solid var(--line); }
-.headline a { display: block; text-align: left; font-weight: 500; font-size: .93rem; line-height: 1.4; text-decoration: none; } .headline a:hover { text-decoration: underline; }
+.headline a { display: block; text-align: left; font-weight: 500; font-size: .93rem; line-height: 1.4; text-decoration: none; }
 .headline small { display: flex; flex-wrap: wrap; align-items: center; gap: .1rem .8rem; margin-top: .2rem; }
-.headline b { display: inline-flex; align-items: center; gap: .2rem; } .headline .icon { width: 1rem; height: 1rem; }
+.headline b { display: inline-flex; align-items: center; gap: .2rem; } .headline .icon { width: 1rem; }
 .headline [data-signal="closing"] { color: var(--live); } .headline [data-signal="blocked"], .headline [data-signal="hot"] { color: var(--down); }
 /* של מי השחקן */
 .held[data-tone="free"] { color: var(--live); font-weight: 700; } .held[data-tone="mine"] { color: var(--mine); font-weight: 700; } .held[data-tone="rival"] { color: var(--rival); font-weight: 700; }
@@ -36,46 +28,39 @@
 .held .mbadge { width: 1.25rem; height: 1.25rem; font-size: .6rem; }
 
 /* ---------- עדכונים ---------- */
+.feed { --pic: 2.3rem; }
 .feed li { padding: .6rem 0; }
-.feed li + li { border-top: 1px solid var(--line); }
-.feed button { width: 100%; display: grid; grid-template-columns: 2.3rem minmax(0, 1fr) auto; align-items: center; gap: .8rem; }
-.feed button:hover strong { text-decoration: underline; text-underline-offset: 4px; }
-.feed .shirt { width: 2.3rem; }
-.feed button > span { display: grid; line-height: 1.35; }
+.feed .who { line-height: 1.35; }
 .feed .held { display: inline-flex; }
-.feed-kind { justify-items: end; gap: .15rem; }
-.feed em { font-style: normal; font-weight: 700; color: var(--live); }
-.feed p { font-size: .93rem; margin: .2rem 0 0; margin-inline-start: 3.1rem; text-wrap: pretty; }
+.feed-kind { display: grid; justify-items: end; gap: .15rem; line-height: 1.35; }
+.feed em, .claims em { font-weight: 700; color: var(--live); }
+.feed p { font-size: .93rem; margin-top: .2rem; margin-inline-start: calc(var(--pic) + .8rem); text-wrap: pretty; }
 .feed p[dir="ltr"] { text-align: left; margin: .3rem 3.1rem 0 0; }
 .feed p a { color: var(--mute); }
-.badge { display: grid; place-items: center; min-width: 1.25rem; height: 1.25rem; padding-inline: .3rem; border-radius: 99px; background: var(--rival); color: var(--rival-ink); font: 700 .85rem/1 var(--num); }
+.badge { --dot: 1.25rem; --tone: var(--rival); --ink: var(--rival-ink); padding-inline: .3rem; font-size: .85rem; }
 
 /* ---------- המלצות חמות ותור ה-waiver ---------- */
 .hot { margin-top: 1.4rem; }
-.hot h2 { display: flex; align-items: center; gap: .4rem; font-size: 1.25rem; margin-bottom: .7rem; } .hot h2 .icon { color: var(--rival); }
+.hot h2 { display: flex; align-items: center; gap: .4rem; margin-bottom: .7rem; } .hot h2 .icon { color: var(--rival); }
 .hot > ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .9rem; }
 .hot .card { display: flex; flex-direction: column; gap: .6rem; }
 .hot .card p { margin: 0; }
 .hot .run { margin-top: auto; }  .hot .run li { flex: 1; width: auto; }
 .hot-main { display: grid; grid-template-columns: 3.4rem minmax(0, 1fr); align-items: center; gap: .9rem; }
 .hot-main .shirt { width: 3.4rem; }
-.hot-main:hover strong { text-decoration: underline; text-underline-offset: 4px; }
-.hot .pick-name small { white-space: normal; }
 .race { margin-top: .6rem; }
 .race li { display: grid; grid-template-columns: 1.9rem minmax(0, 1fr); gap: .7rem; padding: .6rem 0; align-items: start; }
-.race li + li { border-top: 1px solid var(--line); }
 .race li > b { font-size: 1.35rem; line-height: 1.55rem; text-align: center; color: var(--mute); }
 .race [data-me] > b, .race [data-me] p bdi { color: var(--mine); }
-.race p { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .5rem; font-weight: 500; }
+.race p:first-child { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .5rem; } .race p { font-weight: 500; }
 .race small { display: flex; flex-wrap: wrap; align-items: center; gap: .15rem .6rem; margin-top: .25rem; }
 /* חתימות */
 .signings li > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: .3rem .8rem; }
 .signings li strong { display: flex; flex-wrap: wrap; align-items: center; gap: .1rem .4rem; }
 .signings li .link { display: inline; width: auto; color: inherit; font-weight: inherit; }
 .signings .route { grid-area: 2 / 1; }
-.signings .feed-kind { grid-area: 1 / 2 / 3; display: grid; line-height: 1.35; }
+.signings .feed-kind { grid-area: 1 / 2 / 3; }
 .signings li p { margin-inline-start: 0; display: flex; flex-wrap: wrap; gap: .1rem .8rem; }
-.signings li p .icon { width: 1em; height: 1em; margin-inline-end: .3rem; vertical-align: -.1em; }
+.signings li p .icon { width: 1em; margin-inline-end: .3rem; vertical-align: -.1em; }
 .signed-names { display: flex; flex-wrap: wrap; gap: .2rem 1rem; margin-top: .2rem; }
 .signed-names li { display: flex; align-items: center; gap: .35rem; font-weight: 500; }
-.signed-names small { color: var(--mute); }

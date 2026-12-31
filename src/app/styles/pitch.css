@@ -1,7 +1,9 @@
 /* ---------- העימות: אצטדיון ---------- */
 .arena { margin-top: .9rem; border-radius: 28px; overflow: hidden; background: var(--dug); box-shadow: var(--lift); }
 .stands { position: relative; padding: 3.2rem 1.2rem .9rem; background: linear-gradient(var(--sky-1), var(--sky-2) 70%); isolation: isolate; }
-.stands-art { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; }
+.stands-art, .markings, .xi-lines { position: absolute; inset: 0; width: 100%; height: 100%; }
+.stands-art, .xi-lines { z-index: -1; }
+.markings, .xi-lines { color: var(--markings); }
 .clouds { fill: var(--cloud); }
 .stand-wall, .stand-rail { fill: var(--concrete); }
 .stand-rail { fill: none; stroke: var(--panel); stroke-width: 3; opacity: .7; }
@@ -25,8 +27,7 @@
 .team-head h2 { font-size: 1.45rem; line-height: 1.2; letter-spacing: -.015em; }
 .team-head h2 .named { gap: .55rem; max-width: 100%; } .team-head h2 bdi { min-width: 0; text-align: right; } .team-head[data-side="rival"] h2 bdi { text-align: left; }
 .team-head .mbadge { width: 1.9rem; height: 1.9rem; font-size: .85rem; }
-.team-head p { color: var(--mute); font-size: .88rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.team-head p { text-align: right; } .team-head[data-side="rival"], .team-head[data-side="rival"] p { text-align: left; }
+.team-head p { text-align: right; color: var(--mute); font-size: .88rem; } .team-head[data-side="rival"], .team-head[data-side="rival"] p { text-align: left; }
 .progress { display: flex; gap: 3px; margin-top: .5rem; }
 .team-head[data-side="rival"] .progress { flex-direction: row-reverse; }
 .progress i { flex: 1; height: 6px; border-radius: 3px; background: var(--line-2); }
@@ -44,11 +45,10 @@
 .pitch { position: relative; display: grid; grid-template-columns: 1fr 1fr; min-height: clamp(25rem, calc(100dvh - 31.5rem), 33rem); overflow: hidden; isolation: isolate; background: var(--turf-edge); }
 /* רק הדשא נוטה לאחור. השחקנים נשארים ישרים וקריאים. */
 .turf {
+  --light: 60% 90% at 50% 45%; --mow: 90deg;
   position: absolute; inset: -13% 0 -2%; z-index: -1; transform: perspective(70rem) rotateX(17deg); transform-origin: 50% 100%;
-  background: radial-gradient(60% 90% at 50% 45%, var(--turf-glow), transparent), repeating-linear-gradient(90deg, var(--turf-stripe) 0 8.333%, transparent 8.333% 16.666%), var(--turf);
 }
 .line:has(> :nth-child(5)) .shirt { width: 2.45rem; }
-.markings { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--markings); }
 .half { display: grid; grid-template-columns: .8fr 1fr 1fr 1fr; padding: .8rem .6rem; }
 .half[data-side="rival"] { grid-template-columns: 1fr 1fr 1fr .8fr; }
 .half[data-side="rival"] .line:nth-child(1) { order: 4; }
@@ -63,12 +63,12 @@
 .chip .shirt { width: 3.1rem; filter: drop-shadow(0 3px 4px #04201755); }
 .chip .photo { background: #f1f7ff; box-shadow: 0 0 0 2px var(--tone); }
 /* הניקוד והסמל חולקים את הצד הימני גם בספסל ובשורות צפופות */
-.chip-shirt > .crest { position: absolute; inset-inline-start: -23%; bottom: .32rem; width: min(40%, 1.15rem); aspect-ratio: 1; padding: 1px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px #04201766; }
-.chip-shirt > b { position: absolute; top: -10%; inset-inline-start: -27%; min-width: 53%; height: 53%; padding-inline: .15rem; border-radius: 99px; display: grid; place-items: center; background: var(--tone); color: var(--ink); font: 700 1.15rem/1 var(--num); animation: pop .5s cubic-bezier(.2, 1.6, .4, 1); }
+.chip-shirt > .crest { position: absolute; inset-inline-start: -23%; bottom: .32rem; width: min(40%, 1.15rem); aspect-ratio: 1; padding: 1px; border-radius: 50%; background: #fff; box-shadow: var(--pin); }
+.chip-shirt > b { --dot: 53%; position: absolute; top: -10%; inset-inline-start: -27%; padding-inline: .15rem; font-size: 1.15rem; animation: pop .5s cubic-bezier(.2, 1.6, .4, 1); }
 @keyframes pop { from { transform: scale(1.5); } }
-.chip-shirt > em { position: absolute; bottom: .3rem; inset-inline-end: -23%; display: grid; place-items: center; width: 1.2rem; height: 1.2rem; border-radius: 50%; background: #fff; color: #14264d; font: 700 .95rem/1 var(--num); box-shadow: 0 1px 3px #04201766; }
+.chip-shirt > em { --dot: 1.2rem; position: absolute; bottom: .3rem; inset-inline-end: -23%; background: #fff; color: var(--navy); font-size: .95rem; box-shadow: var(--pin); }
 .plate { display: grid; max-width: 100%; margin-top: -.3rem; padding: .1rem .5rem .18rem; border-radius: 9px; background: var(--plate); color: var(--plate-text); text-align: center; line-height: 1.25; position: relative; }
-.plate strong { font-size: .84rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.plate strong { font-size: .84rem; }
 .plate small { display: flex; justify-content: center; align-items: center; gap: .25rem; font-size: .74rem; color: var(--plate-sub); white-space: nowrap; }
 .chip[data-phase="live"]:not([data-dim]) .plate small { color: var(--plate-live); }
 .chip[data-dim] .shirt { opacity: .62; }
@@ -77,16 +77,15 @@
 .pips { position: absolute; top: .95rem; inset-inline-end: -.6rem; z-index: 1; display: flex; flex-direction: row-reverse; align-items: center; gap: 1px; }
 /* סימני המשחק. קו המתאר הכהה מחזיק אותם על דשא, על לבן ועל רקע כהה */
 .mark { width: 1.1rem; height: 1.1rem; flex: none; overflow: visible; }
-.mark circle, .mark rect { stroke: #14264d; stroke-width: 1.6; }
-.mark-ball, .mark-boot { fill: #14264d; } .mark-ball circle { fill: #fff; } .mark-ball[data-own] circle { fill: #ff8a8a; } .mark-boot circle { fill: #ffc21f; }
-.mark .seam { fill: none; stroke: #14264d; stroke-width: 1.5; stroke-linecap: round; }
+.mark circle, .mark rect { stroke: var(--navy); stroke-width: 1.6; }
+.mark-boot { vertical-align: -.2em; } .mark-ball, .mark-boot { fill: var(--navy); } .mark-ball circle { fill: #fff; } .mark-ball[data-own] circle { fill: #ff8a8a; } .mark-boot circle { fill: #ffc21f; }
+.mark .seam { fill: none; stroke: var(--navy); stroke-width: 1.5; stroke-linecap: round; }
 .mark .miss { fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; } .mark .miss circle { fill: #e02b2b; stroke: #fff; stroke-width: 1.4; }
 .mark-card { width: auto; } .mark .yellow { fill: #ffd21f; } .mark .red { fill: #e02b2b; }
 .mark-subs { fill: none; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; } .mark-subs .in { stroke: var(--live); } .mark-subs .out { stroke: var(--down); }
-.ev-list .mark-boot, .live-feed .mark-boot { width: 1.1rem; height: 1.1rem; vertical-align: -.2em; }
-.tally { position: relative; display: flex; filter: drop-shadow(0 1px 1.5px #04201799); } .tally b { position: absolute; bottom: -.3rem; inset-inline-end: -.2rem; min-width: .8rem; height: .8rem; display: grid; place-items: center; border-radius: 99px; background: #14264d; color: #fff; font: 700 .64rem/1 var(--num); }
+.tally { position: relative; display: flex; filter: drop-shadow(0 1px 1.5px #04201799); } .tally b { --dot: .8rem; position: absolute; bottom: -.3rem; inset-inline-end: -.2rem; background: var(--navy); color: #fff; font-size: .64rem; }
 
-.benches { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 2.5rem; padding: .6rem 1.2rem .9rem; box-shadow: inset 0 8px 14px -8px #0006; }
+.benches { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 2.5rem; padding: .6rem 1.2rem .9rem; box-shadow: var(--dugout); }
 .bench { min-width: 0; }
 .bench h3 { color: #ffffffd9; font-weight: 500; margin-bottom: .35rem; }
 .bench > div { display: flex; justify-content: space-between; }

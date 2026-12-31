@@ -34,13 +34,13 @@ export function NextFixtures({ player: p, large, games }: { player: Who; large?:
 export function Schedule({ player: p, list }: { player: Who; list: Upcoming[] }) {
   if (!list.length) return <p className="empty">אין עוד משחקים קבועים.</p>;
   return (
-    <ol className="schedule">
+    <ol className="schedule lined">
       {list.map((u) => {
         const level = easeLevel(easeFor(p.type, u));
         return (
           <li key={`${u.gw}${u.opponent}`}>
             <b className="num">{u.gw}</b><Crest team={u.opponent} /><strong><bdi>{u.opponent}</bdi></strong><span>{venue(u.home)}</span>
-            <small>{u.kickoff && fmtWhen(u.kickoff)}</small><i data-ease={level}>{EASE_NAME[level]}</i>
+            <small>{u.kickoff && fmtWhen(u.kickoff)}</small><i className="tag" data-ease={level}>{EASE_NAME[level]}</i>
           </li>
         );
       })}

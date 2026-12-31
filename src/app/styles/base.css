@@ -8,21 +8,31 @@
   --num: "Score Digits", "IBM Plex Sans Hebrew", sans-serif;
   --ease: cubic-bezier(.2, .8, .2, 1);
   --top: 4rem;
+  --round: 20px;
+  --navy: #14264d;
   /* על המגרש, זהה בכל הערכות */
   --plate-text: #fff;
   --plate-sub: #cfe6dc;
   --plate-live: #6ff5ad;
   --markings: #ffffff66;
+  --pin: 0 1px 3px #04201766;
+  --dugout: inset 0 8px 14px -8px #0006;
+  /* גוון עדין של הצבעים שאומרים טוב ורע */
+  --live-soft: color-mix(in srgb, var(--live) 15%, transparent);
+  --down-soft: color-mix(in srgb, var(--down) 15%, transparent);
+  /* קו מתאר עדין, וקו מתאר של מה שנבחר */
+  --outline: inset 0 0 0 1px var(--line-2);
+  --chosen: inset 0 0 0 1.5px var(--text);
 }
 /* שמש: כותרת צהובה, שמיים, דשא רענן. כחול שלי, כתום של היריב. */
 :root, [data-theme="sun"] {
   --bg: #dff1ff; --panel: #fff; --raise: #cfe8ff; --line: #14264d1a; --line-2: #14264d3d;
-  --text: #14264d; --mute: #4a6288;
+  --text: var(--navy); --mute: #4a6288;
   --mine: #1554e0; --mine-ink: #fff; --rival: #d63f12; --rival-ink: #fff;
   --live: #08794a; --live-ink: #fff; --down: #c02a2a;
   --easy: #bdf0cf; --hard: #ffd0c7;
   --turf: #22a862; --turf-glow: #6fe08f99; --turf-stripe: #ffffff1c; --plate: #0b4a39f2; --badge-off: #fff;
-  --sky-1: #7cc6ff; --sky-2: #d9f0ff; --cloud: #fff; --concrete: #c9d9ea; --roof: #fff; --board: #14264d; --dug: #17804b; --turf-edge: #1b8f53; --flood: .55;
+  --sky-1: #7cc6ff; --sky-2: #d9f0ff; --cloud: #fff; --concrete: #c9d9ea; --roof: #fff; --board: var(--navy); --dug: #17804b; --turf-edge: #1b8f53; --flood: .55;
   --lift: 0 1px 2px #14264d12, 0 10px 28px -14px #14264d40;
   --shade: #14264d3d; --shirt-edge: drop-shadow(0 0 .7px #14264dcc) drop-shadow(0 1px 1.5px #14264d38);
   color-scheme: light;
@@ -44,11 +54,7 @@
 }
 [data-theme="party"] .top { --bg: #402aa6; --panel: #35208f; }
 [data-theme="party"] .nav-pill { background: #ff5fa2; }
-[data-theme="party"] [role="tablist"] { background: #35208f; }
-[data-theme="party"] [role="tab"][aria-selected="true"] { background: var(--raise); }
 /* לילה: האפור-ירוק השקט */
-[data-theme="night"] [role="tablist"] { background: var(--bg); }
-[data-theme="night"] [role="tab"][aria-selected="true"] { background: var(--raise); }
 [data-theme="night"] {
   --bg: #0f2a32; --panel: #15363f; --raise: #1e4752; --line: #ffffff17; --line-2: #ffffff2e;
   --text: #f2f8f6; --mute: #a5c3c3;
@@ -61,6 +67,9 @@
   --shade: #03121799; --shirt-edge: none;
   color-scheme: dark;
 }
+/* בערכות הכהות הלשוניות שקועות, והבחירה בולטת */
+:is([data-theme="party"], [data-theme="night"]) [role="tablist"] { background: var(--bg); }
+:is([data-theme="party"], [data-theme="night"]) [role="tab"][aria-selected="true"] { background: var(--raise); }
 *, *::before, *::after { box-sizing: border-box; }
 html { background: var(--bg); scroll-behavior: smooth; -webkit-text-size-adjust: 100%; scrollbar-color: var(--raise) transparent; }
 body { margin: 0; color: var(--text); font: 400 1rem/1.5 "IBM Plex Sans Hebrew", system-ui, sans-serif; min-height: 100dvh; }
@@ -70,18 +79,26 @@ ul, ol { list-style: none; }
 button, input { font: inherit; color: inherit; }
 button { background: none; border: 0; padding: 0; cursor: pointer; text-align: inherit; }
 a { color: inherit; }
-i { font-style: normal; }
+a, button { text-underline-offset: 4px; }
+i, em { font-style: normal; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { text-align: center; font-weight: 400; }
 strong { font-weight: 700; }
-:focus-visible { outline: 2.5px solid var(--text); outline-offset: 2px; border-radius: 8px; }
+:focus-visible { outline: 2.5px solid var(--text); outline-offset: 2px; }
+:where(:focus-visible) { border-radius: 8px; }
 h1 { font-size: 1.9rem; line-height: 1.2; font-weight: 700; letter-spacing: -.015em; }
-h2 { font-size: 1.05rem; line-height: 1.3; font-weight: 700; }
+h2 { font-size: 1.25rem; line-height: 1.3; font-weight: 700; }
 h3 { font-size: .95rem; font-weight: 700; }
 small { font-size: .82rem; color: var(--mute); }
 main { max-width: 1480px; margin-inline: auto; padding: 1rem 1.5rem 3rem; }
 .num { font-family: var(--num); font-weight: 700; font-variant-numeric: tabular-nums; }
 .empty { color: var(--mute); font-size: .95rem; }
+.link { text-decoration: underline; color: var(--text); }
+summary { cursor: pointer; width: fit-content; color: var(--mute); font-size: .9rem; }
+summary:hover { color: var(--text); }
+select { border: 0; border-inline-end: .8rem solid transparent; color: var(--text); font: inherit; font-weight: 700; cursor: pointer; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.icon { width: 1.3rem; height: 1.3rem; flex: none; }
+.icon { width: 1.3rem; aspect-ratio: 1; flex: none; }
 .shirt { width: 2rem; flex: none; display: block; filter: var(--shirt-edge); }
 /* חיתוך מהחלק העליון משאיר את הפנים במרכז גם בתמונות המלבניות של FPL */
 .photo { aspect-ratio: 1; object-fit: cover; object-position: 50% 0; border-radius: 50%; background: var(--raise); }
@@ -91,13 +108,14 @@ main { max-width: 1480px; margin-inline: auto; padding: 1rem 1.5rem 3rem; }
 .crest { width: 1.05rem; aspect-ratio: 6 / 7; flex: none; display: inline-block; vertical-align: -.2em; object-fit: contain; }
 img.crest { aspect-ratio: 1; }
 [data-theme="party"] img.crest, [data-theme="night"] img.crest, .plate img.crest { filter: drop-shadow(0 0 1px #fff); }
-small .named:has(> .crest), h3 .named { display: inline; }
-small .named .crest, h3 .named .crest { margin-inline-end: .25rem; }
+small .named:has(> .crest), :is(h3, h4) .named { display: inline; }
+:is(small, h3, h4) .named .crest { margin-inline-end: .25rem; }
 .mbadge { display: inline-grid; place-items: center; flex: none; width: 1.55rem; height: 1.55rem; border-radius: 50%; color: #fff !important; font-size: .72rem; font-weight: 700; line-height: 1; box-shadow: 0 0 0 1.5px #ffffffd9, 0 1px 3px #0005; }
 .mbadge[data-me] { background: var(--mine); color: var(--mine-ink) !important; }
 .team-head .mbadge { background: var(--tone) !important; color: var(--ink) !important; }
-.pos { display: inline-block; border-radius: 6px; padding: 0 .38rem; font-size: .72rem; font-weight: 700; line-height: 1.45; color: #14264d; vertical-align: .1em; white-space: nowrap; }
+.pos { display: inline-block; border-radius: 6px; padding: 0 .38rem; font-size: .72rem; font-weight: 700; line-height: 1.45; color: var(--navy); vertical-align: .1em; white-space: nowrap; }
 .pos[data-pos="1"] { background: #ffd877; } .pos[data-pos="2"] { background: #92e2c0; } .pos[data-pos="3"] { background: #bccaff; } .pos[data-pos="4"] { background: #ffb4c9; }
+[data-down] { color: var(--down); }
 [data-tone="mine"], [data-side="mine"] { --tone: var(--mine); --ink: var(--mine-ink); }
 [data-tone="rival"], [data-side="rival"] { --tone: var(--rival); --ink: var(--rival-ink); }
 [data-tone="league"] { --tone: var(--mute); --ink: var(--bg); }

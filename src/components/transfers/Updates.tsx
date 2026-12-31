@@ -29,7 +29,7 @@ export function UpdateList({ filter = "all", owners, limit, empty = "אין עד
   const list = updates
     .filter((u) => (owners ? u.ownerId !== null && owners.includes(u.ownerId) : passes(filter, { id: u.playerId, ownerId: u.ownerId }, ctx)))
     .slice(0, limit);
-  return list.length ? <ul className="feed">{list.map((u) => <Item key={u.id} u={u} />)}</ul> : <p className="empty">{empty}</p>;
+  return list.length ? <ul className="feed lined">{list.map((u) => <Item key={u.id} u={u} />)}</ul> : <p className="empty">{empty}</p>;
 }
 
 function Item({ u }: { u: Update }) {

@@ -58,7 +58,7 @@ function Rounds({ rounds }: { rounds: MoveRound[] }) {
               <h2>היריבים</h2>
               <ul className="cards">{rivals.filter((id) => of(id).length).map((id) => (
                 <li key={id} className="card">
-                  <header><strong><ManagerName entryId={id} /><NextRivalMark entryId={id} /></strong><span className="stage-tag">{swaps(done(id))}</span></header>
+                  <header><strong><ManagerName entryId={id} /><NextRivalMark entryId={id} /></strong><span className="tag">{swaps(done(id))}</span></header>
                   <Claims claims={of(id)} />
                 </li>
               ))}</ul>
@@ -66,7 +66,7 @@ function Rounds({ rounds }: { rounds: MoveRound[] }) {
             </section>
             {me > 0 && (
               <aside className="panel">
-                <header><h2>שלי</h2><span className="stage-tag">{swaps(done(me))}</span></header>
+                <header><h2>שלי</h2><span className="tag">{swaps(done(me))}</span></header>
                 {of(me).length ? <Claims claims={of(me)} mine /> : <p className="empty">לא ביקשת ולא החלפת במחזור הזה.</p>}
               </aside>
             )}
@@ -104,11 +104,11 @@ function Claims({ claims, mine }: { claims: Claim[]; mine?: boolean }) {
   const outs = [...new Set(spare.map((c) => c.outId))];
   return (
     <>
-      <ul className="claims">{main.map((c) => <Row key={c.id} c={c} mine={mine} />)}</ul>
+      <ul className="claims lined">{main.map((c) => <Row key={c.id} c={c} mine={mine} />)}</ul>
       {spare.length > 0 && (
         <details>
           <summary>{count(spare.length, "בקשת גיבוי אחת שלא נדרשה", "בקשות גיבוי שלא נדרשו")}</summary>
-          <ul className="claims">{outs.map((out) => (
+          <ul className="claims lined">{outs.map((out) => (
             <li key={out}>
               <p>{spare.filter((c) => c.outId === out).map((c) => <PlayerLink key={c.id} id={c.inId} />)}</p>
               <small>במקום <PlayerLink id={out} /></small>

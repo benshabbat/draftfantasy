@@ -18,7 +18,7 @@ export function OwnerName({ owner: o, of, short }: { owner: { isMe: boolean; man
 }
 
 /** סימון ליד המנג'ר שאני פוגש במחזור הבא */
-export const NextRivalMark = ({ entryId }: { entryId: number }) => (useNextRivalId() === entryId ? <i>היריב הבא</i> : null);
+export const NextRivalMark = ({ entryId }: { entryId: number }) => (useNextRivalId() === entryId ? <i className="tag">היריב הבא</i> : null);
 
 /** של מי השחקן: שלי, שם של יריב, או פנוי. הצבע לפי data-tone. */
 export function OwnerTag({ ownerId, locked, badge }: { ownerId: number | null; locked?: boolean; badge?: boolean }) {

@@ -1,10 +1,18 @@
 /* ---------- מה הלאה, במסך הבית אחרי שהמחזור נגמר ---------- */
-.next-step { display: flex; align-items: center; justify-content: space-between; gap: .8rem 1.2rem; margin-bottom: .8rem; padding: .8rem 1.1rem; background: var(--panel); border-radius: 20px; box-shadow: var(--lift); }
+.next-step { gap: 1.2rem; margin-bottom: .8rem; padding: .8rem 1.1rem; }
 .next-step > div { min-width: 0; }
 .next-step h2 { display: flex; flex-wrap: wrap; align-items: center; gap: .1rem .4rem; }
 .next-step p { margin-top: .15rem; color: var(--mute); font-size: .95rem; }
 .next-step p b { color: var(--mine); } .next-step small { white-space: nowrap; }
 .next-step .solid { flex: none; white-space: nowrap; padding-block: .6rem; }
+
+/* ---------- מתאר בלי רקע: מי שלא משחק, ומה שלא סגור ---------- */
+.tags [data-plain], .owned [data-off], .earned [data-off] > b, .tag:is([data-stage="unlikely"], [data-stage="stays"], [data-kind="doubt"]) { background: transparent; box-shadow: var(--outline); color: var(--mute); }
+
+/* ---------- שם שלוחצים עליו: קו תחתון כשהעכבר מעליו ---------- */
+:is(.claims, .xi-benches) button:enabled:hover bdi, .earned button:hover .earned-who > bdi, .club dd button:hover > span > bdi,
+:is(.pick-main, .hot-main, .feed button, .why li button, .threats button, .grid tbody button, .compare-head > button):hover strong,
+.card > header strong button:hover, .swap button:hover, .news a:hover, .headline a:hover { text-decoration: underline; }
 
 /* ---------- שורות נגללות: הקצה מתעמעם כשיש עוד תוכן לצד הזה ---------- */
 @supports (animation-timeline: scroll(self inline)) {
@@ -30,12 +38,12 @@
 /* ---------- טעינה ותקלה ---------- */
 .blank { padding: 6rem 0; display: grid; justify-items: center; gap: 1rem; text-align: center; }
 .skeleton { display: grid; gap: 1rem; }
-.skeleton > * { border-radius: 20px; background: linear-gradient(100deg, var(--panel) 40%, var(--raise) 50%, var(--panel) 60%) 0 0 / 300% 100%; animation: shimmer 1.6s infinite linear; }
+.skeleton > * { border-radius: var(--round); background: linear-gradient(100deg, var(--panel) 40%, var(--raise) 50%, var(--panel) 60%) 0 0 / 300% 100%; animation: shimmer 1.6s infinite linear; }
 .skeleton i { height: 3.4rem; }
 .skeleton i + i { height: 6rem; width: min(100%, 30rem); margin-inline: auto; }
 .skeleton div { height: 33rem; }
 @keyframes shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
 
 /* ---------- מעבר בין דפים ---------- */
-::view-transition-group(*) { animation-duration: .28s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
+::view-transition-group(*) { animation-duration: .28s; animation-timing-function: var(--ease); }
 ::view-transition-old(*), ::view-transition-new(*) { animation-duration: .2s; }

@@ -57,8 +57,8 @@ export function SigningList() {
   return (
     <>
       <p className="how">כל מי שחתם בקבוצה מהליגה בינואר, גם מי שלא היה במעקב. &quot;לפי הכותרות&quot;: דווח שנסגר או שהוא כבר בבדיקות, ו-FPL עוד לא עדכן.</p>
-      {sure.length ? <ul className="feed signings">{sure.map(row)}</ul> : <p className="empty">עוד אין חתימות. החלון נפתח ב-1.1, וכל חתימה תופיע כאן לבד.</p>}
-      {rest.length > 0 && <details><summary>נוספו ל-FPL בלי דיווח, כנראה מהנוער ({rest.length})</summary><ul className="feed signings">{rest.map(row)}</ul></details>}
+      {sure.length ? <ul className="feed signings lined">{sure.map(row)}</ul> : <p className="empty">עוד אין חתימות. החלון נפתח ב-1.1, וכל חתימה תופיע כאן לבד.</p>}
+      {rest.length > 0 && <details><summary>נוספו ל-FPL בלי דיווח, כנראה מהנוער ({rest.length})</summary><ul className="feed signings lined">{rest.map(row)}</ul></details>}
     </>
   );
 }

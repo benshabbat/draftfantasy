@@ -19,7 +19,7 @@ export const MatchHead = ({ f, children }: { f: Pick<Fixture, "home" | "away" | 
 
 /** שחקני הליגה במשחק: קודם מי שבעימות שלי, וכל השאר מקופלים. rivalId: היריב של אותו מחזור. */
 export function LeaguePlayers({ ids, rivalId, className, row }: {
-  ids: number[]; rivalId: number | null | undefined; className: "owned" | "earned"; row: (p: PlayerLive, tone: Tone) => ReactNode;
+  ids: number[]; rivalId: number | null | undefined; className: "owned" | "earned lined"; row: (p: PlayerLive, tone: Tone) => ReactNode;
 }) {
   const players = useLive((d) => d.players);
   const tone = useToneOf(rivalId);

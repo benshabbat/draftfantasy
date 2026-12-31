@@ -12,7 +12,7 @@ export const When = ({ label, at }: { label: ReactNode; at: string | null }) => 
 /** שורות של טקסט ונקודות, עם סימן */
 export function Lines({ items, label }: { items: { key: string; text: ReactNode; points: number }[]; label: string }) {
   if (!items.length) return null;
-  return <dl className="lines" aria-label={label}>{items.map((x) => <Fact key={x.key} label={x.text} dir="ltr" data-down={x.points < 0 || undefined}>{signed(x.points)}</Fact>)}</dl>;
+  return <dl className="lines lined" aria-label={label}>{items.map((x) => <Fact key={x.key} label={x.text} dir="ltr" data-down={x.points < 0 || undefined}>{signed(x.points)}</Fact>)}</dl>;
 }
 
 /** מועד שכדאי לא לפספס */
@@ -34,5 +34,5 @@ export const Ago = ({ at }: { at: string }) => <time dateTime={at}>{fmtAgo(at)}<
 
 /** מה קרה לשחקן ומתי, בקצה של שורה ברשימת עדכונים. kind קובע את הצבע. */
 export const FeedKind = ({ kind, fresh, at, children }: { kind?: string; fresh?: boolean; at?: string | null; children: ReactNode }) => (
-  <span className="feed-kind"><b data-kind={kind}>{children}</b>{at !== undefined && <small>{fresh && <em>חדש</em>} {at && <Ago at={at} />}</small>}</span>
+  <span className="feed-kind"><b className="tag" data-kind={kind}>{children}</b>{at !== undefined && <small>{fresh && <em>חדש</em>} {at && <Ago at={at} />}</small>}</span>
 );

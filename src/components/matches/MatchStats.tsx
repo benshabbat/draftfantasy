@@ -69,13 +69,13 @@ function Takers({ f, corners }: { f: Fixture; corners: MatchStat | undefined }) 
   return (
     <section className="match-takers">
       <h3>מי מרים</h3>
-      {rows.map(({ side, t }) => (
-        <div key={side}>
+      <ul className="lined">{rows.map(({ side, t }) => (
+        <li key={side}>
           <Crest team={t.team} />
           <p>{t.corners.length > 0 && <span><span>{corners ? `${corners[side]} קרנות:` : "קרנות:"}</span>{names(t.corners)}</span>}
             {t.freeKicks.length > 0 && <span><span>חופשיות:</span>{names(t.freeKicks)}</span>}</p>
-        </div>
-      ))}
+        </li>
+      ))}</ul>
       <small>הבועטים הקבועים לפי FPL. אין מידע מי הרים כל כדור במשחק הזה.</small>
     </section>
   );

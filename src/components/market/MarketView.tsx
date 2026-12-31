@@ -89,7 +89,7 @@ function HotCard({ h }: { h: HotPick }) {
           ? <>לפניך בתור, ואולי גם {h.ahead.length > 1 ? "צריכים" : "צריך"} את העמדה: {h.ahead.map((id) => <ManagerName key={id} entryId={id} />)}</>
           : p.locked ? "אפשר לקחת רק ב-waiver. אף אחד לפניך לא חסר בעמדה הזאת." : "אף אחד לפניך בתור לא חסר בעמדה הזאת."}
       </p>
-      <button className="ghost" onClick={() => setCompare([p.id, out.id])}>השוואה ל-<bdi>{out.name}</bdi></button>
+      <button className="ghost" onClick={() => setCompare([p.id, out.id])}><span>השוואה ל-<bdi>{out.name}</bdi></span></button>
     </li>
   );
 }

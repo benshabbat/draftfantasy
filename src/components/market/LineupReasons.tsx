@@ -4,8 +4,9 @@ import { choices, CLOSE, runnerUp, shapeOf, type Choice, type Lineup } from "@/l
 import type { Rated, Reason } from "@/lib/types";
 import { usePlayer } from "@/stores/league-provider";
 import { PlayerButton } from "@/components/shared/PlayerButton";
-import { PlayerIcon, PlayerLabel } from "@/components/shared/PlayerIcon";
+import { PlayerIcon, PlayerTitle } from "@/components/shared/PlayerIcon";
 import { Joined } from "@/components/shared/text";
+import { Panel } from "@/components/shared/ui";
 
 /** למה המערך הזה, ולמה כל שחקן פותח או יושב */
 export function LineupReasons({ lineup, squad, reasons }: { lineup: Lineup; squad: Rated[]; reasons: Record<number, Reason[]> }) {
@@ -13,17 +14,16 @@ export function LineupReasons({ lineup, squad, reasons }: { lineup: Lineup; squa
   const second = runnerUp(squad);
   const row = (p: Rated, starts: boolean, order?: number) => <Row key={p.id} p={p} starts={starts} order={order} choice={why.get(p.id)!} reasons={reasons[p.id] ?? []} />;
   return (
-    <section className="why">
-      <h2>למה ההרכב הזה</h2>
+    <Panel className="why" title="למה ההרכב הזה">
       <p>
         {shapeOf(lineup.xi)} הוא המערך עם הציון הכולל הכי גבוה.{" "}
         {second && <>{second.gap < CLOSE ? "כמעט באותה רמה" : "אחריו"}: {second.shape}, עם <Names list={second.enter} /> במקום <Names list={second.leave} />{second.gap >= CLOSE && `, פחות ב-${second.gap.toFixed(1)}`}.</>}
       </p>
       <h3>פותחים</h3>
-      <ul>{lineup.xi.map((p) => row(p, true))}</ul>
+      <ul className="lined">{lineup.xi.map((p) => row(p, true))}</ul>
       <h3>ספסל, לפי סדר הכניסה</h3>
-      <ul>{lineup.bench.map((p, i) => row(p, false, i + 1))}{lineup.keeper && row(lineup.keeper, false)}</ul>
-    </section>
+      <ul className="lined">{lineup.bench.map((p, i) => row(p, false, i + 1))}{lineup.keeper && row(lineup.keeper, false)}</ul>
+    </Panel>
   );
 }
 
@@ -35,7 +35,7 @@ function Row({ p: rated, starts, order, choice, reasons }: { p: Rated; starts: b
     <li>
       <PlayerButton id={p.id}>
         <PlayerIcon player={p} />
-        <span><PlayerLabel player={p} /><small>{verdict(rated, starts, choice, close)}</small></span>
+        <PlayerTitle player={p}>{verdict(rated, starts, choice, close)}</PlayerTitle>
         <b className="num" aria-label={`ציון ${rated.score.toFixed(1)}`}>{rated.score.toFixed(1)}</b>
       </PlayerButton>
       <span className="tags">

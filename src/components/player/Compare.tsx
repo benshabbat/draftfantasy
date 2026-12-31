@@ -120,7 +120,7 @@ function Row({ m }: { m: Metric }) {
 function Last({ games }: { games: PlayerGame[] | undefined }) {
   if (!games?.length) return <p className="empty">אין נתונים</p>;
   return (
-    <ul className="compare-last">
+    <ul className="compare-last lined">
       {games.slice(-RECENT_ROUNDS).reverse().map((g) => (
         <li key={`${g.gw}${g.opponent}`}><Crest team={g.opponent} /><small>{venue(g.home)}</small><small><Min n={g.minutes} /></small><b className="num">{shownPoints(g)}</b></li>
       ))}

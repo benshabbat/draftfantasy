@@ -1,0 +1,58 @@
+/* ---------- מראה שחוזר בכמה מסכים, מוגדר פעם אחת ----------
+   הקובץ של כל מסך מוסיף רק את מה שמיוחד לו. */
+
+/* כרטיס: כל מה שצף מעל הרקע */
+.panel, .card, .match, .club, .takers, .strip, .next-step, .stage-side, .picks > ol, .picker button { background: var(--panel); border-radius: var(--round); box-shadow: var(--lift); }
+.panel { padding: 1.1rem 1.3rem; }
+.panel > h2 { margin-bottom: .3rem; }
+.card { padding: 1rem 1.2rem; }
+
+/* רשת כרטיסים: כמה עמודות שנכנסות, לפי הרוחב הקטן ביותר (--fit). טלפון שוכב קובע רוחב אחד לכולן (--col). */
+.matches, .recap-grid, .profile-grid { align-items: start; }
+.matches, .cards, .recap-grid, .profile-grid, .takers, .clubs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--col, var(--fit, 24rem))), 1fr)); gap: .8rem; }
+
+/* קו דק בין שורות של רשימה, ומעל כל שורה בטבלה */
+.lined > * + *, .table tbody tr, .shooters tbody tr, .games :is(tbody, tfoot) tr:not(.told), .grid tbody :is(th, td) { border-top: 1px solid var(--line); }
+:is(.table, .shooters, .games, .grid) thead th { color: var(--mute); font-size: .82rem; }
+
+/* שורה שלוחצים עליה: תמונה (הרוחב לפי --pic), טקסט, ומשהו בקצה */
+.row, .taker, .feed button, .why li > button { display: grid; grid-template-columns: var(--pic) minmax(0, 1fr) auto; align-items: center; gap: .8rem; width: 100%; }
+:is(.row, .taker, .feed button, .why li > button) > .shirt { width: var(--pic); }
+/* רקע שנדלק כשעומדים עליה, קצת מעבר לקצות הטקסט */
+.row, .taker, .live-feed button { width: calc(100% + 1rem); margin-inline: -.5rem; padding-inline: .5rem; border-radius: 12px; transition: background .15s; }
+.row:hover, .taker:hover, .live-feed button:enabled:hover { background: var(--raise); }
+/* שם, ושורה קטנה מתחתיו */
+.who { display: grid; min-width: 0; line-height: 1.3; }
+
+/* פס בחירה: הניווט, תצוגות ולשוניות. בתוך כרטיס הפס כהה והבחירה לבנה. */
+.top nav, .segmented, [role="tablist"] { display: flex; gap: .15rem; padding: .25rem; border-radius: 99px; background: var(--panel); }
+.top nav a, .segmented button, [role="tab"] { border-radius: 99px; color: var(--mute); font-weight: 500; transition: background .2s, color .2s; }
+.top nav a:hover, .top nav a[aria-current], .segmented button:hover, [role="tab"]:hover { color: var(--text); }
+.segmented [aria-pressed="true"], [role="tab"][aria-selected="true"] { background: var(--raise); color: var(--text); font-weight: 700; }
+[role="tablist"], .match > .segmented { background: var(--raise); }
+[role="tab"][aria-selected="true"], .match > .segmented [aria-pressed="true"] { background: var(--panel); box-shadow: 0 1px 4px var(--shade); }
+
+/* פקד שצף מעל הרקע */
+.round-picker button, select { min-height: 2.6rem; padding: .35rem 1rem; border-radius: 99px; background: var(--panel); box-shadow: var(--lift); }
+
+/* כותרת, ומולה פקד או מספר */
+.next-step, .round .panel > header, .profile > header { display: flex; align-items: center; justify-content: space-between; gap: .8rem; }
+/* כותרת קטנה, מעל רשימה קצרה או יום */
+.tab-body > h2, .day h2, .next-step h2 { font-size: 1.05rem; }
+
+/* תגית */
+.tag { border-radius: 99px; padding: .08rem .65rem; background: var(--raise); font-size: .8rem; font-weight: 700; white-space: nowrap; }
+
+/* מספר בעיגול (הגודל לפי --dot): ניקוד, כמות ומקום בתור */
+.badge, .owned button b, .earned button > b, .chip-shirt > b, .chip-shirt > em, .tally b {
+  display: grid; place-items: center; min-width: var(--dot); height: var(--dot); border-radius: 99px; background: var(--tone); color: var(--ink); font-family: var(--num); font-weight: 700; line-height: 1;
+}
+
+/* דשא: הרוחב והכיוון של הפסים (--band, --mow), והמקום של האור (--light) */
+.turf, .xi-pitch, .lineup {
+  background: radial-gradient(var(--light, 100% 50% at 50% 50%), var(--turf-glow), transparent),
+    repeating-linear-gradient(var(--mow, 0deg), var(--turf-stripe) 0 var(--band, 8.333%), transparent var(--band, 8.333%) calc(2 * var(--band, 8.333%))), var(--turf);
+}
+
+/* טקסט ארוך נחתך עם שלוש נקודות */
+.top-id strong, .row strong, .duel-line bdi, .table .named bdi, .table tbody th, .team-head p, .plate strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

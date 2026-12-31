@@ -7,14 +7,14 @@ import { useWatch } from "@/stores/settings-store";
 import { TeamName } from "@/components/shared/Crest";
 import { NextFixtures } from "@/components/shared/NextFixtures";
 import { PlayerButton } from "@/components/shared/PlayerButton";
-import { PlayerIcon, PlayerLabel, PlayerName } from "@/components/shared/PlayerIcon";
+import { PlayerIcon, PlayerName, PlayerTitle } from "@/components/shared/PlayerIcon";
 import { RoleTag } from "@/components/shared/RoleTag";
 import { IconButton } from "@/components/shared/ui";
 import { DutyBadges } from "./SetPieces";
 
 /** team: בלי הקבוצה, כשהיא כבר ברורה מההקשר */
 export const PickTitle = ({ p, team = true }: { p: PlayerLive; team?: boolean }) => (
-  <span className="pick-name"><PlayerLabel player={p} /><small>{team && <><TeamName team={p.team} />, </>}כושר {p.form.toFixed(1)}, {p.total} נק&apos;</small></span>
+  <PlayerTitle player={p}>{team && <><TeamName team={p.team} />, </>}כושר {p.form.toFixed(1)}, {p.total} נק&apos;</PlayerTitle>
 );
 
 export function PickTags({ rec, p }: { rec: Recommendation; p: PlayerLive }) {
@@ -34,7 +34,7 @@ type Games = Record<number, Upcoming[]>;
 
 /** ההמלצות לפי הסדר. games: המשחקים של מחזור מסוים, במקום שלושת הבאים. */
 export const PickList = ({ list, games, empty }: { list: Offer[]; games?: Games; empty: string }) =>
-  list.length ? <ol>{list.map((x) => <Pick key={x.rec.id} {...x} games={games} />)}</ol> : <p className="empty">{empty}</p>;
+  list.length ? <ol className="lined">{list.map((x) => <Pick key={x.rec.id} {...x} games={games} />)}</ol> : <p className="empty">{empty}</p>;
 
 function Pick({ rec, out, games }: Offer & { games?: Games }) {
   const p = usePlayer(rec.id);

@@ -98,7 +98,7 @@ function Details({ p, onMore }: { p: PlayerLive; onMore: () => void }) {
       {p.duties.length > 0 && (
         <section>
           <h3>כדורים נייחים</h3>
-          <ul className="duty-lines">
+          <ul className="duty-lines lined">
             {p.duties.map((d) => (
               <li key={d.kind}><Icon name={d.kind} />{DUTY_NAME[d.kind]}<span data-acting={d.acting || undefined}>{dutyText(d)}</span></li>
             ))}

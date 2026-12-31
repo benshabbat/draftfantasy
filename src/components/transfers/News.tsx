@@ -42,7 +42,7 @@ export function NewsBoard({ filter }: { filter: Filter }) {
 
 function Items({ list, compact }: { list: NewsItem[]; compact?: boolean }) {
   return (
-    <ul className="news" data-compact={compact || undefined}>
+    <ul className="news lined" data-compact={compact || undefined}>
       {list.map((i) => (
         <li key={i.id}>
           <Headline item={i} />

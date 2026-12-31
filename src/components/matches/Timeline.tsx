@@ -70,7 +70,7 @@ export function MatchTimeline({ f, events }: { f: Fixture; events: TimelineEvent
   return (
     <div className="told-match">
       {goals.length > 0 && (
-        <ol className="ev-list" aria-label="שערים">
+        <ol className="ev-list lined" aria-label="שערים">
           {goals.map((e) => <EventLine key={e.id} f={f} e={e} />)}
         </ol>
       )}
@@ -81,7 +81,7 @@ export function MatchTimeline({ f, events }: { f: Fixture; events: TimelineEvent
             [subs, "חילוף אחד", "חילופים"], [cards, "כרטיס אחד", "כרטיסים"], [given, "פנדל אחד", "פנדלים"],
             [missed, "פנדל שהוחמץ", "פנדלים שהוחמצו"], [reviews, "החלטת VAR אחת", "החלטות VAR"],
           ])}</summary>
-          <ol className="ev-list">
+          <ol className="ev-list lined">
             {rest.map((e) => <EventLine key={e.id} f={f} e={e} />)}
           </ol>
         </details>
@@ -116,7 +116,7 @@ export function LiveFeed({ start = "all", step = STEP }: { start?: Scope; step?:
       <Segmented<Scope> label="אילו אירועים" value={scope} onChange={setScope}
         options={[{ id: "all", label: "הכול" }, { id: "league", label: "הליגה שלנו" }, { id: "duel", label: "העימות שלי" }]} />
       {!list.length && <p className="empty">שערים, בישולים, כרטיסים וחילופים יופיעו כאן ברגע שהם קורים.</p>}
-      <ol className="live-feed" aria-live="polite">{list.slice(0, shown).map(({ f, e }) => <FeedRow key={`${f.id}-${e.id}`} f={f} e={e} />)}</ol>
+      <ol className="live-feed lined" aria-live="polite">{list.slice(0, shown).map(({ f, e }) => <FeedRow key={`${f.id}-${e.id}`} f={f} e={e} />)}</ol>
       {list.length > shown && <button className="ghost" onClick={more}>עוד אירועים</button>}
     </>
   );

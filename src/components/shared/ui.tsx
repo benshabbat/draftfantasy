@@ -28,8 +28,9 @@ export function ViewTabs<T extends string>({ options, narrow, value, onChange, c
   );
 }
 
-export const Panel = ({ title, as: Tag = "section", children }: { title: ReactNode; as?: "section" | "aside"; children: ReactNode }) => (
-  <Tag className="panel"><h2>{title}</h2>{children}</Tag>
+/** כרטיס עם כותרת. className: הכללים המיוחדים של המסך, מעל המראה המשותף. */
+export const Panel = ({ title, as: Tag = "section", className, children }: { title: ReactNode; as?: "section" | "aside"; className?: string; children: ReactNode }) => (
+  <Tag className={className ? `panel ${className}` : "panel"}><h2>{title}</h2>{children}</Tag>
 );
 
 export const IconButton = ({ icon, label, filled, ...rest }: ComponentProps<"button"> & { icon: IconName; label: string; filled?: boolean }) => (

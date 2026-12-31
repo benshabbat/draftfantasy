@@ -71,10 +71,10 @@ export function RivalProfileView() {
           <PlayerNames label="משחק קשה במחזור הבא" ids={r.hard} />
           {!r.needs.length && !r.out.length && !r.doubt.length && !r.hard.length && <p>כל הסגל כשיר, ואין לו משחקים קשים במחזור הבא.</p>}
         </Panel>
-        {r.threats.length > 0 && <Panel title="ממי להיזהר"><Threats list={r.threats} games={market.byRound.find((x) => x.gw === gw)?.games ?? {}} /></Panel>}
+        {r.threats.length > 0 && <Panel title="ממי להיזהר"><Threats lined list={r.threats} games={market.byRound.find((x) => x.gw === gw)?.games ?? {}} /></Panel>}
         {r.clashes.length > 0 && (
           <Panel title="שחקנים שנפגשים">
-            <ul>{r.clashes.map((c) => (
+            <ul className="lined">{r.clashes.map((c) => (
               <li key={c.hisTeam}>
                 <p className="route"><TeamName team={c.myTeam} /><i>נגד</i><TeamName team={c.hisTeam} /></p>
                 <PlayerNames label="שלך" ids={c.mine} /><PlayerNames label="שלו" ids={c.his} />
@@ -84,7 +84,7 @@ export function RivalProfileView() {
         )}
         <Panel title="איך הוא מתנהג בשוק">
           <p>{r.done.length ? `ביצע ${count(r.done.length, "חילוף אחד", "חילופים")} לאחרונה` : "לא ביצע חילופים לאחרונה"}{r.lost > 0 && `, ו${inCount(r.lost, "בקשה אחת", "בקשות")} הקדימו אותו`}.</p>
-          <ul>{r.done.slice(0, 4).map((c) => <li key={c.id} className="swap">הביא <PlayerLink id={c.inId} /> במקום <PlayerLink id={c.outId} /><small>{fmtDay(c.at)}</small></li>)}</ul>
+          <ul className="lined">{r.done.slice(0, 4).map((c) => <li key={c.id} className="swap">הביא <PlayerLink id={c.inId} /> במקום <PlayerLink id={c.outId} /><small>{fmtDay(c.at)}</small></li>)}</ul>
         </Panel>
       </div>
 

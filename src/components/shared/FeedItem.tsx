@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import type { PlayerIdentity } from "@/lib/types";
 import { OwnerTag } from "./Owner";
 import { PlayerButton } from "./PlayerButton";
-import { PlayerIcon, PlayerLabel } from "./PlayerIcon";
+import { PlayerIcon, PlayerTitle } from "./PlayerIcon";
 
 /** שורה ברשימת עדכונים: השחקן, של מי הוא, מה קרה, ומתחת הפירוט */
 export function FeedItem({ player: p, ownerId, kind, fresh, children }: {
@@ -14,7 +14,7 @@ export function FeedItem({ player: p, ownerId, kind, fresh, children }: {
     <li data-new={fresh || undefined}>
       <PlayerButton id={p.id}>
         <PlayerIcon player={p} />
-        <span><PlayerLabel player={p} /><small><OwnerTag ownerId={ownerId} badge /></small></span>
+        <PlayerTitle player={p}><OwnerTag ownerId={ownerId} badge /></PlayerTitle>
         {kind}
       </PlayerButton>
       {children}

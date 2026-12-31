@@ -100,7 +100,7 @@ function outlook(before: number, after: number, rival: number) {
 
 type Games = RoundPicks["games"];
 /** השחקנים הכי חזקים של היריב, והמשחקים שלהם באותו מחזור */
-export const Threats = ({ list, games }: { list: Rated[]; games: Games }) => <ol className="threats">{list.map((t) => <Threat key={t.id} id={t.id} games={games} />)}</ol>;
+export const Threats = ({ list, games, lined }: { list: Rated[]; games: Games; lined?: boolean }) => <ol className={lined ? "threats lined" : "threats"}>{list.map((t) => <Threat key={t.id} id={t.id} games={games} />)}</ol>;
 
 function Threat({ id, games }: { id: number; games: Games }) {
   const p = usePlayer(id);
