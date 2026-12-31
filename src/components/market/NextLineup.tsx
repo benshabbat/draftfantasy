@@ -14,6 +14,7 @@ import { MarketPending } from "@/components/shared/MarketPending";
 import { ManagerName } from "@/components/shared/Owner";
 import { PlayerIcon, PlayerName } from "@/components/shared/PlayerIcon";
 import { PosTag } from "@/components/shared/PosTag";
+import { LineupReasons } from "./LineupReasons";
 
 const LINES: Pos[] = [1, 2, 3, 4];
 
@@ -49,6 +50,7 @@ export function NextLineup() {
         <p className="swap">לעומת ההרכב במחזור הנוכחי: להכניס {enter.map((p) => <Name key={p.id} id={p.id} />)} ולהוציא {leave.map((id) => <Name key={id} id={id} />)}</p>
       )}
       {watch.map((p) => <Warning key={p.id} id={p.id} />)}
+      <LineupReasons lineup={best} squad={market.squads[me.entryId] ?? []} reasons={market.reasons} />
       {next.opponentEntryId !== null && <Forecast mine={best.xi} squad={market.squads[next.opponentEntryId]} rivalId={next.opponentEntryId} meId={me.entryId} title="מולך במחזור הבא:" />}
       <p className="how">לפי כושר, ממוצע עונתי, דקות, כדורים נייחים, קושי המשחק וכשירות. זה ציון ולא תחזית נקודות. ההרכבים מתפרסמים כ-75 דקות לפני כל משחק, אז כדאי לבדוק לפני הנעילה מי צפוי לפתוח.</p>
     </div>

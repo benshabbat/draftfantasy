@@ -81,3 +81,36 @@
 .round summary { cursor: pointer; color: var(--mute); font-size: .9rem; width: fit-content; }
 .round summary:hover { color: var(--text); }
 .quiet { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .8rem; margin-top: .3rem; color: var(--mute); }
+
+/* ---------- סטטיסטיקה ---------- */
+.stats .toolbar { margin-block: .8rem; }
+.sort-by { display: inline-flex; align-items: center; gap: .5rem; color: var(--mute); }
+.sort-by select { min-width: 0; max-width: 15rem; min-height: 2.5rem; padding: .3rem 1rem; border: 0; border-inline-end: .8rem solid transparent; border-radius: 99px; background: var(--panel); color: var(--text); font-weight: 700; box-shadow: var(--lift); cursor: pointer; }
+.grid-wrap.panel { overflow-x: auto; padding: 0; margin-top: .8rem; }
+.grid { width: 100%; border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums; }
+.grid :is(th, td) { padding: .45rem .5rem; text-align: center; font-weight: 400; white-space: nowrap; }
+.grid thead th { color: var(--mute); font-size: .86rem; padding-block: .5rem; }
+.grid thead button { min-height: 2.25rem; padding-inline: .3rem; } .grid thead button:hover, .grid [aria-sort] { color: var(--text); font-weight: 700; }
+.grid thead i { font-style: normal; font-size: .6rem; margin-inline-start: .25rem; }
+.grid tbody :is(th, td) { border-top: 1px solid var(--line); }
+.grid :is(thead, tbody) th:first-child { position: sticky; inset-inline-start: 0; z-index: 1; background: var(--panel); text-align: start; padding-inline-start: 1rem; }
+.grid tbody th { display: flex; align-items: center; gap: .6rem; }
+.grid tbody th > small { min-width: 1.4rem; color: var(--mute); }
+.grid tbody th > button { display: flex; align-items: center; gap: .6rem; text-align: start; min-height: 2.6rem; }
+.grid tbody th .shirt { width: 2.1rem; }
+.grid tbody th button > span { display: grid; line-height: 1.3; }
+.grid tbody th button small { display: flex; align-items: center; gap: .3rem; color: var(--mute); }
+.grid tbody th .crest { width: 1rem; }
+.grid tbody th button:hover strong { text-decoration: underline; text-underline-offset: 4px; }
+.grid [data-on] { font-weight: 700; background: var(--raise); }
+.grid [data-me] :is(strong, .named) { color: var(--mine); }
+
+/* ---------- למה ההרכב הזה ---------- */
+.why { margin-top: 1.6rem; padding: 1.1rem 1.3rem; background: var(--panel); border-radius: 20px; box-shadow: var(--lift); }
+.why h2 { font-size: 1.25rem; margin-bottom: .3rem; } .why > p { text-wrap: pretty; }
+.why h3 { color: var(--mute); font-weight: 500; margin-top: 1rem; }
+.why li { padding: .7rem 0; } .why li + li { border-top: 1px solid var(--line); }
+.why li > button { width: 100%; display: grid; grid-template-columns: 2.3rem minmax(0, 1fr) auto; align-items: center; gap: .8rem; text-align: start; }
+.why li .shirt { width: 2.3rem; } .why li button > span { display: grid; line-height: 1.35; } .why li small { color: var(--mute); font-size: .92rem; }
+.why li button > b { font-size: 1.3rem; } .why li button:hover strong { text-decoration: underline; text-underline-offset: 4px; }
+.why .tags { margin: .4rem 0 0; margin-inline-start: 3.1rem; }

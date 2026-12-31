@@ -18,6 +18,7 @@ const NAV = [
   { href: "/rivals", label: "יריבים", icon: "rivals" },
   { href: "/moves", label: "חילופים", icon: "moves" },
   { href: "/market", label: "שוק", icon: "market" },
+  { href: "/stats", label: "נתונים", icon: "stats" },
   { href: "/transfers", label: "מעברים", icon: "news" },
 ] as const;
 

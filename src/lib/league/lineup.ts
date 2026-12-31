@@ -19,14 +19,48 @@ export function edge(mine: number, rival: number): "אתה עדיף" | "הירי
   return share >= 0.525 ? "אתה עדיף" : share <= 0.475 ? "היריב עדיף" : "זה צמוד";
 }
 
-/** ההרכב החוקי עם הציון הגבוה ביותר. null כשהסגל לא מאפשר הרכב חוקי. */
-export function bestLineup(squad: Rated[]): Lineup | null {
+/** ההרכב הכי טוב בכל מערך חוקי, החזק ראשון */
+function options(squad: Rated[]): Rated[][] {
   const line = (type: Pos) => squad.filter((p) => p.type === type).sort(byScore);
   const [keepers, def, mid, fwd] = [line(1), line(2), line(3), line(4)];
-  const options = SHAPES.map(([d, m, f]) => [...keepers.slice(0, 1), ...def.slice(0, d), ...mid.slice(0, m), ...fwd.slice(0, f)])
-    .filter((xi) => xi.length === 11 && validShape(xi.map((p) => p.type)));
-  const xi = options.sort((a, b) => total(b) - total(a))[0];
+  return SHAPES.map(([d, m, f]) => [...keepers.slice(0, 1), ...def.slice(0, d), ...mid.slice(0, m), ...fwd.slice(0, f)])
+    .filter((xi) => xi.length === 11 && validShape(xi.map((p) => p.type)))
+    .sort((a, b) => total(b) - total(a));
+}
+
+/** ההרכב החוקי עם הציון הגבוה ביותר. null כשהסגל לא מאפשר הרכב חוקי. */
+export function bestLineup(squad: Rated[]): Lineup | null {
+  const xi = options(squad)[0];
   if (!xi) return null;
   const rest = squad.filter((p) => !xi.includes(p)).sort(byScore);
   return { xi, bench: rest.filter((p) => p.type !== 1), keeper: rest.find((p) => p.type === 1) ?? null };
+}
+
+/** פער קטן מזה בציון הוא לא הכרעה */
+export const CLOSE = 0.3;
+export const shapeOf = (xi: Rated[]) => ([2, 3, 4] as Pos[]).map((t) => xi.filter((p) => p.type === t).length).join("-");
+
+/** מי נשקל במקומו, ובכמה הפער. לפותח: המחליף הכי טוב שמותר. לספסל: הפותח הכי חלש שהיה יכול לפנות לו מקום. */
+export interface Choice { other: Rated | null; gap: number }
+
+export function choices({ xi, bench, keeper }: Lineup): Map<number, Choice> {
+  const out = new Map<number, Choice>();
+  const reserve = keeper ? [...bench, keeper] : bench;
+  const legal = (gone: Rated, come: Rated) => validShape([...xi.filter((p) => p !== gone), come].map((p) => p.type));
+  for (const p of xi) {
+    const other = reserve.filter((c) => legal(p, c)).sort(byScore)[0] ?? null;
+    out.set(p.id, { other, gap: other ? p.score - other.score : 0 });
+  }
+  for (const c of reserve) {
+    const other = xi.filter((p) => legal(p, c)).sort(byScore).at(-1) ?? null;
+    out.set(c.id, { other, gap: other ? other.score - c.score : 0 });
+  }
+  return out;
+}
+
+/** המערך השני הכי טוב: כמה הוא פחות, ומי היה נכנס ויוצא */
+export function runnerUp(squad: Rated[]): { shape: string; gap: number; enter: Rated[]; leave: Rated[] } | null {
+  const [best, second] = options(squad);
+  if (!best || !second) return null;
+  return { shape: shapeOf(second), gap: total(best) - total(second), enter: second.filter((p) => !best.includes(p)), leave: best.filter((p) => !second.includes(p)) };
 }

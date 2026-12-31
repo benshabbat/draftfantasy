@@ -25,6 +25,9 @@ export interface RoundPicks {
 /** ציון של שחקן למשחק הקרוב או לכמה משחקים */
 export interface Rated { id: number; type: Pos; score: number }
 
+/** סיבה אחת לציון: בעד, נגד, או סתם עובדה */
+export interface Reason { text: string; tone: "pro" | "con" | "plain" }
+
 export interface Market {
   /** פנויים לפי עמדה, הטוב ראשון */
   recommended: Recommendation[];
@@ -36,6 +39,8 @@ export interface Market {
   calendar: { gw: number; rivalId: number | null }[];
   /** ציון למחזור הבא בלבד, לכל סגל בליגה לפי entry_id */
   squads: Record<number, Rated[]>;
+  /** למה כל שחקן שלי קיבל את הציון שלו למחזור הבא */
+  reasons: Record<number, Reason[]>;
   /** שם השחקן ברשימת המעברים, אל המספר שלו ב-FPL */
   transferIds: Record<string, number>;
   /** מה חדש אצל כל מי שבליגה, האחרון ראשון */

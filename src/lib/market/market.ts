@@ -8,6 +8,7 @@ import { recentGames, recentShare } from "@/lib/player/role";
 import { dutiesByPlayer, dutyValue, setPieceTeams } from "@/lib/player/set-pieces";
 import { liveTransfers } from "@/lib/transfers/live-transfers";
 import { isRisky, loanedFrom } from "@/lib/transfers/transfers";
+import { reasonsFor } from "./reasons";
 import type { LiveTransfer, Market, Pos, Rated, RawBundle, RawElement, Recommendation, RoundPicks, Upcoming } from "@/lib/types";
 
 /** מתחת לזה זה מילוי ספסל, לא המלצה */
@@ -117,6 +118,14 @@ export function buildMarket(raw: RawBundle, entryId: number, known?: LiveTransfe
     if (entry) (squads[entry] ??= []).push(rateNext(e));
   }
 
+  const reasons: Market["reasons"] = Object.fromEntries(bootstrap.elements.filter((e) => owner.get(e.id) === entryId).map((e) => {
+    const transfer = transfers.get(e.id);
+    return [e.id, reasonsFor({
+      e, games: (next[e.team] ?? []).filter((u) => u.gw === nextGw), ease: (u) => easeFor(e, u), blocked: (u) => blocked(e, u),
+      average: e.total_points / games, recent: recent(e), duties: duties.get(e.id) ?? [], moving: !!transfer && isRisky(transfer.stage),
+    })];
+  }));
+
   return {
     byRound: gws.map(picksFor),
     calendar: [...new Set([...raw.league.matches.map((m) => m.event), ...gws])].filter((gw) => nextGw !== null && gw >= nextGw).sort((x, y) => x - y)
@@ -127,6 +136,7 @@ export function buildMarket(raw: RawBundle, entryId: number, known?: LiveTransfe
     mine: bootstrap.elements.filter((e) => owner.get(e.id) === entryId)
       .map((e) => ({ id: e.id, type: e.element_type as Pos, score: rate(e).score })),
     squads,
+    reasons,
     transferIds: Object.fromEntries([...transfers].map(([id, t]) => [t.name, id])),
     updates: buildUpdates(raw, owner, transfers),
     race: buildRace(raw, owner),

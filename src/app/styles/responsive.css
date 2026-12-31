@@ -128,3 +128,10 @@
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
 @media (max-width: 380px) { .match-score { font-size: .8rem; gap: .35rem; } .lineup .plate .crest { display: none !important; } }
+@media (max-width: 720px) {
+  .stats .toolbar { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .5rem; } .stats .toolbar > * { min-width: 0; } .stats .toolbar > :nth-child(-n + 2) { grid-column: 1 / -1; justify-self: start; max-width: 100%; }
+  .sort-by { font-size: 0; } .sort-by select { width: 100%; font-size: .95rem; }
+  .grid :is(thead, tbody) th:first-child { padding-inline-start: .7rem; } .grid tbody th { width: 11.8rem; gap: .4rem; overflow: hidden; } .grid tbody th > .named { min-width: 0; } .grid tbody th > .named > bdi { overflow: hidden; text-overflow: ellipsis; } .grid tbody th > small { min-width: 1rem; flex: none; } .grid tbody th button .shirt, .grid tbody th .crest, .grid tbody th .pos { flex: none; } .grid tbody th button strong { display: block; } .grid tbody th .shirt { width: 1.8rem; }
+  .grid tbody th strong, .grid tbody th small > bdi { overflow: hidden; text-overflow: ellipsis; } .grid tbody th button { min-width: 0; } .grid tbody th button > span { min-width: 0; grid-template-columns: minmax(0, 1fr); } .grid tbody th small > bdi { min-width: 0; }
+  .why { padding-inline: 1rem; } .why .tags { margin-inline-start: 0; }
+}

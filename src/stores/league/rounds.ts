@@ -1,8 +1,8 @@
 import type { Recap } from "@/lib/match/recap";
 import type { Spots } from "@/lib/player/spots";
 import { share } from "@/lib/share";
-import type { Lineups, PlayerLive, Round, RoundPicks, Stats, Timelines } from "@/lib/types";
-import { byId, getJson } from "./http";
+import type { Lineups, PlayerLive, Round, RoundPicks, SeasonStats, Stats, Timelines } from "@/lib/types";
+import { byId, getJson, loader } from "./http";
 import type { RoundsSlice, Slice } from "./types";
 
 /** מה שנטען לפי דרישה: מהלך המשחקים, מחזורים אחרים ותפקידים */
@@ -31,6 +31,10 @@ export const roundsSlice: Slice<RoundsSlice> = (set, get) => ({
     const spots = await getJson<Spots>("/api/spots", 25_000).catch(() => null);
     if (spots) set((s) => ({ spots: share(s.spots, spots) }), false, "spots/done");
   },
+
+  season: null,
+  seasonError: false,
+  loadSeason: () => loader(set)<SeasonStats>("/api/stats", "seasonError", (season) => ({ season })),
 
   recaps: {},
   loadRecap: async (gw) => {

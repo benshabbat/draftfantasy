@@ -3,6 +3,7 @@ import { DEMO, ENTRY_ID, FPL_CLASSIC, LEAGUE_ID } from "@/lib/config";
 import { demoBundle, demoHistory, demoLineups, demoStats, demoTimelines } from "@/lib/demo/demo";
 import { compose } from "@/lib/league/compose";
 import { buildRound } from "@/lib/league/round";
+import { buildSeasonStats } from "@/lib/league/season-stats";
 import { readHistory, readSchedule } from "@/lib/league/season";
 import { buildMarket } from "@/lib/market/market";
 import { recapRows, type Recap } from "@/lib/match/recap";
@@ -155,6 +156,9 @@ export async function getRecap(gw: number): Promise<{ recap: Recap; players: Pla
   const { players } = stateOf(raw, ids);
   return { recap: { gw, over: live.fixtures.length > 0 && live.fixtures.every((f) => f.finished || f.finished_provisional), missing, rows }, players: ids.flatMap((id) => players[id] ?? []) };
 }
+
+/** המספרים של כל השחקנים והסגלים מתחילת העונה */
+export const getSeasonStats = async () => buildSeasonStats(await bundle());
 
 const SPOT_ROUNDS = 6;
 /** התפקיד המדויק של כל שחקן. המחזורים הישנים שמורים בקובץ, והאחרונים נטענים. */

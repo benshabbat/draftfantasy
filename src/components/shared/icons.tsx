@@ -4,6 +4,7 @@ const PATHS = {
   duel: <><rect x="3" y="4.5" width="18" height="15" rx="2.5" /><path d="M12 4.5v15" /><circle cx="12" cy="12" r="2.6" /></>,
   matches: <><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" /><path d="M3.5 10h17M8 3v4M16 3v4" /></>,
   rivals: <path d="M4 20V11M10 20V4M16 20v-6M21 20H3" />,
+  stats: <path d="M4 4v16h16M7.5 15.5l4-5 3.2 2.8L20 7" />,
   news: <path d="M7 7h13l-3.5-3.5M17 17H4l3.5 3.5" />,
   moves: <path d="M8 20V4L4.5 7.5M16 4v16l3.5-3.5" />,
   search: <><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></>,

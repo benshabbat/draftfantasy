@@ -16,6 +16,8 @@ export interface RawElement {
   total_points: number;
   minutes?: number;
   starts?: number;
+  goals_scored?: number; assists?: number; clean_sheets?: number; goals_conceded?: number; saves?: number; bonus?: number; yellow_cards?: number;
+  expected_goals?: string; expected_assists?: string; defensive_contribution?: number; tackles?: number;
   chance_of_playing_next_round?: number | null;
   news_added?: string | null;
   /** מתי השחקן נוסף למשחק */
@@ -65,7 +67,7 @@ export interface RawLive { elements: Record<string, { stats: Partial<RawStats>; 
 
 export interface RawLeagueEntry { id: number; entry_id: number | null; entry_name: string; player_first_name: string; player_last_name: string; waiver_pick?: number | null }
 
-export interface RawMatch { event: number; finished: boolean; started: boolean; league_entry_1: number; league_entry_2: number }
+export interface RawMatch { event: number; finished: boolean; started: boolean; league_entry_1: number; league_entry_2: number; league_entry_1_points?: number; league_entry_2_points?: number }
 
 export interface RawStanding {
   league_entry: number; matches_won: number; matches_drawn: number; matches_lost: number;

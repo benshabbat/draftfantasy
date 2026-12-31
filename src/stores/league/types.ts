@@ -2,7 +2,7 @@ import type { StateCreator } from "zustand/vanilla";
 import type { Change } from "@/lib/league/changes";
 import type { Recap } from "@/lib/match/recap";
 import type { Spots } from "@/lib/player/spots";
-import type { Lineups, LiveState, Market, NewsState, PlayerDetails, PlayerLive, Round, RoundPicks, Stats, Timelines } from "@/lib/types";
+import type { Lineups, LiveState, Market, NewsState, PlayerDetails, PlayerLive, Round, RoundPicks, SeasonStats, Stats, Timelines } from "@/lib/types";
 
 export interface LiveSlice {
   data: LiveState | null;
@@ -31,6 +31,10 @@ export interface RoundsSlice {
   /** התפקיד המדויק של כל שחקן. ריק עד שנטען, ואז מוצגת העמדה הכללית. */
   spots: Spots;
   loadSpots: () => Promise<void>;
+  /** המספרים של כל העונה, לעמוד הנתונים */
+  season: SeasonStats | null;
+  seasonError: boolean;
+  loadSeason: () => Promise<void>;
   /** מי הרשים בכל מחזור שנפתח. null: לא נטען */
   recaps: Record<number, Recap | null>;
   loadRecap: (gw: number) => Promise<void>;

@@ -13,7 +13,7 @@ export async function getJson<T>(url: string, giveUp = GIVE_UP_MS): Promise<T> {
 export const byId = (list: PlayerLive[]) => Object.fromEntries(list.map((p) => [p.id, p]));
 
 /** טעינה ברקע. בתקלה הנתונים האחרונים נשארים, ורק הדגל נדלק. */
-export const loader = (set: Setter) => async <T,>(url: string, flag: "newsError" | "poolError" | "marketError", done: (v: T, s: LeagueStore) => Partial<LeagueStore>) => {
+export const loader = (set: Setter) => async <T,>(url: string, flag: "newsError" | "poolError" | "marketError" | "seasonError", done: (v: T, s: LeagueStore) => Partial<LeagueStore>) => {
   try {
     const v = await getJson<T>(url);
     set((s) => ({ ...done(v, s), [flag]: false }), false, `${url}/done`);
