@@ -202,7 +202,9 @@ describe("מעברים", () => {
   });
   it("רמז מהכותרת: סגירה, עצירה או כלום", () => {
     expect(readSignal("Here we go! Camara to Liverpool")).toBe("closing");
-    expect(readSignal("Leipzig rule out Nusa sale")).toBeNull();
+    expect(readSignal("Spurs complete £40m signing of Nusa")).toBe("closing");
+    expect(readSignal("Leipzig rule out Nusa sale")).toBe("blocked");
+    expect(readSignal("Don't rule out a Nusa sale")).toBeNull();
     expect(readSignal("Nusa move ruled out by Leipzig")).toBe("blocked");
     expect(readSignal("Medical booked but deal collapsed")).toBe("blocked");
     expect(readSignal("Liverpool interested in Camara")).toBeNull();

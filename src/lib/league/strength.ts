@@ -1,10 +1,13 @@
+import { venue } from "@/lib/format";
+import { meanOf } from "@/lib/math";
 import type { RawBootstrap, Strength, Upcoming } from "@/lib/types";
+import { shortNames } from "./raw";
 
 /** ממוצע 0, סטיית תקן 1 */
 function normalize(totals: Record<number, number>): Record<number, number> {
   const v = Object.values(totals);
-  const mean = v.reduce((a, b) => a + b, 0) / (v.length || 1);
-  const sd = Math.sqrt(v.reduce((a, b) => a + (b - mean) ** 2, 0) / (v.length || 1)) || 1;
+  const mean = meanOf(v, (x) => x);
+  const sd = Math.sqrt(meanOf(v, (x) => (x - mean) ** 2)) || 1;
   return Object.fromEntries(Object.entries(totals).map(([k, x]) => [k, (x - mean) / sd]));
 }
 
@@ -30,17 +33,28 @@ export function easeOf(s: Strength, opponent: number, home: boolean): { easeDef:
   return { easeDef: round(venue - 0.35 * (s.attack[opponent] ?? 0)), easeAtk: round(venue - 0.35 * (s.defence[opponent] ?? 0)) };
 }
 
-export const easeLevel = (n: number): "easy" | "mid" | "hard" => (n >= 0.2 ? "easy" : n <= -0.25 ? "hard" : "mid");
+export type Ease = "easy" | "mid" | "hard";
+export const easeLevel = (n: number): Ease => (n >= 0.2 ? "easy" : n <= -0.25 ? "hard" : "mid");
+/** לשוער ולהגנה קובעת ההתקפה של היריבה, ולקישור ולהתקפה ההגנה שלה */
+export const easeFor = (type: number, u: Upcoming) => (type <= 2 ? u.easeDef : u.easeAtk);
+
+/** איך משחק נראה לשחקן: כמה הוא נוח, או שהוא מושאל ולא אמור לשחק נגד הקבוצה שלו */
+export const lookOf = (type: number, parent: string | null, u: Upcoming): { level: Ease | "barred"; note: string } =>
+  u.opponent === parent ? { level: "barred", note: "לא משחק" } : { level: easeLevel(easeFor(type, u)), note: venue(u.home) };
+
+/** משחק הבא כמו שמציגים אותו, משני מקורות שונים של FPL */
+export const upcoming = (s: Strength, short: Map<number, string>, gw: number, opponent: number, home: boolean, kickoff: string | null): Upcoming =>
+  ({ gw, opponent: short.get(opponent) ?? "?", home, kickoff, ...easeOf(s, opponent, home) });
 
 /** המשחקים הבאים של כל קבוצה לפי הסדר, עם רמת הקושי */
 export function upcomingByTeam(b: RawBootstrap): Record<number, Upcoming[]> {
   const strength = teamStrength(b);
-  const short = new Map(b.teams.map((t) => [t.id, t.short_name]));
+  const short = shortNames(b);
   const out: Record<number, Upcoming[]> = {};
   for (const [event, list] of Object.entries(b.fixtures ?? {}).sort(([x], [y]) => Number(x) - Number(y))) {
     for (const f of list) {
       for (const [team, opponent, home] of [[f.team_h, f.team_a, true], [f.team_a, f.team_h, false]] as const) {
-        (out[team] ??= []).push({ gw: Number(event), opponent: short.get(opponent) ?? "?", home, kickoff: f.kickoff_time, ...easeOf(strength, opponent, home) });
+        (out[team] ??= []).push(upcoming(strength, short, Number(event), opponent, home, f.kickoff_time));
       }
     }
   }

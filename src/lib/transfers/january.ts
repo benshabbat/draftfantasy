@@ -6,6 +6,8 @@
 import type { Transfer } from "@/lib/types";
 
 export const WINDOW = { opens: "2027-01-01T00:00:00Z", closes: "2027-02-01T23:00:00Z" } as const;
+/** קרה מאז שהחלון נפתח */
+export const inWindow = (iso: string | null | undefined) => (iso ?? "") >= WINDOW.opens.slice(0, 10);
 /** מתי נבדקה כל הרשימה. מי שנבדק אחר כך מקבל checked משלו. */
 export const UPDATED = "2026-12-30T12:54:00Z";
 

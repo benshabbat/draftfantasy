@@ -1,5 +1,5 @@
 import { fold } from "@/lib/text";
-import type { Stage } from "@/lib/types";
+import type { NewsItem, Stage } from "@/lib/types";
 
 /* קריאת כותרת באנגלית: אילו קבוצות מוזכרות, באיזה שלב המעבר, ואילו שמות של אנשים מופיעים בה. */
 
@@ -30,15 +30,22 @@ export function clubsIn(title: string): { team: string; direct: boolean }[] {
   return found.sort((a, b) => a.at - b.at).map(({ team, direct }) => ({ team, direct }));
 }
 
+/** לפני הפועל: "to complete", "could join". זה עוד לא קרה. */
+const HAPPENED = String.raw`(?<!\b(?:to|could|should|would|will|may|might|can|must|not|if|of|before|after|or) )`;
+const AGREED = new RegExp(String.raw`\b(?:here we go|medical|completes? (?:move|signing|transfer|deal)|${HAPPENED}completes? (?:\S+ ){1,4}(?:move|switch|signing|transfer|deal)|completed|confirm(?:s|ed) (?:signing|deal|transfer)|officially|signs for|deal (?:done|agreed)|agree(?:s|d)? (?:a )?(?:deal|fee)|fully agreed|unveil(?:s|ed)?)\b`);
+
 const STAGES: [Stage, RegExp][] = [
   ["stays", /\b(?:new (?:\S+ )?(?:contract|deal)|contract extension|extends? (?:his )?contract|to stay|stays|staying|will stay|not leaving|going nowhere|won.?t leave|commits? (?:his )?future)\b/],
   ["unlikely", /\b(?:rul(?:e|ed|es|ing) out|reject(?:s|ed)?|snub(?:s|bed)?|not for sale|won.?t (?:sell|join|sign)|turn(?:s|ed) down|blocked|collaps(?:e|es|ed)|off the table|not on the table|no deal|pull(?:s|ed)? out|wait until (?:the )?summer)\b/],
-  ["agreed", /\b(?:here we go|medical|completes? (?:move|signing|transfer|deal)|completed|confirm(?:s|ed) (?:signing|deal|transfer)|officially|signs for|deal (?:done|agreed)|agree(?:s|d)? (?:a )?(?:deal|fee)|fully agreed|unveil(?:s|ed)?)\b/],
+  ["agreed", AGREED],
   ["for_sale", /\b(?:for sale|transfer[- ]list(?:ed)?|open to offers|price tag|asking price|willing to sell|ready to sell|surplus|demand(?:s|ing)? [£€])/],
   ["wants_out", /\b(?:wants? (?:out|to leave|to go|away)|push(?:es|ing)? (?:for|to leave)|considering (?:his )?(?:\S+ ){0,3}future|asks? to leave|unhappy)\b/],
   ["talks", /\b(?:talks|negotiat\w*|bids?|offer(?:s|ed)?|advanced|close to|closing in|set to (?:join|sign)|personal terms)\b/],
   ["interest", /\b(?:eye(?:s|d|ing)?|target(?:s|ed|ing)?|wants?|interest(?:ed)?|monitor\w*|keen|link(?:s|ed)?|race|enquir\w*|contact(?:s|ed)?|shortlist\w*|swoop|battle|plot(?:s|ting)?|pursu\w*|approach(?:es|ed)?|exit|move|sign(?:s|ing)?|join(?:s|ing)?|leav(?:e|ing)|transfer)\b/],
 ];
+
+/** כותרת על שחקן אחד לכל היותר. כשיש כמה, אי אפשר לדעת על מי מהם מדובר. */
+export const isSolo = (i: Pick<NewsItem, "players" | "names">) => i.players.length + (i.names?.length ?? 0) <= 1;
 
 /** מה הכותרת אומרת על השלב. "אל תשללו" זו לא שלילה. */
 export function readStage(title: string): Stage | null {
@@ -47,7 +54,7 @@ export function readStage(title: string): Stage | null {
 }
 
 /** "Chelsea sign X", "X joins Spurs on loan". לא "want to sign" ולא שאלה. */
-const SIGNED = /(?<!\b(?:to|could|should|would|will|may|might|can|must|not|if|of|before|after|or) )\b(?:signs?|signed|joins?|joined|seals?|sealed|announces?|announced|completes?|completed)\b/;
+const SIGNED = new RegExp(String.raw`${HAPPENED}\b(?:signs?|signed|joins?|joined|seals?|sealed|announces?|announced|completes?|completed)\b`);
 /** דברים אחרים שחותמים עליהם, ומעברים ישנים */
 const NOT_SIGNED = /\b(?:signed off|signs? (?:of|that|up)\b|sponsor|kit deal|race|battle|chase|hunt|queue|joined by|join forces|fail(?:s|ed)?|(?:set|close|hop(?:e|es|ing)|wants?|looking|keen|ready|poised|plan(?:s|ning)?) to|ever signed|agent|coach|manager|head of|director|women)\b/;
 /** כותרת שמדווחת שחתימה נסגרה, גם אם היא היחידה */

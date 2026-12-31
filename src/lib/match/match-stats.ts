@@ -1,6 +1,9 @@
 /** הנתונים של שתי הקבוצות במשחק: החזקה, בעיטות, קרנות ועוד. פונקציות טהורות. */
+import { SIDES, teamAt } from "@/lib/league/raw";
+import { sumOf } from "@/lib/math";
 import type { Defence, MatchStat, RawBundle, RawElement, RawFixture, Shooter } from "@/lib/types";
-import type { RawRoster } from "./match-lineup";
+import { ofTeam, type EspnId } from "./espn-teams";
+import type { RawRoster, RawRosterPlayer } from "./match-lineup";
 import { findPlayer } from "./timeline";
 
 export interface RawTeamStats { team: { id: string }; statistics?: { name: string; displayValue: string }[] }
@@ -18,16 +21,21 @@ export interface RawComment { text: string; who: string }
 /** בעיטה חופשית שנבעטה ישר לשער. "wins a free kick" הוא רק מי שסחט אותה. */
 export const isFreeKickShot = (text: string) => /from a direct free kick|from a free kick with/.test(text);
 
+/** כמה בעט, וכמה מהן למסגרת */
+export const shotsOf = (p: RawRosterPlayer) => {
+  const stat = (name: string) => p.stats?.find((s) => s.name === name)?.value ?? 0;
+  return { shots: stat("totalShots"), onTarget: stat("shotsOnTarget") };
+};
+
 /** מי בעט לשער, הכי הרבה קודם */
-export function readShooters(rosters: RawRoster[], freeKicks: RawComment[], f: Pick<RawFixture, "team_h" | "team_a">, elements: RawElement[], espnId: (team: number) => number | undefined): Shooter[] {
-  return (["h", "a"] as const).flatMap((side) => {
-    const team = side === "h" ? f.team_h : f.team_a;
+export function readShooters(rosters: RawRoster[], freeKicks: RawComment[], f: Pick<RawFixture, "team_h" | "team_a">, elements: RawElement[], espnId: EspnId): Shooter[] {
+  return SIDES.flatMap((side) => {
+    const team = teamAt(f, side);
     const squad = elements.filter((e) => e.team === team);
-    return (rosters.find((r) => Number(r.team.id) === espnId(team))?.roster ?? []).flatMap((p): Shooter[] => {
-      const stat = (name: string) => p.stats?.find((s) => s.name === name)?.value ?? 0;
+    return (ofTeam(rosters, espnId, team)?.roster ?? []).flatMap((p): Shooter[] => {
       const name = p.athlete.displayName;
-      if (!stat("totalShots")) return [];
-      return [{ who: { id: findPlayer(name, squad), name }, side, shots: stat("totalShots"), onTarget: stat("shotsOnTarget"), freeKicks: freeKicks.filter((c) => c.who === name).length }];
+      const made = shotsOf(p);
+      return made.shots ? [{ who: { id: findPlayer(name, squad), name }, side, ...made, freeKicks: freeKicks.filter((c) => c.who === name).length }] : [];
     });
   }).sort((a, b) => b.shots - a.shots || b.onTarget - a.onTarget);
 }
@@ -44,15 +52,12 @@ export function readDefence(raw: RawBundle, f: Pick<RawFixture, "team_h" | "team
 
 /** סכום ה-xG של שחקני הקבוצה ב-FPL. ESPN לא מפרסם אותו. */
 export function expectedGoals(raw: RawBundle, team: number): number {
-  return raw.bootstrap.elements.filter((e) => e.team === team).reduce((n, e) => n + (Number(raw.live.elements[e.id]?.stats.expected_goals) || 0), 0);
+  return sumOf(raw.bootstrap.elements.filter((e) => e.team === team), (e) => Number(raw.live.elements[e.id]?.stats.expected_goals) || 0);
 }
 
 /** רשימה ריקה עד שיש נתונים לשתי הקבוצות */
-export function readStats(teams: RawTeamStats[], f: Pick<RawFixture, "team_h" | "team_a">, espnId: (team: number) => number | undefined, xg?: { h: number; a: number }): MatchStat[] {
-  const side = (team: number) => {
-    const t = teams.find((x) => Number(x.team.id) === espnId(team));
-    return new Map((t?.statistics ?? []).map((s) => [s.name, Number(s.displayValue)]));
-  };
+export function readStats(teams: RawTeamStats[], f: Pick<RawFixture, "team_h" | "team_a">, espnId: EspnId, xg?: { h: number; a: number }): MatchStat[] {
+  const side = (team: number) => new Map((ofTeam(teams, espnId, team)?.statistics ?? []).map((s) => [s.name, Number(s.displayValue)]));
   const h = side(f.team_h), a = side(f.team_a);
   const out: MatchStat[] = [];
   const add = (name: string, x: number | undefined, y: number | undefined, unit?: "%") => {

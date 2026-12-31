@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { demoBundle } from "@/lib/demo/demo";
 import { clubsIn, namesIn, readStage } from "@/lib/transfers/headlines";
-import { consensus, joined, liveTransfers } from "@/lib/transfers/live-transfers";
+import { consensus, liveTransfers } from "@/lib/transfers/live-transfers";
 import { buildMarket } from "@/lib/market/market";
 import { createMatcher } from "@/lib/match/match-players";
 import type { NewsItem, Outsider, RawElement } from "@/lib/types";
@@ -68,8 +68,6 @@ describe("רשימת מעברים שמתעדכנת לבד", () => {
     expect(get("Cody Gakpo", [two, { ...two, id: "b" }]).auto).toBeNull();
   });
   it("רק FPL קובע רשמי: עזב את הליגה, החליף קבוצה, או נוסף למשחק", () => {
-    expect(joined("Has joined AC Milan on loan for the rest of the season")).toBe("AC Milan");
-    expect(joined("Knee injury - 75% chance of playing")).toBeNull();
     expect(get("Cody Gakpo", [], patch(367, { status: "u", news: "Has joined AC Milan permanently" }))).toMatchObject({ stage: "official", to: "Milan", auto: "fpl" });
     const added = { ...bootstrap, elements: [...bootstrap.elements, { ...bootstrap.elements[0]!, id: 9001, first_name: "Maximiliano", second_name: "Araújo", web_name: "Maxi Araújo", team: 16, status: "a", news: "", added: "2027-01-02T10:00:00Z" }] };
     expect(get("Maxi Araújo", [], added)).toMatchObject({ stage: "official", auto: "fpl", id: 9001 });

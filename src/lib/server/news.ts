@@ -1,17 +1,19 @@
 import "server-only";
 import { cacheLife } from "next/cache";
 import { XMLParser } from "fast-xml-parser";
-import { DEMO, NEWS_SOURCES, type NewsSource } from "@/lib/config";
+import { DEMO, ESPN, NEWS_SOURCES, type NewsSource } from "@/lib/config";
 import { demoNews } from "@/lib/demo/demo";
 import { ownerMap } from "@/lib/league/ownership";
+import { shortNames } from "@/lib/league/raw";
 import { createMatcher } from "@/lib/match/match-players";
 import { fold } from "@/lib/text";
+import { DAY, newestFirst, SEC } from "@/lib/time";
 import { clubsIn, isDone, isPremier, namesIn } from "@/lib/transfers/headlines";
 import { liveTransfers } from "@/lib/transfers/live-transfers";
 import { findSignings } from "@/lib/transfers/signings";
 import type { NewsItem, NewsState, Outsider, PlayerIdentity, Pos, RawBootstrap } from "@/lib/types";
 import { getNameIndex } from "./fpl";
-import { cached } from "./http";
+import { cached, fetchJson, get } from "./http";
 
 const TRANSFER_WORDS =
   /\b(transfers?|sign(s|ed|ing|ings)?|bids?|loan|release clause|january|medical|here we go|swoop|deal|offer(s|ed)?|enquir(y|ies)|target(s|ing)?|exit|leave|sell(ing)?|join(s|ing)?|move|window|romano|price tag|fee)\b/i;
@@ -56,32 +58,20 @@ const decode = (s: string) =>
 async function load(src: NewsSource): Promise<Draft[]> {
   "use cache";
   cacheLife({ stale: 60, revalidate: 300, expire: 3600 });
-  const res = await fetch(src.url, {
-    cache: "no-store",
-    headers: { accept: "application/rss+xml, application/xml, text/xml", "user-agent": "draftfantasy (personal league dashboard)" },
-    signal: AbortSignal.timeout(8000),
-  });
-  if (!res.ok) throw new Error(`${src.name} ${res.status}`);
+  const res = await get(src.url, 8 * SEC, "application/rss+xml, application/xml, text/xml");
   return (src.espn ? parseEspn(await res.json()) : parseFeed(await res.text()))
     .filter((i) => src.transfersOnly || TRANSFER_WORDS.test(i.title))
     .map((i) => ({ tags: i.tags, id: i.url, title: i.title, url: i.url, at: i.at, source: src.name, sourceId: src.id }));
 }
 
-const ESPN = "https://site.api.espn.com/apis";
 const TYPE: Record<string, Pos> = { G: 1, D: 2, M: 3, F: 4 };
-const HOUR = 3600_000;
 /** מוצא ב-ESPN שחקן לפי שם מלא. מאמנים, עיתונאים ומי שפרש חוזרים כ-null. */
-export const lookup = (name: string) => cached<Outsider | null>(`espn:${fold(name)}`, 24 * HOUR, async () => {
-  const get = async (url: string) => {
-    const res = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(4000) });
-    if (!res.ok) throw new Error(`ESPN ${res.status}`);
-    return res.json();
-  };
-  const found = await get(`${ESPN}/search/v2?limit=5&type=player&query=${encodeURIComponent(name)}`) as { results?: { contents?: { displayName?: string; sport?: string; uid?: string }[] }[] };
+export const lookup = (name: string) => cached<Outsider | null>(`espn:${fold(name)}`, DAY, async () => {
+  const found = await fetchJson<{ results?: { contents?: { displayName?: string; sport?: string; uid?: string }[] }[] }>(`${ESPN}/search/v2?limit=5&type=player&query=${encodeURIComponent(name)}`, 4 * SEC);
   const hit = found.results?.flatMap((r) => r.contents ?? []).find((c) => c.sport === "soccer" && fold(c.displayName ?? "") === fold(name));
   const espn = Number(hit?.uid?.split("a:")[1]);
   if (!espn) return null;
-  const { athlete: a } = await get(`${ESPN}/common/v3/sports/soccer/athletes/${espn}`) as { athlete?: { displayName?: string; active?: boolean; gender?: string; position?: { abbreviation?: string }; team?: { displayName?: string } } };
+  const { athlete: a } = await fetchJson<{ athlete?: { displayName?: string; active?: boolean; gender?: string; position?: { abbreviation?: string }; team?: { displayName?: string } } }>(`${ESPN}/common/v3/sports/soccer/athletes/${espn}`, 4 * SEC);
   const type = TYPE[a?.position?.abbreviation ?? ""];
   const team = a?.team?.displayName;
   if (!a?.active || a.gender === "FEMALE" || !type || !team) return null;
@@ -123,7 +113,7 @@ export async function getNews(): Promise<NewsState> {
     const { bootstrap, ownership } = await getNameIndex();
     base = bootstrap;
     match = createMatcher(bootstrap.elements);
-    const teams = new Map(bootstrap.teams.map((t) => [t.id, t.short_name]));
+    const teams = shortNames(bootstrap);
     for (const e of bootstrap.elements) {
       players.set(e.id, { id: e.id, code: e.code, name: e.web_name, team: teams.get(e.team) ?? "?", type: e.element_type as Pos });
     }
@@ -135,7 +125,7 @@ export async function getNews(): Promise<NewsState> {
   const seen = new Set<string>();
   const list = items
     .filter((i) => !seen.has(i.url) && seen.add(i.url))
-    .sort((a, b) => (b.at ?? "").localeCompare(a.at ?? ""))
+    .sort(newestFirst)
     // מספיק לשלושה ימים, כי לפיהם נספר מי חם במעקב. כותרת על חתימה לא נופלת גם ביום עמוס.
     .filter((x, i) => i < 150 || isDone(x.title))
     .map((i) => ({ ...i, players: match(i.title).map((id) => ({ ...players.get(id)!, ownerId: owners.get(id) ?? null })) }));
@@ -146,7 +136,7 @@ export async function getNews(): Promise<NewsState> {
 }
 
 /** השוק לא מחכה לאתרי החדשות: אם הם איטיים, משתמשים ברשימה שנחקרה */
-const PATIENCE = 3000;
+const PATIENCE = 3 * SEC;
 export const quickTransfers = () => Promise.race([
   getNews().then((n) => n.transfers, () => undefined),
   new Promise<undefined>((done) => setTimeout(done, PATIENCE)),

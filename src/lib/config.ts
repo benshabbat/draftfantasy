@@ -9,7 +9,8 @@ export const FPL_API = "https://draft.premierleague.com/api";
 export const FPL_CLASSIC = "https://fantasy.premierleague.com/api/bootstrap-static/";
 
 /** משם מגיעים הדקה, התיאור והחילופים. FPL לא מפרסם אותם. */
-export const ESPN_API = "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1";
+export const ESPN = "https://site.api.espn.com/apis";
+export const ESPN_API = `${ESPN}/site/v2/sports/soccer/eng.1`;
 
 export interface NewsSource {
   id: string;

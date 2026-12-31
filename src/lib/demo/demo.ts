@@ -1,5 +1,6 @@
-import { espnTeam } from "@/lib/crests";
+import { liveStats } from "@/lib/league/raw";
 import { pointsOf } from "@/lib/league/season";
+import { espnIds } from "@/lib/match/espn-teams";
 import { readLineup } from "@/lib/match/match-lineup";
 import { readDefence, readShooters, readStats } from "@/lib/match/match-stats";
 import { readTimeline } from "@/lib/match/timeline";
@@ -120,10 +121,7 @@ export function demoBundle(elapsed = sinceFirstVisit()): RawBundle {
 
 /** פירוט הניקוד. באתר האמיתי הוא מגיע מוכן מ-FPL. */
 function explain(s: Partial<RawStats>, type: Pos): RawExplain[number][0] {
-  return pointsOf({
-    minutes: s.minutes ?? 0, goals: s.goals_scored ?? 0, assists: s.assists ?? 0, saves: s.saves ?? 0, conceded: s.goals_conceded ?? 0,
-    yellow: s.yellow_cards ?? 0, bonus: s.bonus ?? 0, cleanSheet: 0, penSaved: 0, penMissed: 0, ownGoals: 0, red: 0, defActions: 0,
-  }, type).map((l) => ({ ...l, name: l.stat }));
+  return pointsOf({ ...liveStats(s), defActions: 0 }, type).map((l) => ({ ...l, name: l.stat }));
 }
 
 export const demoNews = (): Omit<NewsItem, "players">[] =>
@@ -136,30 +134,28 @@ export function demoTimelines(raw: RawBundle): Timelines {
     const [match, type] = head!.split("~") as [string, string];
     return { match: Number(match), event: { id: `d${i}`, type: { type }, text: text!, clock: { value: Number(minute) * 60, displayValue: `${minute}'` }, team: { id: team! }, participants: names!.split(";").map((displayName) => ({ athlete: { displayName } })) } };
   });
-  const code = new Map(raw.bootstrap.teams.map((t) => [t.id, espnTeam(t.short_name)]));
   return Object.fromEntries(raw.live.fixtures.filter((f) => f.started).map((f) =>
-    [f.id, readTimeline(list.filter((x) => x.match === f.id).map((x) => x.event), f, raw.bootstrap.elements, (t) => code.get(t))]));
+    [f.id, readTimeline(list.filter((x) => x.match === f.id).map((x) => x.event), f, raw.bootstrap.elements, espnIds(raw.bootstrap))]));
 }
 
 /** אותם נתונים שהיו מגיעים מ-ESPN, דרך אותה פונקציה */
 export function demoStats(raw: RawBundle): Stats {
-  const code = new Map(raw.bootstrap.teams.map((t) => [t.id, espnTeam(t.short_name)]));
+  const espnId = espnIds(raw.bootstrap);
   const names = D.STAT_NAMES.split(",");
   const list = rows(D.MATCH_STATS, "\n").map(([match, id, values]) => ({
     match: Number(match), team: { id: id! }, statistics: values!.split(",").map((displayValue, i) => ({ name: names[i]!, displayValue })),
   }));
   return Object.fromEntries(raw.live.fixtures.filter((f) => f.started).flatMap((f) => {
-    const stats = readStats(list.filter((x) => x.match === f.id), f, (t) => code.get(t));
+    const stats = readStats(list.filter((x) => x.match === f.id), f, espnId);
     const mine = rows(D.SHOTS, "\n").filter(([match]) => Number(match) === f.id).map(([, id, list]) => ({ id: id!, list: list!.split(",").map((p) => p.split(";") as [string, string, string, string]) }));
     const rosters = mine.map(({ id, list }) => ({ team: { id }, roster: list.map(([displayName, shots, target]) => ({ athlete: { displayName }, stats: [{ name: "totalShots", value: Number(shots) }, { name: "shotsOnTarget", value: Number(target) }] })) }));
     const freeKicks = mine.flatMap(({ list }) => list.flatMap(([who, , , n]) => Array.from({ length: Number(n) }, () => ({ text: "", who }))));
-    return stats.length ? [[f.id, { teams: stats, shooters: readShooters(rosters, freeKicks, f, raw.bootstrap.elements, (t) => code.get(t)), defence: readDefence(raw, f) }]] : [];
+    return stats.length ? [[f.id, { teams: stats, shooters: readShooters(rosters, freeKicks, f, raw.bootstrap.elements, espnId), defence: readDefence(raw, f) }]] : [];
   }));
 }
 
 /** משחק|קבוצה ב-ESPN|מערך|מספר;תפקיד;מקום;שם, והספסל אחרי לוכסן */
 export function demoLineups(raw: RawBundle): Lineups {
-  const code = new Map(raw.bootstrap.teams.map((t) => [t.id, espnTeam(t.short_name)]));
   type Row = [string, string, string, string];
   const rosters = D.LINEUPS.split("\n").filter(Boolean).map((r) => {
     const [match, id, formation, list] = r.split("|") as [string, string, string, string];
@@ -168,7 +164,7 @@ export function demoLineups(raw: RawBundle): Lineups {
     return { match: Number(match), team: { id }, formation, roster: [...xi.map(row(true)), ...bench.map(row(false))] };
   });
   return Object.fromEntries(raw.live.fixtures.flatMap((f) => {
-    const lineup = readLineup(rosters.filter((r) => r.match === f.id), f, raw.bootstrap.elements, (t) => code.get(t));
+    const lineup = readLineup(rosters.filter((r) => r.match === f.id), f, raw.bootstrap.elements, espnIds(raw.bootstrap));
     return lineup ? [[f.id, lineup]] : [];
   }));
 }

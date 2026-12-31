@@ -1,7 +1,9 @@
+import { sumOf } from "@/lib/math";
+import { newestFirst } from "@/lib/time";
 import type { Claim, LiveState, Market, Rated } from "@/lib/types";
 import { effectiveXI } from "./autosub";
-import { bestLineup, type Lineup } from "./lineup";
-import { easeLevel } from "./strength";
+import { bestLineup, threats, type Lineup } from "./lineup";
+import { easeFor, easeLevel } from "./strength";
 
 /** משחק שבו שחקן שלי ושחקן שלו נפגשים */
 export interface Clash { mine: number[]; his: number[]; myTeam: string; hisTeam: string }
@@ -61,15 +63,15 @@ export function rivalProfile(d: LiveState, market: Market, rivalId: number, meId
     place: 1 + d.table.findIndex((r) => r.entryId === rivalId),
     meetings: market.calendar.filter((c) => c.rivalId === rivalId).map((c) => c.gw),
     score: side?.slots.length ? side.projected : null,
-    benched: (side?.slots ?? []).filter((s) => !playing.has(s.id)).reduce((n, s) => n + (d.players[s.id]?.points ?? 0), 0),
+    benched: sumOf((side?.slots ?? []).filter((s) => !playing.has(s.id)), (s) => d.players[s.id]?.points ?? 0),
     lineup,
-    threats: [...xi].sort((a, b) => b.score - a.score).slice(0, 3),
-    hard: xi.filter((p) => { const g = gamesOf(p.id); return g.length > 0 && g.every((u) => easeLevel(p.type <= 2 ? u.easeDef : u.easeAtk) === "hard"); }).map((p) => p.id),
+    threats: threats(xi),
+    hard: xi.filter((p) => { const g = gamesOf(p.id); return g.length > 0 && g.every((u) => easeLevel(easeFor(p.type, u)) === "hard"); }).map((p) => p.id),
     out: race?.out ?? [], doubt: race?.doubt ?? [], needs: race?.needs ?? [],
     clashes: [...clashes.values()],
     ahead: pick === null || myPick === null ? null : pick < myPick,
     pick,
-    done: claims.filter((c) => c.result === "done").sort((a, b) => b.at.localeCompare(a.at) || b.id - a.id),
+    done: claims.filter((c) => c.result === "done").sort((a, b) => newestFirst(a, b) || b.id - a.id),
     lost: claims.filter((c) => c.result === "taken").length,
   };
 }

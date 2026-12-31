@@ -2,6 +2,7 @@ import "server-only";
 import { DEMO, ENTRY_ID, FPL_CLASSIC, LEAGUE_ID } from "@/lib/config";
 import { demoBundle, demoHistory, demoLineups, demoStats, demoTimelines } from "@/lib/demo/demo";
 import { compose } from "@/lib/league/compose";
+import { hasLeft, isOver, shownGw } from "@/lib/league/raw";
 import { buildRound } from "@/lib/league/round";
 import { buildSeasonStats } from "@/lib/league/season-stats";
 import { readHistory, readSchedule } from "@/lib/league/season";
@@ -10,25 +11,30 @@ import { recapRows, type Recap } from "@/lib/match/recap";
 import { RECENT_ROUNDS, roundOf } from "@/lib/player/role";
 import { summarizeSpots, type Spots, type Start } from "@/lib/player/spots";
 import { PAST_STARTS, SPOTS_UNTIL } from "@/lib/player/spots-data";
+import { HOUR, MINUTE, SEC } from "@/lib/time";
 import type { Lineups, LiveState, LiveTransfer, Market, PlayerDetails, PlayerLive, RawBootstrap, RawBundle, RawClassicElement, RawGame, RawHistory, RawLeague, RawLive, RawNextFixture, RawOwnership, RawPicks, RawTransaction, RecentRound, Round, RoundPicks, Stats, Timelines } from "@/lib/types";
 import { loadMatches, loadShots, loadSpots } from "./espn";
-import { cached, fetchJson, SEC } from "./http";
+import { cached, fetchJson } from "./http";
 
-export const getBootstrap = () => cached<RawBootstrap>("/bootstrap-static", 5 * 60 * SEC);
-const getLeague = () => cached<RawLeague>(`/league/${LEAGUE_ID}/details`, 60 * SEC);
-export const getOwnership = () => cached<RawOwnership>(`/league/${LEAGUE_ID}/element-status`, 60 * SEC);
+export const getBootstrap = () => cached<RawBootstrap>("/bootstrap-static", 5 * MINUTE);
+export const getOwnership = () => cached<RawOwnership>(`/league/${LEAGUE_ID}/element-status`, MINUTE);
+const getLeague = () => cached<RawLeague>(`/league/${LEAGUE_ID}/details`, MINUTE);
+const getGame = () => cached<RawGame>("/game", 30 * SEC);
+const getFixtures = (gw: number) => cached<RawNextFixture[]>(`/event/${gw}/fixtures`, 10 * MINUTE);
+/** הניקוד של מחזור. now: המחזור שעכשיו משחקים בו, ולכן הוא משתנה כל הזמן. */
+const getLive = (gw: number, now: boolean) => cached<RawLive>(`/event/${gw}/live`, now ? 15 * SEC : HOUR);
 
 /** רשימת הבועטים. תוספת בלבד: אם FPL הרגיל לא עונה, האתר ממשיך בלעדיה ומנסים שוב אחרי חמש דקות. */
 let takers: { until: number; value: Promise<RawClassicElement[]> } | null = null;
 function getTakers(): Promise<RawClassicElement[]> {
   if (takers && Date.now() < takers.until) return takers.value;
   const mine = {
-    until: Date.now() + 30 * 60 * SEC,
+    until: Date.now() + 30 * MINUTE,
     value: fetchJson<{ elements: RawClassicElement[] }>(FPL_CLASSIC, 5 * SEC)
       .then((b) => b.elements.filter((e) => e.penalties_order || e.corners_and_indirect_freekicks_order || e.direct_freekicks_order))
       .catch((err: unknown) => {
         console.error("[set-pieces]", err);
-        mine.until = Date.now() + 5 * 60 * SEC;
+        mine.until = Date.now() + 5 * MINUTE;
         return [];
       }),
   };
@@ -40,29 +46,29 @@ function getTakers(): Promise<RawClassicElement[]> {
 async function getRecent(gw: number): Promise<RecentRound[]> {
   const past = Array.from({ length: RECENT_ROUNDS }, (_, i) => gw - RECENT_ROUNDS + i).filter((n) => n >= 1);
   const rounds = await Promise.all(past.map((n) =>
-    cached<RecentRound>(`recent:${n}`, 60 * 60 * SEC, async () => roundOf(n, await fetchJson<RawLive>(`/event/${n}/live`)))
+    cached<RecentRound>(`recent:${n}`, HOUR, async () => roundOf(n, await fetchJson<RawLive>(`/event/${n}/live`)))
       .catch((err: unknown) => { console.error("[recent]", err); return null; })));
   return rounds.filter((r) => r !== null);
 }
 
 async function loadBundle(): Promise<RawBundle> {
   const [game, bootstrap, league, ownership, tx, setPieces] = await Promise.all([
-    cached<RawGame>("/game", 30 * SEC),
+    getGame(),
     getBootstrap(),
     getLeague(),
     getOwnership(),
-    cached<{ transactions: RawTransaction[] }>(`/draft/league/${LEAGUE_ID}/transactions`, 60 * SEC),
+    cached<{ transactions: RawTransaction[] }>(`/draft/league/${LEAGUE_ID}/transactions`, MINUTE),
     getTakers(),
   ]);
-  const gw = game.current_event ?? game.next_event ?? 1;
+  const gw = shownGw(game);
   const entryIds = league.league_entries.flatMap((e) => (e.entry_id === null ? [] : [e.entry_id]));
   const [live, recent, picks] = await Promise.all([
-    cached<RawLive>(`/event/${gw}/live`, 15 * SEC),
+    getLive(gw, true),
     getRecent(gw),
     Promise.all(
       entryIds.map(async (id) => {
         // לפני הנעילה ההרכבים עוד לא ציבוריים, ואז פשוט אין סגל להציג.
-        const p = await cached<RawPicks>(`/entry/${id}/event/${gw}`, 5 * 60 * SEC).catch(() => ({ picks: [] }));
+        const p = await cached<RawPicks>(`/entry/${id}/event/${gw}`, 5 * MINUTE).catch(() => ({ picks: [] }));
         return [id, p] as const;
       }),
     ),
@@ -85,6 +91,11 @@ async function loadBundle(): Promise<RawBundle> {
 
 const bundle = async () => (DEMO ? demoBundle() : loadBundle());
 const stateOf = (raw: RawBundle, extra: number[]) => compose(raw, { entryId: ENTRY_ID, now: new Date().toISOString(), demo: DEMO, extra });
+/** פרטי השחקנים שמופיעים בתשובה, לפי הסדר */
+function playersOf(raw: RawBundle, ids: number[]): PlayerLive[] {
+  const { players } = stateOf(raw, ids);
+  return ids.flatMap((id) => players[id] ?? []);
+}
 
 /** extra: שחקנים שצריך להוסיף גם אם הם לא בליגה, למשל כאלה שבמעקב */
 export const getLiveState = async (extra: number[] = []): Promise<LiveState> => stateOf(await bundle(), extra);
@@ -92,7 +103,7 @@ export const getLiveState = async (extra: number[] = []): Promise<LiveState> => 
 /** כל שחקני הליגה האנגלית, לחיפוש. בלי מי שעזב. */
 export async function getAllPlayers(): Promise<PlayerLive[]> {
   const raw = await bundle();
-  return Object.values(stateOf(raw, raw.bootstrap.elements.filter((e) => e.status !== "u").map((e) => e.id)).players);
+  return Object.values(stateOf(raw, raw.bootstrap.elements.filter((e) => !hasLeft(e)).map((e) => e.id)).players);
 }
 
 /** המלצות ועדכונים, יחד עם פרטי השחקנים שמופיעים בהם */
@@ -108,19 +119,16 @@ export async function getMarket(transfers?: LiveTransfer[]): Promise<{ market: M
     ...Object.values(market.transferIds),
     ...market.setPieces.flatMap((t) => [...t.penalties, ...t.corners, ...t.freeKicks]),
   ])];
-  const { players } = stateOf(raw, ids);
-  return { market, players: ids.flatMap((id) => players[id] ?? []) };
+  return { market, players: playersOf(raw, ids) };
 }
 
 /** ההכנה למחזור אחד. שלושת הקרובים כבר בשוק, ולרחוקים יותר מביאים את המשחקים. */
 export async function getPlan(gw: number, transfers?: LiveTransfer[]): Promise<{ plan: RoundPicks; players: PlayerLive[] }> {
   const raw = await bundle();
   const known = raw.bootstrap.fixtures ?? {};
-  const list = known[gw] ?? (DEMO ? [] : await cached<RawNextFixture[]>(`/event/${gw}/fixtures`, 10 * 60 * SEC));
+  const list = known[gw] ?? (DEMO ? [] : await getFixtures(gw));
   const plan = buildMarket({ ...raw, bootstrap: { ...raw.bootstrap, fixtures: { ...known, [gw]: list } } }, ENTRY_ID, transfers, gw).byRound[0]!;
-  const ids = plan.free.map((r) => r.id);
-  const { players } = stateOf(raw, ids);
-  return { plan, players: ids.flatMap((id) => players[id] ?? []) };
+  return { plan, players: playersOf(raw, plan.free.map((r) => r.id)) };
 }
 
 /** מה קרה בכל משחק במחזור: שערים, בישולים, כרטיסים וחילופים, עם פרטי השחקנים. וההרכבים, בלי פרטים, כי הם נטענים רק כשפותחים הרכב. */
@@ -128,8 +136,7 @@ export async function getTimelines(): Promise<{ timelines: Timelines; lineups: L
   const raw = await bundle();
   const { timelines, lineups, stats } = DEMO ? { timelines: demoTimelines(raw), lineups: demoLineups(raw), stats: demoStats(raw) } : await loadMatches(raw);
   const ids = [...new Set(Object.values(timelines).flat().flatMap((e) => [e.who.id, e.other?.id ?? null]))].filter((id) => id !== null);
-  const { players } = stateOf(raw, ids);
-  return { timelines, lineups, stats, players: ids.flatMap((id) => players[id] ?? []) };
+  return { timelines, lineups, stats, players: playersOf(raw, ids) };
 }
 
 /** המשחקים של מחזור עתידי. בהדגמה יש רק את שלושת המחזורים הקרובים. */
@@ -138,7 +145,7 @@ export async function getRound(gw: number): Promise<Round> {
     const { bootstrap, league } = demoBundle();
     return buildRound(gw, bootstrap.fixtures?.[gw] ?? [], bootstrap, league, ENTRY_ID);
   }
-  const [list, bootstrap, league] = await Promise.all([cached<RawNextFixture[]>(`/event/${gw}/fixtures`, 10 * 60 * SEC), getBootstrap(), getLeague()]);
+  const [list, bootstrap, league] = await Promise.all([getFixtures(gw), getBootstrap(), getLeague()]);
   return buildRound(gw, list, bootstrap, league, ENTRY_ID);
 }
 
@@ -146,15 +153,16 @@ export async function getRound(gw: number): Promise<Round> {
 export async function getRecap(gw: number): Promise<{ recap: Recap; players: PlayerLive[] }> {
   const raw = await bundle();
   const past = gw !== raw.game.current_event;
-  const live = !past ? raw.live : DEMO ? { elements: {}, fixtures: [] } : await cached<RawLive>(`/event/${gw}/live`, 60 * 60 * SEC);
+  const live = !past ? raw.live : DEMO ? { elements: {}, fixtures: [] } : await getLive(gw, false);
   const { shots, missing } = DEMO
     ? { shots: Object.fromEntries(Object.values(demoStats(raw)).flatMap((m) => m.shooters.flatMap((s) => (s.who.id === null ? [] : [[s.who.id, { shots: s.shots, onTarget: s.onTarget, created: 0 }]])))), missing: 0 }
     : await loadShots(live, raw.bootstrap);
   const rows = recapRows(live, shots);
-  const gone = new Set(raw.bootstrap.elements.filter((e) => e.status === "u").map((e) => e.id));
-  const ids = rows.map((r) => r.id).filter((id) => gone.has(id));
-  const { players } = stateOf(raw, ids);
-  return { recap: { gw, over: live.fixtures.length > 0 && live.fixtures.every((f) => f.finished || f.finished_provisional), missing, rows }, players: ids.flatMap((id) => players[id] ?? []) };
+  const gone = new Set(raw.bootstrap.elements.filter(hasLeft).map((e) => e.id));
+  return {
+    recap: { gw, over: live.fixtures.length > 0 && live.fixtures.every(isOver), missing, rows },
+    players: playersOf(raw, rows.map((r) => r.id).filter((id) => gone.has(id))),
+  };
 }
 
 /** המספרים של כל השחקנים והסגלים מתחילת העונה */
@@ -165,12 +173,11 @@ const SPOT_ROUNDS = 6;
 export async function getSpots(): Promise<Spots> {
   const starts = new Map<number, Start[]>(Object.entries(PAST_STARTS).map(([id, list]) => [Number(id), [...list]]));
   if (!DEMO) {
-    const [game, bootstrap] = await Promise.all([cached<RawGame>("/game", 30 * SEC), getBootstrap()]);
+    const [game, bootstrap] = await Promise.all([getGame(), getBootstrap()]);
     const gw = game.current_event ?? 0;
     const from = Math.max(SPOTS_UNTIL + 1, gw - SPOT_ROUNDS + 1);
     await Promise.all(Array.from({ length: Math.max(0, gw - from + 1) }, (_, i) => from + i).map(async (n) => {
-      const list = await cached(`spots:${n}`, n === gw ? 5 * 60 * SEC : 6 * 60 * 60 * SEC, async () =>
-        loadSpots(await cached<RawLive>(`/event/${n}/live`, n === gw ? 15 * SEC : 60 * 60 * SEC), bootstrap))
+      const list = await cached(`spots:${n}`, n === gw ? 5 * MINUTE : 6 * HOUR, async () => loadSpots(await getLive(n, n === gw), bootstrap))
         .catch((err: unknown) => { console.error("[spots]", err); return []; });
       for (const [id, spot] of list) starts.set(id, [...(starts.get(id) ?? []), [n, spot]]);
     }));
@@ -180,7 +187,7 @@ export async function getSpots(): Promise<Spots> {
 
 /** כל המשחקים של שחקן העונה, ומה נשאר לו. בהדגמה יש היסטוריה רק לשחקן אחד. */
 export async function getDetails(id: number): Promise<PlayerDetails> {
-  const [raw, { bootstrap }] = await Promise.all([DEMO ? demoHistory(id) : cached<RawHistory>(`/element-summary/${id}`, 5 * 60 * SEC), getNameIndex()]);
+  const [raw, { bootstrap }] = await Promise.all([DEMO ? demoHistory(id) : cached<RawHistory>(`/element-summary/${id}`, 5 * MINUTE), getNameIndex()]);
   return { games: readHistory(raw), schedule: readSchedule(raw, bootstrap) };
 }
 

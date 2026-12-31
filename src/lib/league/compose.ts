@@ -1,7 +1,10 @@
+import { sumOf } from "@/lib/math";
 import type { Duel, Fixture, LiveState, MatchEvent, Move, RawBundle, Side } from "@/lib/types";
 import { effectiveXI, projectSubs } from "./autosub";
+import { duelPlayers } from "./duel";
 import { movedAt } from "./moves";
 import { phaseOf, playerBook } from "./player-book";
+import { rivalIn, shownGw, SIDES } from "./raw";
 import { upcomingByTeam } from "./strength";
 import { buildTable } from "./table";
 
@@ -18,7 +21,7 @@ const EVENT_KINDS: Record<string, MatchEvent["kind"]> = {
 /** מרכיב מכל התשובות הגולמיות מצב אחד שהמסך יכול להציג. פונקציה טהורה, בלי רשת. */
 export function compose(raw: RawBundle, opts: { entryId: number; now: string; demo?: boolean; extra?: number[] }): LiveState {
   const { bootstrap, league, live, ownership, picks } = raw;
-  const gw = raw.game.current_event ?? raw.game.next_event ?? 1;
+  const gw = shownGw(raw.game);
 
   const { player, short, minutes, teams, own, elements } = playerBook(raw);
 
@@ -33,7 +36,7 @@ export function compose(raw: RawBundle, opts: { entryId: number; now: string; de
     const entryId = e?.entry_id ?? 0;
     const slots = projectSubs(picks[entryId] ?? { picks: [] }, player);
     const xi = effectiveXI(slots);
-    const sum = (ids: { id: number }[]) => ids.reduce((n, s) => n + player(s.id).points, 0);
+    const sum = (ids: { id: number }[]) => sumOf(ids, (s) => player(s.id).points);
     return {
       leagueEntryId,
       entryId,
@@ -66,7 +69,7 @@ export function compose(raw: RawBundle, opts: { entryId: number; now: string; de
       for (const st of f.stats ?? []) {
         const kind = EVENT_KINDS[st.s];
         if (!kind) continue;
-        for (const side of ["h", "a"] as const) {
+        for (const side of SIDES) {
           for (const x of st[side]) {
             events.push({ kind, playerId: x.element, name: player(x.element).name, count: x.value, side });
           }
@@ -124,20 +127,16 @@ export function compose(raw: RawBundle, opts: { entryId: number; now: string; de
   const nextId = raw.game.next_event;
   const nextEvent = nextId ? bootstrap.events.data.find((e) => e.id === nextId) : undefined;
   const mine = league.league_entries.find((e) => e.entry_id === opts.entryId);
-  const nextMatch = mine && nextId
-    ? league.matches.find((m) => m.event === nextId && (m.league_entry_1 === mine.id || m.league_entry_2 === mine.id))
-    : undefined;
+  const rivalId = rivalIn(league, nextId, mine?.id);
 
   const shown = new Set<number>([
     ...ownedIds,
     ...freeAgents,
     ...moves.flatMap((m) => [m.inId, m.outId]),
     ...(opts.extra ?? []).filter((id) => elements.has(id)),
-    ...duels.flatMap((d) => [...d.a.slots, ...d.b.slots].map((s) => s.id)),
+    ...duels.flatMap(duelPlayers),
     ...fixtures.flatMap((f) => f.events.map((e) => e.playerId)),
   ]);
-
-  const rivalId = nextMatch && mine ? (nextMatch.league_entry_1 === mine.id ? nextMatch.league_entry_2 : nextMatch.league_entry_1) : null;
 
   return {
     demo: opts.demo ?? false,

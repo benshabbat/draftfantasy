@@ -1,7 +1,9 @@
 /** מהטקסט של ESPN לאירועים בעברית: מתי, איך, מי בישל ומי יצא. פונקציות טהורות. */
 import { RULES } from "@/lib/league/rules";
 import { fold } from "@/lib/text";
+import { MINUTE } from "@/lib/time";
 import type { PlayerLive, Pos, RawElement, RawFixture, TimelineEvent, TimelineKind, TimelineWho, VarCall } from "@/lib/types";
+import type { EspnId } from "./espn-teams";
 
 export interface RawKeyEvent {
   id: string;
@@ -58,7 +60,7 @@ const kindOf = (type: string, text: string): TimelineKind | null =>
 
 export const isGoal = (k: TimelineKind) => k === "goal" || k === "penalty" || k === "own";
 
-export function readTimeline(events: RawKeyEvent[], f: Pick<RawFixture, "team_h" | "team_a" | "kickoff_time">, elements: RawElement[], espnId: (team: number) => number | undefined): TimelineEvent[] {
+export function readTimeline(events: RawKeyEvent[], f: Pick<RawFixture, "team_h" | "team_a" | "kickoff_time">, elements: RawElement[], espnId: EspnId): TimelineEvent[] {
   const squads = { h: elements.filter((e) => e.team === f.team_h), a: elements.filter((e) => e.team === f.team_a) };
   const score: [number, number] = [0, 0];
   return events.flatMap((e): TimelineEvent[] => {
@@ -75,7 +77,7 @@ export function readTimeline(events: RawKeyEvent[], f: Pick<RawFixture, "team_h"
     const min = e.clock.value / 60;
     return [{
       id: e.id, kind, side, minute: e.clock.displayValue.replaceAll("'", ""),
-      at: e.wallclock ?? new Date(Date.parse(f.kickoff_time) + (min + (min > 45 ? 16 : 0)) * 60_000).toISOString(),
+      at: e.wallclock ?? new Date(Date.parse(f.kickoff_time) + (min + (min > 45 ? 16 : 0)) * MINUTE).toISOString(),
       who: who(names[0], kind === "own" ? opposite : side),
       other: keeper ? who(keeper, opposite) : names[1] ? who(names[1], kind === "penGiven" ? opposite : side) : null,
       how: goal && kind !== "own" ? howScored(e.text, e.type.type) : kind === "penGiven" ? [/handball/.test(e.text) && "בנגיעת יד", /VAR/.test(e.text) && "אחרי בדיקת VAR"].filter(Boolean).join(", ") || null : kind === "own" && /VAR/.test(e.text) ? "אושר אחרי VAR" : null,

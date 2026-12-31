@@ -1,6 +1,9 @@
+import { count } from "@/lib/format";
+import { meanOf, sumOf } from "@/lib/math";
 import type { PlayerGame, PointsLine, Pos, RawBootstrap, RawHistory, Upcoming } from "@/lib/types";
+import { shortNames } from "./raw";
 import { RULES } from "./rules";
-import { easeOf, teamStrength } from "./strength";
+import { teamStrength, upcoming } from "./strength";
 
 export const readHistory = (raw: RawHistory): PlayerGame[] =>
   raw.history.map((h) => {
@@ -14,15 +17,10 @@ export const readHistory = (raw: RawHistory): PlayerGame[] =>
     };
   });
 
-const sum = (games: PlayerGame[], pick: (g: PlayerGame) => number) => games.reduce((n, g) => n + pick(g), 0);
-const mean = (games: PlayerGame[]) => (games.length ? sum(games, (g) => g.points) / games.length : 0);
-
 export function readSchedule(raw: RawHistory, b: RawBootstrap): Upcoming[] {
   const strength = teamStrength(b);
-  const short = new Map(b.teams.map((t) => [t.id, t.short_name]));
-  return raw.fixtures.flatMap((f) => (f.event === null ? [] : [{
-    gw: f.event, opponent: short.get(f.opponent) ?? "?", home: f.is_home, kickoff: f.kickoff_time, ...easeOf(strength, f.opponent, f.is_home),
-  }]));
+  const short = shortNames(b);
+  return raw.fixtures.flatMap((f) => (f.event === null ? [] : [upcoming(strength, short, f.event, f.opponent, f.is_home, f.kickoff_time)]));
 }
 
 export type Result = "win" | "draw" | "loss";
@@ -37,20 +35,23 @@ export function resultOf(g: PlayerGame): Result | null {
 /** סיכום העונה. הממוצעים רק על משחקים שהוא שיחק בהם. */
 export function summarize(games: PlayerGame[], type: Pos) {
   const played = games.filter((g) => g.minutes > 0);
+  const sum = (pick: (g: PlayerGame) => number) => sumOf(played, pick);
+  const mean = (list: PlayerGame[]) => meanOf(list, (g) => g.points);
+  const minutes = sum((g) => g.minutes);
   return {
     played: played.length,
     starts: played.filter((g) => g.started).length,
-    minutes: sum(played, (g) => g.minutes),
-    goals: sum(played, (g) => g.goals),
-    assists: sum(played, (g) => g.assists),
-    cleanSheets: sum(played, (g) => g.cleanSheet),
-    bonus: sum(played, (g) => g.bonus),
-    saves: sum(played, (g) => g.saves),
-    xg: sum(played, (g) => g.xg),
-    xa: sum(played, (g) => g.xa),
+    minutes,
+    goals: sum((g) => g.goals),
+    assists: sum((g) => g.assists),
+    cleanSheets: sum((g) => g.cleanSheet),
+    bonus: sum((g) => g.bonus),
+    saves: sum((g) => g.saves),
+    xg: sum((g) => g.xg),
+    xa: sum((g) => g.xa),
     /** בכמה משחקים קיבל את הנקודות על פעולות הגנה */
     defHits: type === 1 ? 0 : played.filter((g) => g.defActions >= RULES.defActions[type]).length,
-    per90: played.length ? (sum(played, (g) => g.points) / Math.max(1, sum(played, (g) => g.minutes))) * 90 : 0,
+    per90: (sum((g) => g.points) / Math.max(1, minutes)) * 90,
     average: mean(played),
     last5: mean(played.slice(-5)),
     home: mean(played.filter((g) => g.home)),
@@ -82,8 +83,6 @@ export function pointsOf(g: Scored, type: Pos): PointsLine[] {
   ];
   return lines.filter(([, , points]) => points !== 0).map(([stat, value, points]) => ({ stat, value, points }));
 }
-
-const count = (n: number, one: string, many: string) => (n === 1 ? one : `${n} ${many}`);
 
 /** טקסט באנגלית ומספרים בתוך משפט בעברית, בלי שיתהפכו או יישברו */
 const ltr = (s: string) => `\u2066${s.replaceAll(" ", "\u00a0")}\u2069`;

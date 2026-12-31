@@ -64,12 +64,12 @@ describe("למה ההרכב הזה", () => {
   });
   const e = (x: Partial<RawElement>) => ({ ...demoBundle(0).bootstrap.elements[0]!, status: "a", news: "", form: "5.0", element_type: 4, ...x });
   const game = (easeAtk: number): Upcoming => ({ gw: 19, opponent: "HUL", home: true, kickoff: null, easeDef: 0, easeAtk });
-  const facts = { ease: (u: Upcoming) => u.easeAtk, blocked: () => false, average: 4.5, recent: null, duties: [], moving: false };
+  const facts = { parent: null, average: 4.5, recent: null, duties: [], moving: false };
   it("סיבות לפי מה שנכנס לחישוב", () => {
     expect(reasonsFor({ ...facts, e: e({}), games: [game(0.4)], duties: [{ kind: "penalties", order: 1, acting: true }] })).toEqual([
       { text: "משחק נוח בבית מול HUL", tone: "pro" }, { text: "כושר 5.0", tone: "pro" }, { text: "4.5 נק' למחזור העונה", tone: "pro" }, { text: "בועט פנדלים", tone: "pro" }]);
     expect(reasonsFor({ ...facts, e: e({ status: "i", news: "Knee injury - Unknown return date", form: "1.0" }), games: [], average: 1 }).map((r) => r.tone)).toEqual(["con", "con", "con", "con"]);
-    expect(reasonsFor({ ...facts, e: e({}), games: [game(0)], blocked: () => true })[0]).toMatchObject({ tone: "con" });
+    expect(reasonsFor({ ...facts, e: e({}), games: [game(0)], parent: "HUL" })[0]).toEqual({ text: "מושאל מ-HUL, אז לא משחק נגדה", tone: "con" });
   });
   it("לכל שחקן בסגל שלי יש סיבות", () => {
     const m = buildMarket(demoBundle(0), 716077);

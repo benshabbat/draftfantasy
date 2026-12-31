@@ -1,7 +1,6 @@
 import "server-only";
 import { FPL_API } from "@/lib/config";
-
-export const SEC = 1000;
+import { SEC } from "@/lib/time";
 
 /* מטמון קטן בזיכרון: כמה טאבים פתוחים לא יכפילו את הבקשות, ובקשות מקבילות מתאחדות לאחת. */
 const cache = new Map<string, { at: number; value: Promise<unknown> }>();
@@ -17,12 +16,16 @@ export function cached<T>(path: string, ttl: number, load = () => fetchJson<T>(p
   return value;
 }
 
-export async function fetchJson<T>(path: string, timeout = 10 * SEC): Promise<T> {
-  const res = await fetch(path.startsWith("https:") ? path : FPL_API + path, {
+/** כל בקשה לאתר אחר עוברת כאן. תשובה שגויה או איטית מדי זורקת שגיאה. */
+export async function get(url: string, timeout = 10 * SEC, accept = "application/json"): Promise<Response> {
+  const res = await fetch(url, {
     cache: "no-store",
-    headers: { accept: "application/json", "user-agent": "draftfantasy (personal league dashboard)" },
+    headers: { accept, "user-agent": "draftfantasy (personal league dashboard)" },
     signal: AbortSignal.timeout(timeout),
   });
-  if (!res.ok) throw new Error(`${res.status} ${path}`);
-  return (await res.json()) as T;
+  if (!res.ok) throw new Error(`${res.status} ${url}`);
+  return res;
 }
+
+export const fetchJson = async <T>(path: string, timeout?: number): Promise<T> =>
+  (await get(path.startsWith("https:") ? path : FPL_API + path, timeout)).json();

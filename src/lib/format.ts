@@ -1,3 +1,6 @@
+import type { Pos } from "@/lib/types";
+import { MINUTE } from "./time";
+
 const TZ = "Asia/Jerusalem";
 const time = new Intl.DateTimeFormat("he-IL", { hour: "2-digit", minute: "2-digit", timeZone: TZ });
 const clock = new Intl.DateTimeFormat("he-IL", { hour: "2-digit", minute: "2-digit", second: "2-digit", timeZone: TZ });
@@ -7,30 +10,44 @@ const key = new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit"
 export const fmtTime = (iso: string) => time.format(new Date(iso));
 export const fmtClock = (iso: string) => clock.format(new Date(iso));
 export const fmtDay = (iso: string) => day.format(new Date(iso));
+/** יום ושעה */
+export const fmtWhen = (iso: string) => `${fmtDay(iso)}, ${fmtTime(iso)}`;
 export const dayKey = (iso: string) => key.format(new Date(iso));
 
+/** מספר עם שם העצם: "שער אחד" לאחד, "3 שערים" לכל השאר */
+export const count = (n: number, one: string, many: string) => (n === 1 ? one : `${n} ${many}`);
+/** בעברית גם לשניים יש צורה משלהם */
+const hours = (n: number) => (n === 2 ? "שעתיים" : count(n, "שעה", "שעות"));
+const days = (n: number) => (n === 2 ? "יומיים" : count(n, "יום", "ימים"));
+
 export function fmtAgo(iso: string, now = Date.now()): string {
-  const m = Math.max(0, Math.round((now - Date.parse(iso)) / 60_000));
+  const m = Math.max(0, Math.round((now - Date.parse(iso)) / MINUTE));
   if (m < 1) return "עכשיו";
-  if (m < 60) return m === 1 ? "לפני דקה" : `לפני ${m} דקות`;
+  if (m < 60) return `לפני ${count(m, "דקה", "דקות")}`;
   const h = Math.round(m / 60);
-  if (h < 24) return h === 1 ? "לפני שעה" : h === 2 ? "לפני שעתיים" : `לפני ${h} שעות`;
+  if (h < 24) return `לפני ${hours(h)}`;
   const d = Math.round(h / 24);
-  return d === 1 ? "אתמול" : d === 2 ? "לפני יומיים" : `לפני ${d} ימים`;
+  return d === 1 ? "אתמול" : `לפני ${days(d)}`;
 }
 
 /** כמה זמן נשאר, או null כשהמועד עבר */
 export function fmtIn(iso: string, now = Date.now()): string | null {
-  const m = Math.floor((Date.parse(iso) - now) / 60_000);
+  const m = Math.floor((Date.parse(iso) - now) / MINUTE);
   if (!(m >= 0)) return null;
-  if (m < 60) return m <= 1 ? "עוד דקה" : `עוד ${m} דקות`;
+  if (m < 60) return `עוד ${count(Math.max(1, m), "דקה", "דקות")}`;
   const h = Math.floor(m / 60);
-  if (h < 48) return h === 1 ? "עוד שעה" : h === 2 ? "עוד שעתיים" : `עוד ${h} שעות`;
-  const d = Math.floor(h / 24);
-  return d === 2 ? "עוד יומיים" : `עוד ${d} ימים`;
+  return `עוד ${h < 48 ? hours(h) : days(Math.floor(h / 24))}`;
 }
 
+/** העמדות לפי הסדר על המגרש, והשמות ביחיד ובשורה */
+export const LINES: readonly Pos[] = [1, 2, 3, 4];
 export const POS_NAME = { 1: "שוער", 2: "מגן", 3: "קשר", 4: "חלוץ" } as const;
+export const LINE_NAME = { 1: "שוערים", 2: "הגנה", 3: "קישור", 4: "התקפה" } as const;
+
+export const venue = (home: boolean) => (home ? "בית" : "חוץ");
+export const venueAt = (home: boolean) => (home ? "בבית" : "בחוץ");
+/** כמה משחק נוח לשחקן */
+export const EASE_NAME = { easy: "נוח", mid: "בינוני", hard: "קשה" } as const;
 
 export const XI_NAME = { start: "פותח", bench: "בספסל", out: "לא בסגל" } as const;
 

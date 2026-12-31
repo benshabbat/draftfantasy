@@ -1,12 +1,11 @@
 import type { RawBootstrap, RawLeague, RawNextFixture, Round } from "@/lib/types";
+import { rivalIn } from "./raw";
 
 /** מחזור עתידי: המשחקים לפי הסדר, המועדים, ומי היריב שלי בו */
 export function buildRound(gw: number, list: RawNextFixture[], bootstrap: RawBootstrap, league: RawLeague, entryId: number): Round {
   const teams = new Map(bootstrap.teams.map((t) => [t.id, t]));
   const event = bootstrap.events.data.find((e) => e.id === gw);
-  const me = league.league_entries.find((e) => e.entry_id === entryId)?.id;
-  const match = league.matches.find((m) => m.event === gw && (m.league_entry_1 === me || m.league_entry_2 === me));
-  const rival = match && (match.league_entry_1 === me ? match.league_entry_2 : match.league_entry_1);
+  const rival = rivalIn(league, gw, league.league_entries.find((e) => e.entry_id === entryId)?.id);
   return {
     gw,
     waivers: event?.waivers_time ?? null,

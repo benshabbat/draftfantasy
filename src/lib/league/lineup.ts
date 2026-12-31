@@ -1,3 +1,4 @@
+import { shareOf, sumOf } from "@/lib/math";
 import type { Pos, Rated } from "@/lib/types";
 import { validShape } from "./autosub";
 
@@ -9,13 +10,15 @@ export interface Lineup {
   keeper: Rated | null;
 }
 
-const byScore = (a: Rated, b: Rated) => b.score - a.score;
+export const byScore = (a: Pick<Rated, "score">, b: Pick<Rated, "score">) => b.score - a.score;
+/** מי שהכי שווה בהרכב */
+export const threats = (xi: Rated[], n = 3) => xi.toSorted(byScore).slice(0, n);
 const SHAPES = [3, 4, 5].flatMap((d) => [2, 3, 4, 5].flatMap((m) => { const f = 10 - d - m; return f >= 1 && f <= 3 ? [[d, m, f] as const] : []; }));
-export const total = (list: Rated[]) => list.reduce((n, p) => n + p.score, 0);
+export const total = (list: Rated[]) => sumOf(list, (p) => p.score);
 
 /** מי עדיף על הנייר. קרוב מדי: צמוד. */
 export function edge(mine: number, rival: number): "אתה עדיף" | "היריב עדיף" | "זה צמוד" {
-  const share = mine / Math.max(1e-9, mine + rival);
+  const share = shareOf(mine, rival);
   return share >= 0.525 ? "אתה עדיף" : share <= 0.475 ? "היריב עדיף" : "זה צמוד";
 }
 

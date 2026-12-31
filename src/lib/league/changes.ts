@@ -1,6 +1,7 @@
 import { STATUS_NAME } from "@/lib/format";
 import { canPlay, readAvailability } from "@/lib/player/availability";
 import type { LiveState, PlayerLive } from "@/lib/types";
+import { myRivalId } from "./duel";
 import { toneOf, type Tone } from "./ownership";
 
 export interface Change {
@@ -25,7 +26,7 @@ export const changeTitle = (c: Change) => `${c.label}: ${c.name}`;
 /** מה השתנה בין שני עדכונים: אירועים במשחק, כשירות, ומי לקח או שחרר שחקן. */
 export function diff(prev: LiveState, next: LiveState): Change[] {
   if (prev.gw !== next.gw) return [];
-  const rival = next.duels.find((d) => d.a.isMe)?.b.entryId;
+  const rival = myRivalId(next);
   const holder = (ownerId: number | null) => {
     const o = ownerId === null ? null : next.managers[ownerId];
     return o ? (o.isMe ? "שלך" : `של \u2068${o.manager}\u2069`) : "פנוי";

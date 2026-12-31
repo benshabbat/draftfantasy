@@ -1,3 +1,4 @@
+import { count } from "@/lib/format";
 import type { PlayerLive } from "@/lib/types";
 import { RULES } from "./rules";
 
@@ -21,7 +22,7 @@ export function pendingFor(p: PlayerLive): Pending[] {
   }
   const need = RULES.defActions[p.type] - p.defActions;
   if (p.onPitch && need > 0 && need <= 5) {
-    out.push({ kind: "defence", points: RULES.defPoints, text: need === 1 ? "בעוד פעולת הגנה אחת" : `בעוד ${need} פעולות הגנה` });
+    out.push({ kind: "defence", points: RULES.defPoints, text: `בעוד ${count(need, "פעולת הגנה אחת", "פעולות הגנה")}` });
   }
   // מי שהוחלף אחרי דקה 60 שומר על השער הנקי גם אם הקבוצה תספוג אחר כך
   if (p.onPitch && p.cleanSheet > 0 && sheet > 0) {

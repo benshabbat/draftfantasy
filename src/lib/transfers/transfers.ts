@@ -1,5 +1,7 @@
 import { fold } from "@/lib/text";
+import { DAY, newestFirst } from "@/lib/time";
 import type { NewsItem, Source, Stage, Transfer } from "@/lib/types";
+import { readStage } from "./headlines";
 import { LOANS, TRANSFERS } from "./january";
 
 export const STAGE_NAME: Record<Stage, string> = {
@@ -43,16 +45,15 @@ export function transferFor(p: Named): Transfer | undefined {
 
 /* ---------- כותרות חיות ---------- */
 
-const FRESH_MS = 3 * 24 * 3600_000;
+const FRESH = 3 * DAY;
 const HOT = 3;
-const recent = (items: NewsItem[], now: number) => items.filter((i) => i.at !== null && now - Date.parse(i.at) < FRESH_MS);
+/** מה שנכתב בשלושת הימים האחרונים */
+export const recent = (items: NewsItem[], now: number) => items.filter((i) => i.at !== null && now - Date.parse(i.at) < FRESH);
 
 export type Signal = "closing" | "blocked" | null;
-const BLOCKED = /\b(rul(?:ed|es|ing) out|reject(?:s|ed)?|not for sale|not leaving|won.t (?:leave|sell|join)|(?:is|he.s|will be) staying|to stay|stays|turn(?:s|ed) down|blocked|collaps(?:e|ed)|off the table|not on the table|no deal)\b/i;
-const CLOSING = /\b(here we go|medical|completes?|completed|confirm(?:s|ed) (?:signing|deal|transfer)|officially|signs for|deal (?:done|agreed)|fully agreed|unveil(?:s|ed)?)\b/i;
-
-/** מה הכותרת רומזת. זה ניחוש לפי מילים, ולכן מוצג תמיד עם הכותרת עצמה. */
-export const readSignal = (title: string): Signal => (BLOCKED.test(title) ? "blocked" : CLOSING.test(title) ? "closing" : null);
+const SIGNAL: Partial<Record<Stage, Signal>> = { agreed: "closing", unlikely: "blocked", stays: "blocked" };
+/** מה הכותרת רומזת, לפי אותה קריאה שקובעת את השלב. זה ניחוש לפי מילים, ולכן מוצג תמיד עם הכותרת עצמה. */
+export const readSignal = (title: string): Signal => SIGNAL[readStage(title) ?? "interest"] ?? null;
 
 export interface Tracked { headlines: NewsItem[]; fresh: number; hot: boolean; signal: Signal }
 
@@ -78,5 +79,5 @@ export function trending(items: NewsItem[], tracked: Set<number>, now: number, m
       else found.set(player.id, { player, count: 1, latest: item });
     }
   }
-  return [...found.values()].filter((t) => t.count >= min).sort((a, b) => b.count - a.count || (b.latest.at ?? "").localeCompare(a.latest.at ?? ""));
+  return [...found.values()].filter((t) => t.count >= min).sort((a, b) => b.count - a.count || newestFirst(a.latest, b.latest));
 }

@@ -1,9 +1,11 @@
+import { LINES } from "@/lib/format";
 import { canPlay, readAvailability } from "@/lib/player/availability";
-import { WINDOW } from "@/lib/transfers/january";
+import { DAY, newestFirst } from "@/lib/time";
+import { inWindow } from "@/lib/transfers/january";
 import type { LiveTransfer, Pos, RaceRow, RawBundle, RawElement, Update } from "@/lib/types";
 import { movedAt } from "./moves";
+import { hasLeft } from "./raw";
 
-const DAY = 24 * 3600_000;
 /** חילופים וחזרות לכשירות ישנים מזה כבר לא חדשות */
 const RECENT = 7 * DAY;
 const MAX = 80;
@@ -26,9 +28,9 @@ export function buildUpdates(raw: RawBundle, owner: Owners, transfers: Map<numbe
     const news = readAvailability(e.news);
     const at = e.news_added ?? null;
 
-    if (e.status === "u") {
+    if (hasLeft(e)) {
       // מי שעזב מעניין אם מישהו עוד מחזיק בו, או אם זה קרה בחלון הנוכחי
-      if (held || (at ?? "") >= WINDOW.opens.slice(0, 10)) out.push({ ...base, id: `left-${e.id}`, kind: "left", at, text: news.text });
+      if (held || inWindow(at)) out.push({ ...base, id: `left-${e.id}`, kind: "left", at, text: news.text });
       continue;
     }
     if (held && e.status !== "a") {
@@ -42,13 +44,13 @@ export function buildUpdates(raw: RawBundle, owner: Owners, transfers: Map<numbe
     if (t && t.stage !== "stays" && held) {
       out.push({ ...base, id: `transfer-${e.id}`, kind: "transfer", at: t.at, text: t.note, source: t.source });
     }
-    if ((e.added ?? "") >= WINDOW.opens.slice(0, 10)) out.push({ ...base, id: `new-${e.id}`, kind: "new", at: e.added ?? null, text: "נוסף עכשיו ל-FPL" });
+    if (inWindow(e.added)) out.push({ ...base, id: `new-${e.id}`, kind: "new", at: e.added ?? null, text: "נוסף עכשיו ל-FPL" });
   }
 
   for (const t of accepted.filter((x) => isRecent(x.at))) {
     out.push({ id: `claim-${t.id}`, kind: "claim", playerId: t.element_in, ownerId: t.entry, at: t.at, text: `נלקח במקום \u2068${nameOf.get(t.element_out) ?? "?"}\u2069` });
   }
-  return out.sort((a, b) => (b.at ?? "").localeCompare(a.at ?? "")).slice(0, MAX);
+  return out.sort(newestFirst).slice(0, MAX);
 }
 
 /** כמה כשירים צריך בכל עמדה כדי שיישאר גם מחליף */
@@ -66,7 +68,7 @@ export function buildRace(raw: RawBundle, owner: Owners): RaceRow[] {
         ...row,
         out: ids((e) => !canPlay(e.status)),
         doubt: ids((e) => e.status === "d"),
-        needs: ([1, 2, 3, 4] as Pos[]).filter((type) => {
+        needs: LINES.filter((type) => {
           const line = squad.filter((e) => e.element_type === type);
           const fit = line.filter((e) => canPlay(e.status)).length;
           return fit < line.length && fit < COMFORT[type];

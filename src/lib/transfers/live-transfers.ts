@@ -1,27 +1,25 @@
+import { sumOf } from "@/lib/math";
+import { hasLeft, namedIn } from "@/lib/league/raw";
+import { joinedClub } from "@/lib/player/availability";
 import { fold } from "@/lib/text";
+import { DAY, newestFirst } from "@/lib/time";
 import type { LiveTransfer, NewsItem, Outsider, Pos, RawBootstrap, RawElement, Stage, Transfer } from "@/lib/types";
-import { clubsIn, isPremier, readStage } from "./headlines";
-import { UPDATED, WINDOW, TRANSFERS } from "./january";
-import { sameName, track, transferFor } from "./transfers";
+import { clubsIn, isPremier, isSolo, readStage } from "./headlines";
+import { inWindow, UPDATED, TRANSFERS } from "./january";
+import { recent, sameName, track, transferFor } from "./transfers";
 
-const DAY = 24 * 3600_000;
-const FRESH = 3 * DAY;
 /** אחרי שבוע בלי מחקר ובלי אף כותרת, עניין כבר לא נחשב פעיל */
 const STALE = 7 * DAY;
-
-const time = (i: NewsItem) => (i.at ? Date.parse(i.at) : 0);
-/** כותרת על שחקן אחד בלבד. כשיש כמה, אי אפשר לדעת על מי מהם מדובר. */
-const isSolo = (i: NewsItem) => i.players.length + (i.names?.length ?? 0) <= 1;
 
 /** השלב שרוב הכותרות מסכימות עליו, ובשוויון האחרונה. פחות משתי כותרות לא מספיקות. */
 export function consensus(items: NewsItem[]): { stage: Stage; count: number } | null {
   const votes = new Map<Stage, number>();
-  for (const i of [...items].sort((a, b) => time(b) - time(a)).slice(0, 6)) {
+  for (const i of items.toSorted(newestFirst).slice(0, 6)) {
     const s = readStage(i.title);
     if (s) votes.set(s, (votes.get(s) ?? 0) + 1);
   }
   const [stage, count] = [...votes].sort((a, b) => b[1] - a[1])[0] ?? [];
-  const total = [...votes.values()].reduce((a, b) => a + b, 0);
+  const total = sumOf([...votes.values()], (n) => n);
   if (!stage || !count || total < 2) return null;
   // כל כותרת אומרת משהו אחר: בטוח רק שיש עניין, ורק אם אף אחת לא שוללת
   if (count < 2) return votes.has("unlikely") || votes.has("stays") ? null : { stage: "interest", count: total };
@@ -41,37 +39,37 @@ export function destination(items: NewsItem[], from: string, only: (team: string
   return team && n ? { team, votes: n } : null;
 }
 
-/** "Has joined AC Milan on loan for the rest of the season" */
-export const joined = (news: string) => /^has joined\s+(.+?)(?:\s+permanently|\s+on (?:a )?(?:\S+ )?loan|\s+until|\.|$)/i.exec(news)?.[1]?.trim() ?? null;
-const clubName = (text: string) => clubsIn(text)[0]?.team ?? text;
+/** לאן עבר מי ש-FPL כבר הודיע עליו, בשם שבו הקבוצה מופיעה ברשימה */
+function joined(news: string): string | null {
+  const club = joinedClub(news)?.club;
+  return club ? clubsIn(club)[0]?.team ?? club : null;
+}
 
 /**
  * הרשימה החיה: מה שנחקר, מתוקן לפי FPL והכותרות, ומי שנוסף לבד.
  * רק FPL קובע "רשמי". כותרות מגיעות לכל היותר ל"סוכם".
  */
 export function liveTransfers(items: NewsItem[], bootstrap: Pick<RawBootstrap, "elements" | "teams">, now: number): LiveTransfer[] {
-  const short = new Map(bootstrap.teams.map((t) => [t.id, t.short_name]));
-  const named = (e: RawElement) => ({ name: e.web_name, fullName: `${e.first_name} ${e.second_name}`, team: short.get(e.team) ?? "" });
-  const fresh = items.filter((i) => time(i) > now - FRESH);
+  const named = namedIn(bootstrap);
+  const fresh = recent(items, now);
   const known = new Map<string, RawElement>();
   for (const e of bootstrap.elements) { const t = transferFor(named(e)); if (t && !known.has(t.name)) known.set(t.name, e); }
 
   const out = TRANSFERS.map((t): LiveTransfer => {
     const e = known.get(t.name)
       // מי שהגיע מחוץ לליגה: FPL מוסיף אותו כשהוא חותם
-      ?? (t.dir === "in" ? bootstrap.elements.find((x) => x.status !== "u" && (x.added ?? "") >= UPDATED && sameName(t.find, named(x))) : undefined);
+      ?? (t.dir === "in" ? bootstrap.elements.find((x) => !hasLeft(x) && (x.added ?? "") >= UPDATED && sameName(t.find, named(x))) : undefined);
     const noted = t.checked ?? UPDATED;
     const base = { ...t, id: e?.id ?? null, auto: null, noted, at: noted };
     if (e) {
-      const team = short.get(e.team)!;
-      const left = e.status === "u" ? joined(e.news) : null;
-      const to = left ? clubName(left) : t.dir === "in" || team !== t.from ? team : null;
+      const { team } = named(e);
+      const to = (hasLeft(e) ? joined(e.news) : null) ?? (t.dir === "in" || team !== t.from ? team : null);
       if (to) return { ...base, stage: "official", to, auto: "fpl", at: e.news_added ?? e.added ?? base.at };
     }
     if (t.stage === "official") return base;
 
     const all = track(t, e?.id ?? null, fresh, now).headlines.filter(isSolo);
-    const since = all.filter((i) => time(i) > Date.parse(noted));
+    const since = all.filter((i) => i.at !== null && Date.parse(i.at) > Date.parse(noted));
     const said = consensus(since);
     const goal = destination(since, t.from, t.dir === "in" ? isPremier : undefined);
     const to = goal && goal.votes >= 2 ? goal.team : t.to;
@@ -85,8 +83,8 @@ export function liveTransfers(items: NewsItem[], bootstrap: Pick<RawBootstrap, "
   // מי שעזב את הליגה בחלון הזה, ומישהו שיחק איתו
   const have = new Set(out.flatMap((t) => t.id ?? []));
   for (const e of bootstrap.elements) {
-    const club = e.status === "u" && !have.has(e.id) && e.total_points > 0 && (e.news_added ?? "") >= WINDOW.opens.slice(0, 10) ? joined(e.news) : null;
-    if (club) { have.add(e.id); out.push(card({ id: e.id, name: named(e).fullName, from: named(e).team, to: clubName(club), stage: "official", auto: "fpl", at: e.news_added! })); }
+    const to = hasLeft(e) && !have.has(e.id) && e.total_points > 0 && inWindow(e.news_added) ? joined(e.news) : null;
+    if (to) { have.add(e.id); out.push(card({ id: e.id, name: named(e).fullName, from: named(e).team, to, stage: "official", auto: "fpl", at: e.news_added! })); }
   }
 
   // שחקנים מהכותרות שעוד לא ברשימה
@@ -104,7 +102,7 @@ export function liveTransfers(items: NewsItem[], bootstrap: Pick<RawBootstrap, "
     if (!said || said.stage === "stays" || said.stage === "unlikely") continue;
     const to = destination(list, person.from, person.out ? isPremier : undefined)?.team ?? null;
     if (person.out && !to) continue;
-    const last = [...list].sort((a, b) => time(b) - time(a))[0]!;
+    const last = list.toSorted(newestFirst)[0]!;
     out.push(card({ ...person, to, stage: said.stage, auto: "new", at: last.at!, type: person.out?.type, espn: person.out?.espn, count: list.length, source: { name: last.source, url: last.url } }));
   }
   return out;

@@ -1,12 +1,16 @@
 /** מהסגלים של ESPN להרכבים על המגרש: מי פותח, באיזה מערך, ומי על הספסל. פונקציות טהורות. */
+import { sumOf } from "@/lib/math";
 import type { LineupPlayer, LineupSide, MatchLineup, RawElement, RawFixture, TimelineEvent, XiRole } from "@/lib/types";
+import { ofTeam, type EspnId } from "./espn-teams";
 import { findPlayer } from "./timeline";
 
-export interface RawRoster {
-  team: { id: string };
-  formation?: string;
-  roster?: { starter?: boolean; jersey?: string; formationPlace?: string; athlete: { displayName: string }; position?: { abbreviation?: string }; stats?: { name: string; value: number }[] }[];
+export interface RawRosterPlayer {
+  starter?: boolean; jersey?: string; formationPlace?: string;
+  athlete: { displayName: string }; position?: { abbreviation?: string }; stats?: { name: string; value: number }[];
 }
+export interface RawRoster { team: { id: string }; formation?: string; roster?: RawRosterPlayer[] }
+/** התפקיד ברישום של ESPN, כמו CD-L */
+export const posOf = (p: RawRosterPlayer) => p.position?.abbreviation?.toUpperCase() ?? "";
 
 /** כמה גבוה התפקיד על המגרש, מהשוער לחלוץ */
 function depth(pos: string): number {
@@ -31,6 +35,7 @@ const PLACE_ACROSS: Record<number, number> = { 3: -2, 11: -1.5, 6: -1, 4: -0.5, 
 const side = (pos: string) => (/^L/.test(pos) ? -2 : /^R/.test(pos) ? 2 : /-L$/.test(pos) ? -1 : /-R$/.test(pos) ? 1 : 0);
 const across = (p: Placed) => side(p.pos) || (/^[DM]$/.test(p.pos) ? PLACE_ACROSS[p.place] ?? 0 : 0);
 interface Placed { pos: string; place: number }
+const total = (sizes: number[]) => sumOf(sizes, (n) => n);
 
 /** שורות המגרש, השוער ראשון. המערך קובע כמה בכל שורה, ובלי מערך תקין מחלקים להגנה, קישור והתקפה. */
 export function rowsOf<T extends Placed>(xi: T[], formation: string | undefined): T[][] {
@@ -43,20 +48,20 @@ export function rowsOf<T extends Placed>(xi: T[], formation: string | undefined)
   const [keeper, ...field] = sorted;
   if (!keeper) return [];
   const sizes = formation?.split("-").map(Number) ?? [];
-  const valid = sizes.length > 1 && sizes.every((n) => n > 0) && sizes.reduce((a, b) => a + b, 0) === field.length;
+  const valid = sizes.length > 1 && sizes.every((n) => n > 0) && total(sizes) === field.length;
   const rows = valid
-    ? sizes.map((n, i) => field.slice(sizes.slice(0, i).reduce((a, b) => a + b, 0)).slice(0, n))
+    ? sizes.map((n, i) => field.slice(total(sizes.slice(0, i))).slice(0, n))
     : [field.filter((p) => depth(p.pos) < 2), field.filter((p) => depth(p.pos) >= 2 && depth(p.pos) < 4.5), field.filter((p) => depth(p.pos) >= 4.5)];
   return [[keeper], ...rows.filter((r) => r.length).map((r) => r.sort((a, b) => across(a) - across(b)))];
 }
 
 /** null עד ששתי הקבוצות פרסמו 11 פותחים */
-export function readLineup(rosters: RawRoster[], f: Pick<RawFixture, "team_h" | "team_a">, elements: RawElement[], espnId: (team: number) => number | undefined): MatchLineup | null {
+export function readLineup(rosters: RawRoster[], f: Pick<RawFixture, "team_h" | "team_a">, elements: RawElement[], espnId: EspnId): MatchLineup | null {
   const side = (team: number): LineupSide | null => {
-    const raw = rosters.find((r) => Number(r.team.id) === espnId(team));
+    const raw = ofTeam(rosters, espnId, team);
     const squad = elements.filter((e) => e.team === team);
     const list = (raw?.roster ?? []).map((r) => ({
-      starter: r.starter === true, pos: r.position?.abbreviation?.toUpperCase() ?? "", place: Number(r.formationPlace),
+      starter: r.starter === true, pos: posOf(r), place: Number(r.formationPlace),
       player: { id: findPlayer(r.athlete.displayName, squad), name: r.athlete.displayName, shirt: r.jersey ?? "" } satisfies LineupPlayer,
     }));
     const xi = list.filter((p) => p.starter);

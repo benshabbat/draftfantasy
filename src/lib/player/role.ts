@@ -1,4 +1,6 @@
 /** האם הוא פותח קבוע. קודם לפי המשחקים האחרונים, כי סך העונה מטעה אחרי פציעה או מעבר. */
+import { isOver } from "@/lib/league/raw";
+import { sumOf } from "@/lib/math";
 import type { PlayerLive, RawBundle, RawElement, RawLive, RecentGame, RecentRound } from "@/lib/types";
 
 export const RECENT_ROUNDS = 5;
@@ -7,7 +9,7 @@ export const RECENT_ROUNDS = 5;
 export function roundOf(gw: number, live: RawLive): RecentRound {
   return {
     gw,
-    teams: live.fixtures.filter((f) => f.finished || f.finished_provisional).flatMap((f) => [f.team_h, f.team_a]),
+    teams: live.fixtures.filter(isOver).flatMap((f) => [f.team_h, f.team_a]),
     players: Object.fromEntries(Object.entries(live.elements).map(([id, { stats }]) => [id, [stats.minutes ?? 0, stats.starts ?? 0]])),
   };
 }
@@ -47,4 +49,4 @@ export function roleOf(p: Pick<PlayerLive, "recent">): Role | null {
 }
 
 /** חלק הדקות שהוא משחק עכשיו, 0 עד 1 */
-export const recentShare = (games: RecentGame[]) => Math.min(1, games.reduce((n, g) => n + g.minutes, 0) / (games.length * 90));
+export const recentShare = (games: RecentGame[]) => Math.min(1, sumOf(games, (g) => g.minutes) / (games.length * 90));

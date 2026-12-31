@@ -1,3 +1,5 @@
+import { hasLeft } from "@/lib/league/raw";
+import { sumOf } from "@/lib/math";
 import type { Duty, DutyKind, RawBundle, SetPieceTeam } from "@/lib/types";
 import { canPlay } from "./availability";
 
@@ -8,7 +10,7 @@ export const DUTY_NAME: Record<DutyKind, string> = { penalties: "פנדלים", 
 export function setPieceTeams(raw: RawBundle): (SetPieceTeam & { acting: Record<DutyKind, number | null> })[] {
   const orders = raw.setPieces ?? {};
   return raw.bootstrap.teams.map((t) => {
-    const squad = raw.bootstrap.elements.filter((e) => e.team === t.id && e.status !== "u" && orders[e.id]);
+    const squad = raw.bootstrap.elements.filter((e) => e.team === t.id && !hasLeft(e) && orders[e.id]);
     const queue = (kind: DutyKind) =>
       squad.filter((e) => orders[e.id]![kind]).sort((a, b) => orders[a.id]![kind]! - orders[b.id]![kind]!);
     const [penalties, corners, freeKicks] = [queue("penalties"), queue("corners"), queue("freeKicks")];
@@ -34,6 +36,7 @@ export function dutiesByPlayer(raw: RawBundle): Map<number, Duty[]> {
 
 const WORTH: Record<DutyKind, number> = { penalties: 0.5, corners: 0.25, freeKicks: 0.2 };
 
+/** בועט עכשיו, או השני בתור. מי שאחריהם כמעט לא מגיע לבעוט. */
+export const isTaker = (d: Duty) => d.acting || d.order <= 2;
 /** תוספת לציון השוק. הבועט בפועל מקבל הכול, הבא אחריו מעט. */
-export const dutyValue = (duties: Duty[]) =>
-  duties.reduce((n, d) => n + WORTH[d.kind] * (d.acting ? 1 : d.order <= 2 ? 0.35 : 0), 0);
+export const dutyValue = (duties: Duty[]) => sumOf(duties, (d) => WORTH[d.kind] * (d.acting ? 1 : isTaker(d) ? 0.35 : 0));

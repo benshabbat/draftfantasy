@@ -1,4 +1,6 @@
 /** מי הרשים במחזור: נקודות, בעיטות, מצבים, הגנה והצלות. פונקציות טהורות. */
+import { count } from "@/lib/format";
+import { liveStats, teamAt, type MatchSide } from "@/lib/league/raw";
 import type { RawElement, RawFixture, RawLive } from "@/lib/types";
 
 /** מה ש-ESPN נותן על שחקן: בעיטות, וכמה בעיטות של אחרים הגיעו ממסירה שלו */
@@ -20,24 +22,24 @@ export interface Recap {
 export function recapRows(live: RawLive, shots: Record<number, Shots>): RecapRow[] {
   return Object.entries(live.elements).flatMap(([key, { stats: s }]): RecapRow[] => {
     const id = Number(key);
-    if (!s.minutes) return [];
+    const { minutes, points, goals, assists, cleanSheet, defActions, saves, conceded } = liveStats(s);
+    if (!minutes) return [];
     return [{
-      id, points: s.total_points ?? 0, goals: s.goals_scored ?? 0, assists: s.assists ?? 0, cleanSheet: s.clean_sheets ?? 0,
-      xg: Number(s.expected_goals) || 0, xa: Number(s.expected_assists) || 0,
-      defActions: s.defensive_contribution ?? 0, tackles: s.tackles ?? 0, saves: s.saves ?? 0, conceded: s.goals_conceded ?? 0,
-      ...(shots[id] ?? { shots: 0, onTarget: 0, created: 0 }),
+      id, points, goals, assists, cleanSheet, xg: Number(s.expected_goals) || 0, xa: Number(s.expected_assists) || 0,
+      defActions, tackles: s.tackles ?? 0, saves, conceded, ...(shots[id] ?? { shots: 0, onTarget: 0, created: 0 }),
     }];
   });
 }
 
 /** מי שיחק במשחק בצד הזה. לפי המשחק עצמו, כי מאז הוא אולי עבר קבוצה. */
-export function squadOf(live: RawLive, elements: RawElement[], f: Pick<RawFixture, "id" | "team_h" | "team_a">, side: "h" | "a"): RawElement[] {
-  const [team, other] = side === "h" ? [f.team_h, f.team_a] : [f.team_a, f.team_h];
+export function squadOf(live: RawLive, elements: RawElement[], f: Pick<RawFixture, "id" | "team_h" | "team_a">, side: MatchSide): RawElement[] {
+  const [team, other] = [teamAt(f, side), teamAt(f, side === "h" ? "a" : "h")];
   return elements.filter((e) => e.team === team || (e.team !== other && live.elements[e.id]?.explain?.some(([, id]) => id === f.id)));
 }
 
-const count = (n: number, one: string, many: string) => (n === 1 ? one : `${n} ${many}`);
-const did = (r: RecapRow) => [r.goals && count(r.goals, "שער", "שערים"), r.assists && count(r.assists, "בישול", "בישולים")].filter(Boolean).join(", ");
+const goals = (r: RecapRow) => count(r.goals, "שער", "שערים");
+const assists = (r: RecapRow) => count(r.assists, "בישול", "בישולים");
+const did = (r: RecapRow) => [r.goals && goals(r), r.assists && assists(r)].filter(Boolean).join(", ");
 
 export interface Metric {
   id: string; title: string;
@@ -50,9 +52,9 @@ export interface Metric {
 }
 export const METRICS: Metric[] = [
   { id: "points", title: "הכי הרבה נקודות", short: "נקודות", value: (r) => r.points, then: (r) => r.goals + r.assists, note: did },
-  { id: "shots", title: "הכי הרבה בעיטות לשער", short: "בעיטות", value: (r) => r.shots, then: (r) => r.onTarget, note: (r) => `${r.onTarget} למסגרת${r.goals ? `, ${count(r.goals, "שער", "שערים")}` : ""}` },
-  { id: "xg", title: "הגיעו למצבי ההבקעה הכי טובים (xG)", short: "מצבי הבקעה", value: (r) => r.xg, then: (r) => r.shots, note: (r) => (r.goals ? `כבש ${count(r.goals, "שער", "שערים")}` : "לא כבש") },
-  { id: "created", title: "הכינו הכי הרבה בעיטות לאחרים", short: "יצירת מצבים", value: (r) => r.created, then: (r) => r.xa, note: (r) => (r.assists ? count(r.assists, "בישול", "בישולים") : "בלי בישול") },
+  { id: "shots", title: "הכי הרבה בעיטות לשער", short: "בעיטות", value: (r) => r.shots, then: (r) => r.onTarget, note: (r) => `${r.onTarget} למסגרת${r.goals ? `, ${goals(r)}` : ""}` },
+  { id: "xg", title: "הגיעו למצבי ההבקעה הכי טובים (xG)", short: "מצבי הבקעה", value: (r) => r.xg, then: (r) => r.shots, note: (r) => (r.goals ? `כבש ${goals(r)}` : "לא כבש") },
+  { id: "created", title: "הכינו הכי הרבה בעיטות לאחרים", short: "יצירת מצבים", value: (r) => r.created, then: (r) => r.xa, note: (r) => (r.assists ? assists(r) : "בלי בישול") },
   { id: "defence", title: "הכי הרבה פעולות הגנה", short: "הגנה", value: (r) => r.defActions, then: (r) => r.tackles, note: (r) => (r.tackles ? count(r.tackles, "תיקול אחד", "תיקולים") : "בלי תיקולים") },
   { id: "saves", title: "הכי הרבה הצלות", short: "הצלות", value: (r) => r.saves, then: (r) => -r.conceded, note: (r) => (r.conceded ? `ספג ${r.conceded}` : "שער נקי") },
 ];

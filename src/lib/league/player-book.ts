@@ -1,9 +1,10 @@
 import { recentGames } from "@/lib/player/role";
 import { dutiesByPlayer } from "@/lib/player/set-pieces";
 import type { Phase, PlayerLive, Pos, RawBundle, RawFixture } from "@/lib/types";
+import { fullName, isOver, liveStats } from "./raw";
 
 export const phaseOf = (f: RawFixture): Exclude<Phase, "none"> =>
-  f.finished || f.finished_provisional ? "done" : f.started ? "live" : "pre";
+  isOver(f) ? "done" : f.started ? "live" : "pre";
 
 /** מה שמשותף לשחקנים ולמשחקים: מי בכל קבוצה, הדקה של כל משחק, ושחקן לפי מספר. כל שחקן נבנה פעם אחת. */
 export function playerBook(raw: RawBundle) {
@@ -30,7 +31,7 @@ export function playerBook(raw: RawBundle) {
 
   const buildPlayer = (id: number): PlayerLive => {
     const e = elements.get(id);
-    const s = live.elements[id]?.stats ?? {};
+    const s = liveStats(live.elements[id]?.stats ?? {});
     const f = e ? fixtureByTeam.get(e.team) : undefined;
     const home = !!f && !!e && f.team_h === e.team;
     const o = own.get(id);
@@ -38,7 +39,7 @@ export function playerBook(raw: RawBundle) {
       id,
       code: e?.code,
       name: e?.web_name ?? `#${id}`,
-      fullName: e ? `${e.first_name} ${e.second_name}`.trim() : "",
+      fullName: e ? fullName(e) : "",
       teamId: e?.team ?? 0,
       team: e ? short(e.team) : "?",
       type: (e?.element_type ?? 3) as Pos,
@@ -57,21 +58,8 @@ export function playerBook(raw: RawBundle) {
       opponent: f ? short(home ? f.team_a : f.team_h) : "",
       home,
       kickoff: f?.kickoff_time ?? null,
-      minutes: s.minutes ?? 0,
-      points: s.total_points ?? 0,
-      goals: s.goals_scored ?? 0,
-      assists: s.assists ?? 0,
-      cleanSheet: s.clean_sheets ?? 0,
-      bonus: s.bonus ?? 0,
-      saves: s.saves ?? 0,
-      yellow: s.yellow_cards ?? 0,
-      red: s.red_cards ?? 0,
-      ownGoals: s.own_goals ?? 0,
-      penSaved: s.penalties_saved ?? 0,
-      penMissed: s.penalties_missed ?? 0,
-      defActions: s.defensive_contribution ?? 0,
-      conceded: s.goals_conceded ?? 0,
-      onPitch: !!f && phaseOf(f) === "live" && (s.minutes ?? 0) > 0 && (s.minutes ?? 0) >= (minutes.get(f.id) ?? 0) - 2,
+      ...s,
+      onPitch: !!f && phaseOf(f) === "live" && s.minutes > 0 && s.minutes >= (minutes.get(f.id) ?? 0) - 2,
       duties: duties.get(id) ?? [],
       breakdown: (live.elements[id]?.explain ?? []).flatMap(([lines]) =>
         lines.filter((l) => l.points !== 0).map((l) => ({ stat: l.stat, value: l.value, points: l.points }))),

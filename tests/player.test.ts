@@ -17,6 +17,8 @@ describe("הודעות הכשירות של FPL", () => {
   it("מעבר רשמי", () => {
     expect(readAvailability("Has joined Al Hilal permanently").joined).toEqual({ club: "Al Hilal", loan: false });
     expect(readAvailability("Has joined Borussia Dortmund on loan for the rest of the season").joined).toEqual({ club: "Borussia Dortmund", loan: true });
+    expect(readAvailability("Has joined AC Milan on a season-long loan until 30 Jun").joined).toEqual({ club: "AC Milan", loan: true });
+    expect(readAvailability("Knee injury - 75% chance of playing").joined).toBeNull();
   });
   it("מה שלא מובן נשאר כמו שהוא", () => expect(readAvailability("Personal reasons")).toMatchObject({ text: "Personal reasons", translated: false }));
 });

@@ -10,14 +10,26 @@ const PARTS: Record<string, string> = {
 };
 const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
 
+/** התאריך שבו FPL מצפה שיחזור. month מתחיל מאפס. */
+function backDate(news: string): { day: number; month: number } | null {
+  const m = news.match(/(?:expected back|until|back on) (\d{1,2}) ([a-z]{3})/i);
+  const month = m ? MONTHS.indexOf(m[2]!.toLowerCase()) : -1;
+  return m && month >= 0 ? { day: Number(m[1]), month } : null;
+}
+
+/** "Has joined AC Milan on loan for the rest of the season" */
+export function joinedClub(news: string): Availability["joined"] {
+  const m = /^has joined\s+(.+?)(?:\s+(permanently|on (?:a )?(?:\S+ )?loan)\b.*|\s+until\b.*|\.|$)/i.exec(news);
+  return m ? { club: m[1]!.trim(), loan: /loan$/i.test(m[2] ?? "") } : null;
+}
+
 /** האם פצוע או מושעה אמור לחזור לפני המשחק, לפי התאריך של FPL. החודש הוא הקרוב למשחק, כדי שדצמבר וינואר לא יתבלבלו. */
 export function isBack(e: { news: string }, kickoff: string | null): boolean {
-  const m = e.news.match(/(?:expected back|until|back on) (\d{1,2}) ([a-z]{3})/i);
-  const month = m ? MONTHS.indexOf(m[2]!.toLowerCase()) : -1;
-  if (!m || month < 0 || !kickoff) return false;
+  const date = backDate(e.news);
+  if (!date || !kickoff) return false;
   const game = Date.parse(kickoff);
   const year = new Date(game).getUTCFullYear();
-  const back = [year - 1, year, year + 1].map((y) => Date.UTC(y, month, Number(m[1]))).sort((a, b) => Math.abs(a - game) - Math.abs(b - game))[0]!;
+  const back = [year - 1, year, year + 1].map((y) => Date.UTC(y, date.month, date.day)).sort((a, b) => Math.abs(a - game) - Math.abs(b - game))[0]!;
   return back <= game;
 }
 
@@ -44,14 +56,10 @@ export interface Availability {
 }
 
 export function readAvailability(news: string): Availability {
-  const joined = news.match(/^has joined (.+?) (permanently|on (?:a )?.*loan.*)$/i);
-  if (joined) {
-    const [club, loan] = [joined[1]!, !/permanently/i.test(joined[2]!)];
-    return { text: `${loan ? "עבר בהשאלה" : "עבר"} ל-\u2068${club}\u2069`, translated: true, back: null, joined: { club, loan } };
-  }
-  const date = news.match(/(?:expected back|until|back on) (\d{1,2}) ([a-z]{3})/i);
-  const month = date ? MONTHS.indexOf(date[2]!.toLowerCase()) + 1 : 0;
-  const back = date && month ? `${date[1]}.${month}` : null;
+  const joined = joinedClub(news);
+  if (joined) return { text: `${joined.loan ? "עבר בהשאלה" : "עבר"} ל-\u2068${joined.club}\u2069`, translated: true, back: null, joined };
+  const date = backDate(news);
+  const back = date ? `${date.day}.${date.month + 1}` : null;
   const reason = reasonOf(news);
   const chance = news.match(/(\d{1,3})% chance/)?.[1];
   const when = back ? `צפוי לחזור ב-${back}` : chance ? `${chance}% סיכוי לשחק` : /unknown return/i.test(news) ? "לא ידוע מתי יחזור" : null;

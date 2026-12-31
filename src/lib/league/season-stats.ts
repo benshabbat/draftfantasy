@@ -1,11 +1,13 @@
+import { sumOf } from "@/lib/math";
 import type { ManagerStats, Pos, RawBundle, SeasonRow, SeasonStats } from "@/lib/types";
 import { ownerMap } from "./ownership";
+import { hasLeft, shortNames } from "./raw";
 
 /** המספרים של כל שחקן מתחילת העונה, ומה הסגלים של המנג'רים שווים. בלי מי שעזב ובלי מי שלא שיחק. */
 export function buildSeasonStats(raw: RawBundle): SeasonStats {
   const owner = ownerMap(raw.ownership);
-  const short = new Map(raw.bootstrap.teams.map((t) => [t.id, t.short_name]));
-  const rows = raw.bootstrap.elements.flatMap((e): SeasonRow[] => (e.status === "u" || !e.minutes ? [] : [{
+  const short = shortNames(raw.bootstrap);
+  const rows = raw.bootstrap.elements.flatMap((e): SeasonRow[] => (hasLeft(e) || !e.minutes ? [] : [{
     id: e.id, name: e.web_name, team: short.get(e.team) ?? "?", type: e.element_type as Pos, ownerId: owner.get(e.id) ?? null,
     points: e.total_points, form: Number(e.form) || 0, minutes: e.minutes, starts: e.starts ?? 0,
     goals: e.goals_scored ?? 0, xg: Number(e.expected_goals) || 0, assists: e.assists ?? 0, xa: Number(e.expected_assists) || 0,
@@ -16,7 +18,7 @@ export function buildSeasonStats(raw: RawBundle): SeasonStats {
   const managers = raw.league.league_entries.flatMap((m): ManagerStats[] => {
     if (m.entry_id === null) return [];
     const squad = rows.filter((r) => r.ownerId === m.entry_id);
-    const sum = (pick: (r: SeasonRow) => number) => squad.reduce((n, r) => n + pick(r), 0);
+    const sum = (pick: (r: SeasonRow) => number) => sumOf(squad, pick);
     const scores = raw.league.matches.filter((x) => x.finished).sort((a, b) => a.event - b.event).flatMap((x) => {
       const mine = x.league_entry_1 === m.id ? x.league_entry_1_points : x.league_entry_2 === m.id ? x.league_entry_2_points : undefined;
       return mine === undefined ? [] : [mine];
