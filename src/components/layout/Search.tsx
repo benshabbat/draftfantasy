@@ -8,7 +8,7 @@ import { ManagerBadge, TeamName } from "@/components/shared/Crest";
 import { Icon } from "@/components/shared/icons";
 import { OwnerTag } from "@/components/shared/Owner";
 import { PlayerIcon, PlayerLabel } from "@/components/shared/PlayerIcon";
-import { Modal } from "@/components/shared/ui";
+import { CloseButton, Modal } from "@/components/shared/ui";
 
 export function Search() {
   const open = useLeague((s) => s.searchOpen);
@@ -78,7 +78,7 @@ function Palette() {
         <input autoFocus type="text" dir="auto" value={query} onKeyDown={onKey} placeholder={comparing ? "את מי להוסיף להשוואה?" : "שם של שחקן או מנג'ר, בעברית או באנגלית"}
           onChange={(e) => { setQ(e.target.value); setAt(0); }}
           role="combobox" aria-expanded={actions.length > 0} aria-controls="search-results" aria-activedescendant={actions.length ? `hit-${active}` : undefined} aria-label="חיפוש" />
-        <button className="icon-btn" onClick={close} aria-label="סגירה"><Icon name="close" /></button>
+        <CloseButton onClick={close} autoFocus={false} />
       </label>
       <ul id="search-results" role="listbox" aria-label="תוצאות">
         {people.map((m, i) => (

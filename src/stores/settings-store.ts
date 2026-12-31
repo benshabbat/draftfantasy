@@ -86,3 +86,8 @@ export const settingsStore = createStore<Settings>()(
 );
 
 export const useSettings = <T,>(selector: (s: Settings) => T) => useStore(settingsStore, selector);
+/** האם השחקן במעקב, ואיך להחליף */
+export function useWatch(id: number): [on: boolean, toggle: () => void] {
+  const toggleWatch = useSettings((s) => s.toggleWatch);
+  return [useSettings((s) => s.watch.includes(id)), () => toggleWatch(id)];
+}

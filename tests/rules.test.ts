@@ -1,13 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { demoBundle } from "@/lib/demo/demo";
-import { count, fmtAgo, fmtWhen } from "@/lib/format";
+import { count, counts, fmtAgo, fmtNum, fmtWhen, inCount, statName, statusName } from "@/lib/format";
+import { benchOrder } from "@/lib/league/autosub";
 import { compose } from "@/lib/league/compose";
-import { duelPlayers, lineupsHidden, myDuel, myRivalId } from "@/lib/league/duel";
+import { duelPlayers, isOfficial, lineupsHidden, myDuel, myRivalId } from "@/lib/league/duel";
+import { hasStarted, roundOver, sideOf } from "@/lib/league/fixtures";
 import { threats } from "@/lib/league/lineup";
 import { fullName, hasLeft, isOver, liveStats, namedIn, rivalIn, shownGw } from "@/lib/league/raw";
+import { shownPoints } from "@/lib/league/season";
 import { lookOf } from "@/lib/league/strength";
 import { meanOf, shareOf, sumOf } from "@/lib/math";
-import { isTaker } from "@/lib/player/set-pieces";
+import { whyOut } from "@/lib/player/availability";
+import { partIn } from "@/lib/player/role";
+import { dutyText, isTaker } from "@/lib/player/set-pieces";
 import { newestFirst } from "@/lib/time";
 import type { Upcoming } from "@/lib/types";
 
@@ -23,6 +28,21 @@ describe("כללים שכל המסכים נשענים עליהם", () => {
   });
   it("בלי עימות או בלי נתונים אין שחקנים ואין יריב", () => {
     expect([myDuel(null), myRivalId({ duels: [] }), duelPlayers(undefined)]).toEqual([undefined, undefined, []]);
+  });
+  it("המחזור נגמר על הדשא לפני ש-FPL סוגר אותו", () => {
+    const over = { fixtures: live.fixtures.map((f) => ({ ...f, phase: "done" as const })), duels: live.duels.map((x) => ({ ...x, finished: false })) };
+    expect([roundOver(live), roundOver(over), isOfficial(over), isOfficial({ duels: over.duels.map((x) => ({ ...x, finished: true })) })]).toEqual([false, true, false, true]);
+  });
+  it("ניקוד מוצג רק למי שהמשחק שלו התחיל, והצד לפי הבית", () => {
+    expect((["pre", "live", "done", "none"] as const).map((phase) => hasStarted({ phase }))).toEqual([false, true, true, false]);
+    expect([sideOf({ home: true }), sideOf({ home: false })]).toEqual(["h", "a"]);
+  });
+  it("התור מהספסל: שחקני שדה לפי הסדר, והשוער לא בתור", () => {
+    const { slots } = myDuel(live)!.a;
+    const order = benchOrder(slots, (id) => live.players[id]?.type);
+    const bench = slots.filter((s) => !s.starter);
+    expect(bench.map((s) => order.get(s.id) ?? null)).toEqual(bench.map((s) => (live.players[s.id]!.type === 1 ? null : expect.any(Number))));
+    expect([...order.values()]).toEqual([1, 2, 3]);
   });
   it("היריב במחזור זהה לשני הצדדים", () => {
     const m = raw.league.matches.find((x) => x.event === shownGw(raw.game))!;
@@ -53,6 +73,13 @@ describe("איך משחק נראה לשחקן", () => {
     const duty = (order: number, acting = false) => isTaker({ kind: "corners", order, acting });
     expect([duty(1, true), duty(2), duty(3), duty(3, true)]).toEqual([true, true, false, true]);
   });
+  it("במילים: מקום בתור, למה הוא לא משחק ואיך היה במשחק", () => {
+    expect([dutyText({ kind: "corners", order: 1, acting: true }), dutyText({ kind: "corners", order: 2, acting: true }), dutyText({ kind: "corners", order: 2, acting: false })])
+      .toEqual(["הבועט הראשון", "בועט כרגע, במקום פצוע או מושעה", "מקום 2 בתור"]);
+    expect([whyOut({ news: "Knee injury - Expected back 2 Jan", status: "i" }), whyOut({ news: "", status: "s" }), statusName("x")]).toEqual(["פציעה בברך, צפוי לחזור ב-2.1", "מושעה", "לא כשיר"]);
+    expect([{ minutes: 90, started: true }, { minutes: 9, started: false }, { minutes: 0, started: false }].map((g) => partIn({ gw: 1, ...g }).text)).toEqual(["פתח", "נכנס", "לא שיחק"]);
+    expect([shownPoints({ points: 0, minutes: 0 }), shownPoints({ points: 0, minutes: 5 })]).toEqual(["–", 0]);
+  });
   it("ממי להיזהר: לפי הציון, בלי לשנות את ההרכב", () => {
     const xi = [1, 5, 3, 4].map((score, id) => ({ id, type: 3 as const, score }));
     expect(threats(xi).map((p) => p.score)).toEqual([5, 4, 3]);
@@ -69,6 +96,11 @@ describe("מספרים, זמנים ולשון", () => {
     expect([count(1, "שער אחד", "שערים"), count(3, "שער אחד", "שערים"), count(0, "שער אחד", "שערים")]).toEqual(["שער אחד", "3 שערים", "0 שערים"]);
     const now = Date.parse("2026-12-31T12:00:00Z");
     expect(["2026-12-31T11:59:00Z", "2026-12-31T10:00:00Z", "2026-12-30T12:00:00Z", "2026-12-29T12:00:00Z"].map((t) => fmtAgo(t, now))).toEqual(["לפני דקה", "לפני שעתיים", "אתמול", "לפני יומיים"]);
+  });
+  it("כמה ספירות ברצף, ספירה אחרי ב' ומספרים גדולים", () => {
+    expect(counts([[2, "חילוף אחד", "חילופים"], [0, "כרטיס אחד", "כרטיסים"], [1, "פנדל אחד", "פנדלים"]])).toBe("2 חילופים, פנדל אחד");
+    expect([inCount(1, "מחזור אחד", "מחזורים"), inCount(3, "מחזור אחד", "מחזורים")]).toEqual(["במחזור אחד", "ב-3 מחזורים"]);
+    expect([fmtNum(1422), fmtNum(3.14159, 1), statName("bonus"), statName("new_stat")]).toEqual(["1,422", "3.1", "בונוס", "new_stat"]);
   });
   it("יום ושעה לפי השעון בישראל", () => expect(fmtWhen("2027-01-02T12:30:00Z")).toMatch(/2\.1, 14:30$/));
   it("החדש ראשון, ומה שאין לו זמן בסוף", () => {

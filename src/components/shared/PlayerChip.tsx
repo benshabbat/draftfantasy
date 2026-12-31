@@ -1,29 +1,32 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { fmtTime, POS_NAME, XI_NAME } from "@/lib/format";
+import type { SideTone } from "@/lib/league/duel";
+import { hasStarted } from "@/lib/league/fixtures";
 import type { PlayerLive, Slot } from "@/lib/types";
-import { useLeague, usePlayer, useXiRole } from "@/stores/league-provider";
+import { usePlayer, useXiRole } from "@/stores/league-provider";
 import { Crest } from "./Crest";
 import { Ball, Boot, Card } from "./marks";
+import { PlayerButton } from "./PlayerButton";
 import { PlayerIcon } from "./PlayerIcon";
 import { PosTag } from "./PosTag";
+import { Min } from "./text";
 
 /** order: המקום בתור העלייה מהספסל. 0 כשאין. */
-export function PlayerChip({ slot, side, order = 0 }: { slot: Slot; side: "mine" | "rival"; order?: number }) {
+export function PlayerChip({ slot, side, order = 0 }: { slot: Slot; side: SideTone; order?: number }) {
   const p = usePlayer(slot.id);
-  const openPlayer = useLeague((s) => s.openPlayer);
   const xi = useXiRole(p);
   if (!p) return null;
 
-  const waiting = p.phase === "pre" || p.phase === "none";
+  const waiting = !hasStarted(p);
   const unused = p.phase === "live" && p.minutes === 0;
   const off = p.phase === "live" && p.minutes > 0 && !p.onPitch;
   const flag = slot.sub === "out" ? "יוצא" : slot.sub === "in" ? (slot.pending ? "אמור להיכנס" : "נכנס") : unused ? "לא על הדשא" : off ? "הוחלף" : null;
 
   return (
-    <button
-      className="chip" data-side={side} data-phase={p.phase} data-xi={xi ?? undefined} data-dim={waiting || unused || slot.sub === "out" || undefined}
-      onClick={() => openPlayer(p.id)}
+    <PlayerButton
+      id={p.id} className="chip" data-side={side} data-phase={p.phase} data-xi={xi ?? undefined} data-dim={waiting || unused || slot.sub === "out" || undefined}
       aria-label={`${p.name}, ${p.team}, ${POS_NAME[p.type]}, ${waiting ? (xi ? `${XI_NAME[xi]} היום` : "עוד לא שיחק") : `${p.points} נקודות`}${flag ? `, ${flag}` : ""}${order ? `, מחליף מספר ${order}` : ""}`}
     >
       <span className="chip-shirt">
@@ -39,22 +42,25 @@ export function PlayerChip({ slot, side, order = 0 }: { slot: Slot; side: "mine"
         <strong dir="ltr">{p.name}</strong>
         <small>
           {flag ?? (xi && p.kickoff ? <><b>{XI_NAME[xi]}</b> {fmtTime(p.kickoff)}</> : p.phase === "pre" && p.kickoff ? <><Crest team={p.opponent} /><bdi>{p.opponent}</bdi> {fmtTime(p.kickoff)}</>
-            : p.phase === "none" ? "לא משחק" : <bdi>{p.minutes}′</bdi>)}
+            : p.phase === "none" ? "לא משחק" : <Min n={p.minutes} />)}
         </small>
       </span>
-    </button>
+    </PlayerButton>
   );
 }
+
+/** סימן אחד לכל סוג, ומספר כשיש יותר מאחד */
+const Tally = ({ n, children }: { n: number; children: ReactNode }) => n > 0 && <span className="tally">{children}{n > 1 && <b>{n}</b>}</span>;
 
 export function Pips({ player: p }: { player: PlayerLive }) {
   if (!p.goals && !p.assists && !p.yellow && !p.red && !p.ownGoals) return null;
   return (
     <span className="pips" aria-hidden>
-      {p.goals > 0 && <span className="tally"><Ball />{p.goals > 1 && <b>{p.goals}</b>}</span>}
-      {p.assists > 0 && <span className="tally"><Boot />{p.assists > 1 && <b>{p.assists}</b>}</span>}
-      {p.ownGoals > 0 && <span className="tally"><Ball own />{p.ownGoals > 1 && <b>{p.ownGoals}</b>}</span>}
-      {p.yellow > 0 && !p.red && <span className="tally"><Card kind="yellow" /></span>}
-      {p.red > 0 && <span className="tally"><Card kind="red" /></span>}
+      <Tally n={p.goals}><Ball /></Tally>
+      <Tally n={p.assists}><Boot /></Tally>
+      <Tally n={p.ownGoals}><Ball own /></Tally>
+      <Tally n={p.red ? 0 : p.yellow}><Card kind="yellow" /></Tally>
+      <Tally n={p.red}><Card kind="red" /></Tally>
     </span>
   );
 }

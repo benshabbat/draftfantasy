@@ -1,4 +1,5 @@
 /** מי יכול לשחק, ומה כתוב בהודעה של FPL, בעברית. */
+import { statusName } from "@/lib/format";
 
 /** a זמין, d בספק, i פצוע, s מושעה, u עזב, n לא כשיר למשחק הקרוב */
 export const canPlay = (status: string) => status === "a" || status === "d";
@@ -67,3 +68,6 @@ export function readAvailability(news: string): Availability {
   // בלי הסיבה עדיף להראות את המקור, כדי לא להעלים מידע
   return reason ? { text, translated: true, back, joined: null } : { text: news, translated: false, back, joined: null };
 }
+
+/** למה הוא לא משחק: מה ש-FPL כתב, או רק המצב שלו */
+export const whyOut = (p: { news: string; status: string }) => readAvailability(p.news).text || statusName(p.status);

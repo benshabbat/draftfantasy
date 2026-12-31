@@ -2,8 +2,10 @@
 
 import { choices, CLOSE, runnerUp, shapeOf, type Choice, type Lineup } from "@/lib/league/lineup";
 import type { Rated, Reason } from "@/lib/types";
-import { useLeague, usePlayer } from "@/stores/league-provider";
+import { usePlayer } from "@/stores/league-provider";
+import { PlayerButton } from "@/components/shared/PlayerButton";
 import { PlayerIcon, PlayerLabel } from "@/components/shared/PlayerIcon";
+import { Joined } from "@/components/shared/text";
 
 /** למה המערך הזה, ולמה כל שחקן פותח או יושב */
 export function LineupReasons({ lineup, squad, reasons }: { lineup: Lineup; squad: Rated[]; reasons: Record<number, Reason[]> }) {
@@ -27,16 +29,15 @@ export function LineupReasons({ lineup, squad, reasons }: { lineup: Lineup; squa
 
 function Row({ p: rated, starts, order, choice, reasons }: { p: Rated; starts: boolean; order?: number; choice: Choice; reasons: Reason[] }) {
   const p = usePlayer(rated.id);
-  const openPlayer = useLeague((s) => s.openPlayer);
   if (!p) return null;
   const close = choice.other !== null && choice.gap < CLOSE;
   return (
     <li>
-      <button onClick={() => openPlayer(p.id)}>
+      <PlayerButton id={p.id}>
         <PlayerIcon player={p} />
         <span><PlayerLabel player={p} /><small>{verdict(rated, starts, choice, close)}</small></span>
         <b className="num" aria-label={`ציון ${rated.score.toFixed(1)}`}>{rated.score.toFixed(1)}</b>
-      </button>
+      </PlayerButton>
       <span className="tags">
         {order !== undefined && <i data-plain>{order} בספסל</i>}
         {close && <i data-plain>צמוד</i>}
@@ -53,7 +54,5 @@ function verdict(p: Rated, starts: boolean, { other }: Choice, close: boolean) {
   return starts ? <>עדיף על {versus}</> : <>פחות מ-{versus}</>;
 }
 
-function Name({ id }: { id: number }) {
-  return <bdi>{usePlayer(id)?.name}</bdi>;
-}
-const Names = ({ list }: { list: Rated[] }) => list.map((p, i) => <span key={p.id}>{i > 0 && " ו-"}<Name id={p.id} /></span>);
+const Name = ({ id }: { id: number }) => <bdi>{usePlayer(id)?.name}</bdi>;
+const Names = ({ list }: { list: Rated[] }) => <Joined sep=" ו-" list={list.map((p) => <Name key={p.id} id={p.id} />)} />;

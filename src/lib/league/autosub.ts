@@ -78,6 +78,10 @@ export function effectiveXI(slots: Slot[]): Slot[] {
   return slots.filter((s) => (s.starter && s.sub !== "out") || s.sub === "in");
 }
 
+/** המקום בתור לעלות, לשחקני השדה שבספסל. השוער לא בתור. */
+export const benchOrder = (slots: Slot[], typeOf: (id: number) => Pos | undefined): Map<number, number> =>
+  new Map(slots.filter((s) => !s.starter && typeOf(s.id) !== 1).map((s, i) => [s.id, i + 1]));
+
 export interface BenchRow {
   slot: Slot;
   /** מקום בתור של שחקני השדה. null לשוער. */
@@ -98,10 +102,10 @@ export interface BenchRow {
 export function benchPlan(slots: Slot[], info: (id: number) => SubInfo): BenchRow[] {
   const open = slots.filter((s) => s.starter && s.sub === null && info(s.id).minutes === 0);
   const fits = open.map((s) => ({ id: s.id, by: firstFit(s, slots, info)?.id }));
-  let order = 0;
+  const order = benchOrder(slots, (id) => info(id).type);
   return slots.filter((s) => !s.starter).map((slot): BenchRow => {
     const keeper = info(slot.id).type === 1;
-    const row = { slot, order: keeper ? null : ++order };
+    const row = { slot, order: order.get(slot.id) ?? null };
     if (slot.sub === "in") return { ...row, state: { kind: "in", for: slot.swap!, pending: slot.pending } };
     if (missed(info(slot.id))) return { ...row, state: { kind: "skipped" } };
     const relevant = open.filter((s) => (info(s.id).type === 1) === keeper);

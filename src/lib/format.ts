@@ -16,6 +16,12 @@ export const dayKey = (iso: string) => key.format(new Date(iso));
 
 /** מספר עם שם העצם: "שער אחד" לאחד, "3 שערים" לכל השאר */
 export const count = (n: number, one: string, many: string) => (n === 1 ? one : `${n} ${many}`);
+/** כמה ספירות ברצף, בלי מה שהוא אפס: "2 שערים ובישול אחד" */
+export const counts = (list: [n: number, one: string, many: string][], sep = ", ") => list.filter(([n]) => n > 0).map((x) => count(...x)).join(sep);
+/** ספירה אחרי ב': "במחזור אחד", "ב-3 מחזורים" */
+export const inCount = (n: number, one: string, many: string) => (n === 1 ? `ב${one}` : `ב-${n} ${many}`);
+/** מספר עם פסיק לאלפים ומספר קבוע של ספרות אחרי הנקודה */
+export const fmtNum = (n: number, digits = 0) => n.toLocaleString("en", { minimumFractionDigits: digits, maximumFractionDigits: digits });
 /** בעברית גם לשניים יש צורה משלהם */
 const hours = (n: number) => (n === 2 ? "שעתיים" : count(n, "שעה", "שעות"));
 const days = (n: number) => (n === 2 ? "יומיים" : count(n, "יום", "ימים"));
@@ -42,7 +48,9 @@ export function fmtIn(iso: string, now = Date.now()): string | null {
 /** העמדות לפי הסדר על המגרש, והשמות ביחיד ובשורה */
 export const LINES: readonly Pos[] = [1, 2, 3, 4];
 export const POS_NAME = { 1: "שוער", 2: "מגן", 3: "קשר", 4: "חלוץ" } as const;
-export const LINE_NAME = { 1: "שוערים", 2: "הגנה", 3: "קישור", 4: "התקפה" } as const;
+const LINE_NAME = { 1: "שוערים", 2: "הגנה", 3: "קישור", 4: "התקפה" } as const;
+/** לבחירת עמדה. ההתקפה קודם, כי אותה מחפשים הכי הרבה. */
+export const LINE_OPTIONS = LINES.toReversed().map((id) => ({ id, label: LINE_NAME[id] }));
 
 export const venue = (home: boolean) => (home ? "בית" : "חוץ");
 export const venueAt = (home: boolean) => (home ? "בבית" : "בחוץ");
@@ -51,15 +59,17 @@ export const EASE_NAME = { easy: "נוח", mid: "בינוני", hard: "קשה" }
 
 export const XI_NAME = { start: "פותח", bench: "בספסל", out: "לא בסגל" } as const;
 
-export const STATUS_NAME: Record<string, string> = {
+const STATUS_NAME: Record<string, string> = {
   d: "בספק", i: "פצוע", s: "מושעה", u: "לא בליגה", n: "לא יכול לשחק במשחק הקרוב",
 };
+export const statusName = (status: string) => STATUS_NAME[status] ?? "לא כשיר";
 
-export const STAT_NAME: Record<string, string> = {
+const STAT_NAME: Record<string, string> = {
   minutes: "דקות משחק", goals_scored: "שערים", assists: "בישולים", clean_sheets: "שער נקי", goals_conceded: "ספיגות", own_goals: "שער עצמי",
   penalties_saved: "עצירת פנדל", penalties_missed: "החמצת פנדל", yellow_cards: "כרטיס צהוב", red_cards: "כרטיס אדום", saves: "הצלות",
   bonus: "בונוס", defensive_contribution: "פעולות הגנה",
 };
+export const statName = (stat: string) => STAT_NAME[stat] ?? stat;
 
 /** מספר עם סימן, במינוס אמיתי ולא במקף */
 export const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : "0");

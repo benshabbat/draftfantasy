@@ -5,6 +5,7 @@ import { crestOf, espnBadge, managerColor, type Pattern } from "@/lib/crests";
 import { fold } from "@/lib/text";
 import { useLeague } from "@/stores/league-provider";
 import { FootballImage } from "./FootballImage";
+import { Stops, SvgDefs } from "./svg";
 
 const SHIELD = "M24 1.5c7 4 14 5.5 21.5 5.5v21c0 13.5-8.5 21.5-21.5 26.5C11 49.5 2.5 41.5 2.5 28V7C10 7 17 5.5 24 1.5z";
 
@@ -62,15 +63,9 @@ export function ManagerBadge({ entryId }: { entryId: number }) {
   );
 }
 
-export function CrestDefs() {
-  return (
-    <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden>
-      <defs>
-        <clipPath id="crest-shape"><path d={SHIELD} /></clipPath>
-        <linearGradient id="crest-light" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#fff" stopOpacity=".3" /><stop offset=".45" stopColor="#fff" stopOpacity="0" /><stop offset="1" stopColor="#000" stopOpacity=".28" />
-        </linearGradient>
-      </defs>
-    </svg>
-  );
-}
+export const CrestDefs = () => (
+  <SvgDefs>
+    <clipPath id="crest-shape"><path d={SHIELD} /></clipPath>
+    <linearGradient id="crest-light" x1="0" y1="0" x2="1" y2="1"><Stops list={[["0", "#fff", ".3"], [".45", "#fff", "0"], ["1", "#000", ".28"]]} /></linearGradient>
+  </SvgDefs>
+);

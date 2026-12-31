@@ -10,6 +10,7 @@ import { useLeague } from "@/stores/league-provider";
 import { settingsStore, useSettings } from "@/stores/settings-store";
 import { MiniScore } from "@/components/duel/Score";
 import { Icon } from "@/components/shared/icons";
+import { IconButton } from "@/components/shared/ui";
 import { ThemePicker } from "./ThemePicker";
 
 const NAV = [
@@ -61,6 +62,8 @@ export function Header() {
   );
 }
 
+const Badge = ({ count, what }: { count: number; what: string }) => count > 0 && <b className="badge" aria-label={`${count} ${what} חדשים`}>{count}</b>;
+
 /** כמה חתימות לא ראיתי, וכמה עדכונים נוספו מאז הביקור האחרון בעמוד המעברים. חילופים נספרים בעמוד שלהם. */
 function NewUpdates() {
   const seenAt = useSettings((s) => s.seenAt);
@@ -68,14 +71,13 @@ function NewUpdates() {
   const loaded = useSettings((s) => s.loaded);
   const signed = useLeague((s) => (loaded ? unseen(s.news?.signings ?? [], told).length : 0));
   const count = signed + useLeague((s) => (seenAt ? s.market?.updates.filter((u) => u.kind !== "claim" && u.kind !== "new" && u.at !== null && u.at > seenAt).length ?? 0 : 0));
-  return count > 0 ? <b className="badge" aria-label={`${count} עדכונים חדשים`}>{count}</b> : null;
+  return <Badge count={count} what="עדכונים" />;
 }
 
 /** כמה חילופים בוצעו בליגה מאז הביקור האחרון בעמוד החילופים */
 function NewMoves() {
   const seen = useSettings((s) => s.movesSeen);
-  const count = useLeague((s) => newMoves(s.market?.rounds ?? [], seen));
-  return count > 0 ? <b className="badge" aria-label={`${count} חילופים חדשים`}>{count}</b> : null;
+  return <Badge count={useLeague((s) => newMoves(s.market?.rounds ?? [], seen))} what="חילופים" />;
 }
 
 function Status() {
@@ -108,5 +110,5 @@ function NotifyButton() {
     setNotify(perm === "granted");
   };
   const label = on ? "כיבוי התראות" : "הפעלת התראות על שערים וחתימות";
-  return <button className="icon-btn" aria-pressed={on} aria-label={label} title={label} onClick={() => void toggle()}><Icon name="bell" filled={on} /></button>;
+  return <IconButton icon="bell" filled={on} aria-pressed={on} label={label} title={label} onClick={() => void toggle()} />;
 }

@@ -1,53 +1,53 @@
 "use client";
 
-import type { PlayerLive, Pos, Recommendation, Upcoming } from "@/lib/types";
-import { useLeague, usePlayer } from "@/stores/league-provider";
-import { useSettings } from "@/stores/settings-store";
+import { fmtNum } from "@/lib/format";
+import type { PlayerLive, Recommendation, Upcoming } from "@/lib/types";
+import { usePlayer } from "@/stores/league-provider";
+import { useWatch } from "@/stores/settings-store";
 import { TeamName } from "@/components/shared/Crest";
-import { Icon } from "@/components/shared/icons";
 import { NextFixtures } from "@/components/shared/NextFixtures";
+import { PlayerButton } from "@/components/shared/PlayerButton";
 import { PlayerIcon, PlayerLabel, PlayerName } from "@/components/shared/PlayerIcon";
 import { RoleTag } from "@/components/shared/RoleTag";
+import { IconButton } from "@/components/shared/ui";
 import { DutyBadges } from "./SetPieces";
 
-export const POSITIONS: { id: Pos; label: string; empty: string }[] = [
-  { id: 4, label: "התקפה", empty: "אין חלוץ פנוי ששווה להמליץ עליו כרגע." },
-  { id: 3, label: "קישור", empty: "אין קשר פנוי ששווה להמליץ עליו כרגע." },
-  { id: 2, label: "הגנה", empty: "אין מגן פנוי ששווה להמליץ עליו כרגע." },
-  { id: 1, label: "שוערים", empty: "אין שוער פנוי שפותח בקבוצה שלו." },
-];
-
-export function PickTitle({ p }: { p: PlayerLive }) {
-  return <span className="pick-name"><PlayerLabel player={p} /><small><TeamName team={p.team} />, כושר {p.form.toFixed(1)}, {p.total} נק&apos;</small></span>;
-}
+/** team: בלי הקבוצה, כשהיא כבר ברורה מההקשר */
+export const PickTitle = ({ p, team = true }: { p: PlayerLive; team?: boolean }) => (
+  <span className="pick-name"><PlayerLabel player={p} /><small>{team && <><TeamName team={p.team} />, </>}כושר {p.form.toFixed(1)}, {p.total} נק&apos;</small></span>
+);
 
 export function PickTags({ rec, p }: { rec: Recommendation; p: PlayerLive }) {
   return (
     <span className="tags">
       <DutyBadges duties={p.duties} />
       <RoleTag p={p} withStarts />
-      {p.seasonMinutes !== null && <i data-plain>{p.seasonMinutes.toLocaleString("en")} דק&apos; העונה</i>}
+      {p.seasonMinutes !== null && <i data-plain>{fmtNum(p.seasonMinutes)} דק&apos; העונה</i>}
       {rec.pros.map((x) => <i key={x}>{x}</i>)}
       {rec.cons.map((x) => <i key={x} data-con>{x}</i>)}
     </span>
   );
 }
 
-export function Pick({ rec, out: outId, games }: { rec: Recommendation; out: number | null; games?: Record<number, Upcoming[]> }) {
+interface Offer { rec: Recommendation; out: number | null }
+type Games = Record<number, Upcoming[]>;
+
+/** ההמלצות לפי הסדר. games: המשחקים של מחזור מסוים, במקום שלושת הבאים. */
+export const PickList = ({ list, games, empty }: { list: Offer[]; games?: Games; empty: string }) =>
+  list.length ? <ol>{list.map((x) => <Pick key={x.rec.id} {...x} games={games} />)}</ol> : <p className="empty">{empty}</p>;
+
+function Pick({ rec, out, games }: Offer & { games?: Games }) {
   const p = usePlayer(rec.id);
-  const watched = useSettings((s) => s.watch.includes(rec.id));
-  const toggleWatch = useSettings((s) => s.toggleWatch);
-  const openPlayer = useLeague((s) => s.openPlayer);
-  const out = usePlayer(outId);
+  const [watched, toggle] = useWatch(rec.id);
   if (!p) return null;
   const label = watched ? "הפסקת מעקב" : "מעקב";
 
   return (
     <li className="pick">
-      <button className="pick-main" onClick={() => openPlayer(p.id)}><PlayerIcon player={p} /><PickTitle p={p} /><PickTags rec={rec} p={p} /></button>
+      <PlayerButton id={p.id} className="pick-main"><PlayerIcon player={p} /><PickTitle p={p} /><PickTags rec={rec} p={p} /></PlayerButton>
       <NextFixtures player={p} games={games && (games[p.teamId] ?? [])} />
-      <p className="swap">{out ? <>במקום <PlayerName id={out.id} name={out.name} /></> : "לא עדיף על מי שיש לך"}</p>
-      <button className="icon-btn" aria-pressed={watched} aria-label={`${label} אחרי ${p.name}`} title={label} onClick={() => toggleWatch(p.id)}><Icon name="star" filled={watched} /></button>
+      <p className="swap">{out !== null ? <>במקום <PlayerName id={out} /></> : "לא עדיף על מי שיש לך"}</p>
+      <IconButton icon="star" filled={watched} aria-pressed={watched} label={`${label} אחרי ${p.name}`} title={label} onClick={toggle} />
     </li>
   );
 }

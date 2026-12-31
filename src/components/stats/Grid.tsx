@@ -1,25 +1,34 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import type { Column } from "@/lib/league/season-stats";
 import { Icon } from "@/components/shared/icons";
 
-export interface Head { id: string; label: string; title: string }
+interface Sort<T> { by: Column<T>; up: boolean; pick: (id: string) => void }
+
+/** לפי איזו עמודה ממיינים. לחיצה נוספת הופכת את הסדר. עמודה שכבר לא מוצגת חוזרת לראשונה. */
+export function useSort<T>(columns: Column<T>[]): Sort<T> {
+  const [sort, setSort] = useState({ id: columns[0]!.id, up: false });
+  const by = columns.find((c) => c.id === sort.id) ?? columns[0]!;
+  const up = by.id === sort.id && sort.up;
+  return { by, up, pick: (id) => setSort({ id, up: id === by.id ? !up : !!columns.find((c) => c.id === id)?.low }) };
+}
 
 /** טבלה שממוינת בלחיצה על הכותרת. העמודה שממוינת מופיעה ראשונה, כדי שתיראה גם במסך צר. */
-export function Grid<T>({ caption, name, heads, sort, onSort, rows, keyOf, title, cell, mine }: {
-  caption: string; name: string; heads: Head[]; sort: { id: string; up: boolean }; onSort: (id: string) => void;
-  rows: T[]; keyOf: (r: T) => number; title: (r: T) => ReactNode; cell: (r: T, id: string) => ReactNode; mine: (r: T) => boolean;
+export function Grid<T>({ caption, name, columns, sort: { by, up, pick }, rows, keyOf, title, show, mine }: {
+  caption: string; name: string; columns: Column<T>[]; sort: Sort<T>;
+  rows: T[]; keyOf: (r: T) => number; title: (r: T) => ReactNode; show: (r: T, c: Column<T>) => string; mine: (r: T) => boolean;
 }) {
-  const order = [...heads].sort((a, b) => Number(b.id === sort.id) - Number(a.id === sort.id));
+  const order = [by, ...columns.filter((c) => c !== by)];
   return (
     <div className="panel grid-wrap" tabIndex={0} role="region" aria-label={caption}>
       <table className="grid">
         <caption className="sr">{caption}</caption>
         <thead><tr>
           <th scope="col">{name}</th>
-          {order.map((h) => (
-            <th key={h.id} scope="col" aria-sort={h.id === sort.id ? (sort.up ? "ascending" : "descending") : undefined}>
-              <button title={h.title} onClick={() => onSort(h.id)}>{h.label}{h.id === sort.id && <Icon name={sort.up ? "up" : "down"} />}</button>
+          {order.map((c) => (
+            <th key={c.id} scope="col" aria-sort={c === by ? (up ? "ascending" : "descending") : undefined}>
+              <button title={c.title} onClick={() => pick(c.id)}>{c.label}{c === by && <Icon name={up ? "up" : "down"} />}</button>
             </th>
           ))}
         </tr></thead>
@@ -27,7 +36,7 @@ export function Grid<T>({ caption, name, heads, sort, onSort, rows, keyOf, title
           {rows.map((r, i) => (
             <tr key={keyOf(r)} data-me={mine(r) || undefined}>
               <th scope="row"><small className="num">{i + 1}</small>{title(r)}</th>
-              {order.map((h) => <td key={h.id} data-on={h.id === sort.id || undefined}>{cell(r, h.id)}</td>)}
+              {order.map((c) => <td key={c.id} data-on={c === by || undefined}><bdi dir="ltr">{show(r, c)}</bdi></td>)}
             </tr>
           ))}
         </tbody>

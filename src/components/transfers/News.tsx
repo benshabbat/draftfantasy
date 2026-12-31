@@ -1,13 +1,13 @@
 "use client";
 
-import { fmtAgo } from "@/lib/format";
 import { passes, type Filter } from "@/lib/league/ownership";
 import { matchRank } from "@/lib/text";
 import type { NewsItem } from "@/lib/types";
 import { useFilterContext, useLeague } from "@/stores/league-provider";
+import { NewsPending } from "@/components/shared/MarketPending";
 import { OwnerTag } from "@/components/shared/Owner";
 import { PlayerName } from "@/components/shared/PlayerIcon";
-import { Pending } from "@/components/shared/ui";
+import { Byline, Headline } from "@/components/shared/text";
 
 const SHOWN = 60;
 
@@ -40,18 +40,14 @@ export function NewsBoard({ filter }: { filter: Filter }) {
   );
 }
 
-function NewsPending() {
-  return <Pending error={useLeague((s) => s.newsError)} loading="טוען חדשות" failed="החדשות לא נטענו. ננסה שוב בעוד כמה דקות." />;
-}
-
 function Items({ list, compact }: { list: NewsItem[]; compact?: boolean }) {
   return (
     <ul className="news" data-compact={compact || undefined}>
       {list.map((i) => (
         <li key={i.id}>
-          <a href={i.url} target="_blank" rel="noreferrer" dir="ltr" lang="en">{i.title}</a>
+          <Headline item={i} />
           <p>
-            <span>{i.source}{i.at && <>, <time dateTime={i.at}>{fmtAgo(i.at)}</time></>}</span>
+            <span><Byline item={i} /></span>
             {i.players.map((p) => <em key={p.id}><PlayerName id={p.id} name={p.name} fallback={p} /> <OwnerTag ownerId={p.ownerId} /></em>)}
           </p>
         </li>

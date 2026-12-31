@@ -1,7 +1,9 @@
 "use client";
 
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { useStore } from "zustand";
+import { myDuel, myRivalId } from "@/lib/league/duel";
+import { sideOf } from "@/lib/league/fixtures";
 import { toneOf, type FilterContext } from "@/lib/league/ownership";
 import { xiRole } from "@/lib/match/match-lineup";
 import type { LiveState, PlayerLive } from "@/lib/types";
@@ -35,26 +37,49 @@ export function useLive<T>(selector: (d: LiveState) => T): T {
 /** שחקן מהליגה, ואם הוא לא שם אז ממאגר החיפוש */
 export const usePlayer = (id: number | null) =>
   useLeague((s) => (id === null ? undefined : s.data?.players[id] ?? s.pool?.[id]));
+/** אותו חיפוש, לרשימה של שחקנים */
+export function useFindPlayer(): (id: number) => PlayerLive | undefined {
+  const players = useLeague((s) => s.data?.players);
+  const pool = useLeague((s) => s.pool);
+  return (id) => players?.[id] ?? pool?.[id];
+}
 /** האם הוא פותח היום. רק בין פרסום ההרכבים לבעיטה, אחר כך הדקות מספרות את זה. */
 export const useXiRole = (p: PlayerLive | undefined) =>
-  useLeague((s) => (p?.phase === "pre" && p.fixtureId !== null ? xiRole(s.lineups[p.fixtureId]?.[p.home ? "h" : "a"], p.id) : null));
+  useLeague((s) => (p?.phase === "pre" && p.fixtureId !== null ? xiRole(s.lineups[p.fixtureId]?.[sideOf(p)], p.id) : null));
 /** המספר שלי בליגה, או 0 לפני שהנתונים נטענו */
 export const useMyEntryId = () =>
   useLeague((s) => Number(Object.entries(s.data?.managers ?? {}).find(([, m]) => m.isMe)?.[0] ?? 0));
-export const useMyDuel = () => useLive((d) => d.duels.find((x) => x.a.isMe));
+export const useMyDuel = () => useLive(myDuel);
+/** היריב שלי במחזור הנוכחי, ובמחזור הבא */
+export const useMyRivalId = () => useLeague((s) => myRivalId(s.data));
+export const useNextRivalId = () => useLeague((s) => s.data?.next?.opponentEntryId ?? null);
+
+/** כל שחקני FPL, גם מי שלא שייך לאף אחד. נטען רק כשמסך צריך אותם. */
+export function usePool(needed = true) {
+  const load = useLeague((s) => s.loadPool);
+  useEffect(() => { if (needed) void load(); }, [needed, load]);
+  return useLeague((s) => s.pool);
+}
+/** נתוני העונה, שנטענים כשמסך צריך אותם */
+export function useSeason() {
+  const load = useLeague((s) => s.loadSeason);
+  useEffect(() => { void load(); }, [load]);
+  return { season: useLeague((s) => s.season), error: useLeague((s) => s.seasonError), load };
+}
+/** מה שנחקר על מעבר של שחקן בינואר */
+export const useTransferOf = (id: number) => useLeague((s) => s.news?.transfers.find((t) => t.id === id));
 
 /** מי מחזיק בשחקן, ובאיזה צבע להציג את זה */
 export function useOwner(ownerId: number | null | undefined) {
   const managers = useLeague((s) => s.data?.managers) ?? {};
-  const rival = useLeague((s) => s.data?.duels.find((x) => x.a.isMe)?.b.entryId);
-  return { owner: ownerId ? managers[ownerId] : undefined, tone: toneOf(ownerId, managers, rival) };
+  return { owner: ownerId ? managers[ownerId] : undefined, tone: toneOf(ownerId, managers, useMyRivalId()) };
 }
 
 /** מה שהסינון המשותף צריך לדעת על הליגה */
 export function useFilterContext(): FilterContext {
   return {
     managers: useLeague((s) => s.data?.managers) ?? {},
-    nextRival: useLeague((s) => s.data?.next?.opponentEntryId ?? null),
+    nextRival: useNextRivalId(),
     watch: useSettings((s) => s.watch),
   };
 }

@@ -1,12 +1,13 @@
 "use client";
 
-import { Fragment, useEffect, useRef, type ReactNode } from "react";
-import { signed } from "@/lib/format";
-import type { Source } from "@/lib/types";
+import { useEffect, useRef, type ComponentProps, type ReactNode } from "react";
+import { Icon, type IconName } from "./icons";
+
+export interface Option<T> { id: T; label: ReactNode }
 
 /** בחירה אחת מתוך כמה כפתורים */
 export function Segmented<T extends string | number | null>({ label, options, value, onChange }: {
-  label: string; options: readonly { id: T; label: ReactNode }[]; value: T; onChange: (id: T) => void;
+  label: string; options: readonly Option<T>[]; value: T; onChange: (id: T) => void;
 }) {
   return (
     <div className="segmented" role="group" aria-label={label}>
@@ -14,6 +15,29 @@ export function Segmented<T extends string | number | null>({ label, options, va
     </div>
   );
 }
+
+/** התצוגות של עמוד. narrow: מה שבמסך רחב תמיד מוצג בצד, ובמסך צר הוא תצוגה משלו. children: תוכן למסך צר בלבד. */
+export function ViewTabs<T extends string>({ options, narrow, value, onChange, children }: {
+  options: Option<T>[]; narrow: Option<T>; value: T; onChange: (id: T) => void; children?: ReactNode;
+}) {
+  return (
+    <>
+      <div className="narrow-only"><Segmented label="תצוגה" options={[...options, narrow]} value={value} onChange={onChange} />{children}</div>
+      <div className="wide-only"><Segmented label="תצוגה" options={options} value={value === narrow.id ? options[0]!.id : value} onChange={onChange} /></div>
+    </>
+  );
+}
+
+export const Panel = ({ title, as: Tag = "section", children }: { title: ReactNode; as?: "section" | "aside"; children: ReactNode }) => (
+  <Tag className="panel"><h2>{title}</h2>{children}</Tag>
+);
+
+export const IconButton = ({ icon, label, filled, ...rest }: ComponentProps<"button"> & { icon: IconName; label: string; filled?: boolean }) => (
+  <button className="icon-btn" aria-label={label} {...rest}><Icon name={icon} filled={filled} /></button>
+);
+export const CloseButton = ({ onClick, autoFocus = true }: { onClick: () => void; autoFocus?: boolean }) => (
+  <IconButton icon="close" label="סגירה" onClick={onClick} autoFocus={autoFocus} />
+);
 
 /** חלון שנפתח ונסגר לפי open. נסגר גם ב-Esc ובלחיצה מחוץ לתוכן. */
 export function Modal({ open, onClose, className, label, children }: {
@@ -35,19 +59,4 @@ export function Modal({ open, onClose, className, label, children }: {
 /** טקסט ביניים: טוען, או תקלה עם ניסיון חוזר */
 export function Pending({ error, loading, failed, retry }: { error: boolean; loading: string; failed: string; retry?: () => void }) {
   return <p className="empty">{error ? <>{failed} {retry && <button className="link" onClick={retry}>לנסות שוב</button>}</> : loading}</p>;
-}
-
-/** שורות של טקסט ונקודות, עם סימן */
-export function Lines({ items, label }: { items: { key: string; text: ReactNode; points: number }[]; label: string }) {
-  if (!items.length) return null;
-  return (
-    <dl className="lines" aria-label={label}>
-      {items.map((x) => <div key={x.key}><dt>{x.text}</dt><dd dir="ltr" data-down={x.points < 0 || undefined}>{signed(x.points)}</dd></div>)}
-    </dl>
-  );
-}
-
-/** קישורים למקורות, מופרדים בפסיק */
-export function Sources({ list }: { list: Source[] }) {
-  return list.map((s, i) => <Fragment key={s.url}>{i > 0 && ", "}<a href={s.url} target="_blank" rel="noreferrer"><bdi>{s.name}</bdi></a></Fragment>);
 }

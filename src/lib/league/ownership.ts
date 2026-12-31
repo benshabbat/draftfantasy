@@ -2,6 +2,8 @@ import type { LiveState, RawOwnership } from "@/lib/types";
 
 /** שלי, של היריב הנוכחי, של מישהו אחר בליגה, או פנוי. קובע את הצבע בכל המסך. */
 export type Tone = "mine" | "rival" | "league" | "free";
+/** לפי כמה זה נוגע אליי */
+export const TONES: Tone[] = ["mine", "rival", "league", "free"];
 
 export const ownerMap = (o: RawOwnership) => new Map(o.element_status.map((x) => [x.element, x.owner]));
 

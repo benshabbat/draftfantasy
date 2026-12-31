@@ -1,14 +1,19 @@
 "use client";
 
 import { benchPlan, type BenchRow } from "@/lib/league/autosub";
+import { lineupsHidden, type SideTone } from "@/lib/league/duel";
 import type { Duel, Side } from "@/lib/types";
 import { useLive } from "@/stores/league-provider";
+import { OwnerName } from "@/components/shared/Owner";
 import { PlayerName } from "@/components/shared/PlayerIcon";
 import { PlayerRow } from "@/components/shared/PlayerRow";
+import type { Tab } from "@/components/shared/Tabs";
+
+export const benchTab = (duel: Duel | undefined): Tab => ({ id: "bench", label: "ספסל", content: duel ? <><h2>מי עולה מהספסל</h2><BenchOrder duel={duel} /></> : null });
 
 /** מי עולה מהספסל, באיזה סדר ובמקום מי, בשני הצדדים */
-export function BenchOrder({ duel }: { duel: Duel }) {
-  if (duel.a.slots.length + duel.b.slots.length === 0) return <p className="empty">הספסלים ייחשפו אחרי הנעילה.</p>;
+function BenchOrder({ duel }: { duel: Duel }) {
+  if (lineupsHidden(duel)) return <p className="empty">הספסלים ייחשפו אחרי הנעילה.</p>;
   return (
     <>
       <p className="empty">מחליף עולה רק במקום שחקן שלא שיחק אפילו דקה, אחרי שהמשחק שלו נגמר, ורק אם נשארים לפחות 3 מגנים, 2 קשרים וחלוץ.</p>
@@ -18,20 +23,19 @@ export function BenchOrder({ duel }: { duel: Duel }) {
   );
 }
 
-function Bench({ side, tone }: { side: Side; tone: "mine" | "rival" }) {
+function Bench({ side, tone }: { side: Side; tone: SideTone }) {
   const players = useLive((d) => d.players);
   const rows = benchPlan(side.slots, (id) => players[id]!);
   return (
     <section className="stake" data-side={tone}>
-      <h3>{side.isMe ? "הספסל שלי" : <>הספסל של <bdi>{side.manager}</bdi></>}</h3>
+      <h3>הספסל <OwnerName owner={side} of /></h3>
       {rows.map((r) => <PlayerRow key={r.slot.id} id={r.slot.id} note={<Plan state={r.state} />} end={r.order ?? "ש"} />)}
     </section>
   );
 }
 
 function Plan({ state }: { state: BenchRow["state"] }) {
-  const players = useLive((d) => d.players);
-  const name = (id: number) => <PlayerName key={id} id={id} name={players[id]?.name ?? ""} />;
+  const name = (id: number) => <PlayerName key={id} id={id} />;
   switch (state.kind) {
     case "in": return <>{state.pending ? "אמור להיכנס במקום" : "נכנס במקום"} {name(state.for)}</>;
     case "skipped": return "לא שיחק, אז מדלגים עליו";

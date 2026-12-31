@@ -1,5 +1,6 @@
 import { count } from "@/lib/format";
 import { meanOf, sumOf } from "@/lib/math";
+import { RECENT_ROUNDS } from "@/lib/player/role";
 import type { PlayerGame, PointsLine, Pos, RawBootstrap, RawHistory, Upcoming } from "@/lib/types";
 import { shortNames } from "./raw";
 import { RULES } from "./rules";
@@ -53,12 +54,18 @@ export function summarize(games: PlayerGame[], type: Pos) {
     defHits: type === 1 ? 0 : played.filter((g) => g.defActions >= RULES.defActions[type]).length,
     per90: (sum((g) => g.points) / Math.max(1, minutes)) * 90,
     average: mean(played),
-    last5: mean(played.slice(-5)),
+    last5: mean(played.slice(-RECENT_ROUNDS)),
     home: mean(played.filter((g) => g.home)),
     away: mean(played.filter((g) => !g.home)),
   };
 }
 export type Season = ReturnType<typeof summarize>;
+
+/** ממספר הנקודות הזה המשחק מסומן כטוב */
+export const HIGH = 6;
+export const isHigh = (g: Pick<PlayerGame, "points">) => g.points >= HIGH;
+/** מי שלא שיחק לא קיבל אפס, אין לו ניקוד */
+export const shownPoints = (g: Pick<PlayerGame, "points" | "minutes">) => (g.minutes ? g.points : "–");
 
 type Scored = Pick<PlayerGame,
   "minutes" | "goals" | "assists" | "cleanSheet" | "conceded" | "saves" | "penSaved" | "penMissed" | "ownGoals" | "yellow" | "red" | "defActions" | "bonus">;

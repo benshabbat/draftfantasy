@@ -87,3 +87,4 @@ export const placesOf = (all: ManagerStats[], entryId: number) => {
   const me = all.find((m) => m.entryId === entryId);
   return !me ? [] : MANAGER_COLUMNS.map((c) => ({ id: c.id, title: c.title, place: 1 + all.filter((m) => c.value(m) > c.value(me)).length })).sort((a, b) => a.place - b.place);
 };
+export const placesText = (list: ReturnType<typeof placesOf>) => list.map((p) => `${p.title} (מקום ${p.place})`).join(", ");

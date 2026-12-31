@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import type { SideTone } from "@/lib/league/duel";
+import { Stops } from "@/components/shared/svg";
 
 /** מחולל קבוע, כדי שהשרת והדפדפן יציירו אותו קהל */
 function seeded(seed: number) {
@@ -22,8 +24,6 @@ const crowd = (() => {
   });
 })();
 
-type Tone = "mine" | "rival";
-
 /** היציעים: הצד שלי בצבע שלי, הצד של היריב בצבע שלו. הקהל קופץ כשהניקוד של הצד שלו עולה. */
 export function Stands({ mine, rival }: { mine: number; rival: number }) {
   return (
@@ -36,8 +36,8 @@ export function Stands({ mine, rival }: { mine: number; rival: number }) {
             ))}
           </pattern>
         ))}
-        <linearGradient id="roof-shade" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#000" stopOpacity=".34" /><stop offset="1" stopColor="#000" stopOpacity="0" /></linearGradient>
-        <radialGradient id="flood"><stop offset="0" stopColor="#fff" stopOpacity=".95" /><stop offset=".25" stopColor="#fff" stopOpacity=".4" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></radialGradient>
+        <linearGradient id="roof-shade" x1="0" x2="0" y1="0" y2="1"><Stops list={[["0", "#000", ".34"], ["1", "#000", "0"]]} /></linearGradient>
+        <radialGradient id="flood"><Stops list={[["0", "#fff", ".95"], [".25", "#fff", ".4"], ["1", "#fff", "0"]]} /></radialGradient>
       </defs>
 
       <g className="clouds"><path d="M150 40q8-20 30-14 12-20 34-8 22-6 26 14 16 0 16 12H140q-2-4 10-4zM880 30q10-18 30-10 16-16 34-2 18-2 20 12h-90z" /></g>
@@ -56,7 +56,7 @@ export function Stands({ mine, rival }: { mine: number; rival: number }) {
   );
 }
 
-function Side({ tone, score, upper, lower }: { tone: Tone; score: number; upper: string; lower: string }) {
+function Side({ tone, score, upper, lower }: { tone: SideTone; score: number; upper: string; lower: string }) {
   const [first] = useState(score);
   return (
     <g data-side={tone}>

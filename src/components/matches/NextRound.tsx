@@ -2,16 +2,15 @@
 
 import { useEffect } from "react";
 import { dayKey, fmtDay, fmtTime } from "@/lib/format";
-import { toneOf } from "@/lib/league/ownership";
 import { loanedFrom } from "@/lib/transfers/transfers";
-import type { PlayerLive, Round } from "@/lib/types";
+import type { Round } from "@/lib/types";
 import { useLeague, useLive } from "@/stores/league-provider";
-import { Crest } from "@/components/shared/Crest";
 import { ManagerName } from "@/components/shared/Owner";
+import { PlayerButton } from "@/components/shared/PlayerButton";
 import { PlayerIcon } from "@/components/shared/PlayerIcon";
-import { PosTag } from "@/components/shared/PosTag";
+import { Fact, When } from "@/components/shared/text";
 import { Pending } from "@/components/shared/ui";
-import { OthersOfLeague } from "./OthersOfLeague";
+import { LeagueName, LeaguePlayers, MatchHead } from "./MatchParts";
 
 /** מעבר בין כל מחזורי העונה. בהדגמה אין מחזורים קודמים. */
 export function RoundPicker({ value, onChange }: { value: number; onChange: (gw: number) => void }) {
@@ -40,9 +39,9 @@ export function NextRound({ gw }: { gw: number }) {
   return (
     <>
       <dl className="round-facts">
-        {round.opponentEntryId !== null && <div><dt>העימות שלי נגד</dt><dd><ManagerName entryId={round.opponentEntryId} /></dd></div>}
-        {round.waivers && <div><dt>סבב ה-waiver</dt><dd>{fmtDay(round.waivers)}, {fmtTime(round.waivers)}</dd></div>}
-        {round.deadline && <div><dt>נעילת ההרכב</dt><dd>{fmtDay(round.deadline)}, {fmtTime(round.deadline)}</dd></div>}
+        {round.opponentEntryId !== null && <Fact label="העימות שלי נגד"><ManagerName entryId={round.opponentEntryId} /></Fact>}
+        <When label="סבב ה-waiver" at={round.waivers} />
+        <When label="נעילת ההרכב" at={round.deadline} />
       </dl>
       <p className="xi-hint">השחקנים לפי הסגלים של עכשיו. מועדי המשחקים עוד יכולים להשתנות.</p>
       {!days.length && <p className="empty">עוד אין משחקים קבועים למחזור הזה.</p>}
@@ -58,34 +57,16 @@ export function NextRound({ gw }: { gw: number }) {
 
 function NextMatch({ f, rivalId }: { f: Round["fixtures"][number]; rivalId: number | null }) {
   const players = useLive((d) => d.players);
-  const managers = useLive((d) => d.managers);
   const owned = Object.values(players)
     .filter((p) => p.ownerId !== null && (p.team === f.home || p.team === f.away))
     .sort((x, y) => x.type - y.type || x.id - y.id);
-  const tones = Map.groupBy(owned, (p) => toneOf(p.ownerId, managers, rivalId));
-  const duel = [...(tones.get("mine") ?? []), ...(tones.get("rival") ?? [])];
-  const rest = tones.get("league") ?? [];
-  const tag = (p: PlayerLive) => <Tag key={p.id} p={p} tone={toneOf(p.ownerId, managers, rivalId)} against={p.team === f.home ? f.away : f.home} />;
   return (
     <article className="match" data-phase="pre">
-      <div className="match-score">
-        <Crest team={f.home} /><span>{f.homeName}</span>
-        <div className="num"><time>{f.kickoff ? fmtTime(f.kickoff) : "?"}</time></div>
-        <span>{f.awayName}</span><Crest team={f.away} />
-      </div>
-      <div className="owned">{duel.length ? duel.map(tag) : <span className="empty">אף שחקן מהעימות שלך</span>}</div>
-      <OthersOfLeague count={rest.length}><div className="owned">{rest.map(tag)}</div></OthersOfLeague>
+      <MatchHead f={f}><time>{f.kickoff ? fmtTime(f.kickoff) : "?"}</time></MatchHead>
+      <LeaguePlayers ids={owned.map((p) => p.id)} rivalId={rivalId} className="owned" row={(p, tone) => {
+        const barred = loanedFrom(p) === (p.team === f.home ? f.away : f.home);
+        return <PlayerButton key={p.id} id={p.id} data-tone={tone} data-off={barred || undefined}><PlayerIcon player={p} /><LeagueName p={p} tone={tone} />{barred && <small>מושאל, לא משחק</small>}</PlayerButton>;
+      }} />
     </article>
-  );
-}
-
-function Tag({ p, tone, against }: { p: PlayerLive; tone: string; against: string }) {
-  const openPlayer = useLeague((s) => s.openPlayer);
-  const manager = useLive((d) => (p.ownerId === null ? undefined : d.managers[p.ownerId]?.manager));
-  const barred = loanedFrom(p) === against;
-  return (
-    <button data-tone={tone} data-off={barred || undefined} onClick={() => openPlayer(p.id)}>
-      <PlayerIcon player={p} /><bdi>{p.name}</bdi><PosTag type={p.type} id={p.id} />{tone === "league" && <small><bdi>{manager}</bdi></small>}{barred && <small>מושאל, לא משחק</small>}
-    </button>
   );
 }

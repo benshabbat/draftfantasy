@@ -9,7 +9,7 @@ import { Compare } from "@/components/player/Compare";
 import { Header } from "@/components/layout/Header";
 import { LeagueEffects } from "@/components/layout/LeagueEffects";
 import { PlayerSheet } from "@/components/player/PlayerSheet";
-import { Loading } from "@/components/shared/Ready";
+import { Loading, Ready } from "@/components/shared/Ready";
 import { Search } from "@/components/layout/Search";
 import { Toasts } from "@/components/layout/Toasts";
 import { CrestDefs } from "@/components/shared/Crest";
@@ -54,7 +54,7 @@ async function League({ children }: { children: ReactNode }) {
       <CrestDefs />
       <LeagueEffects />
       <Header />
-      <main><ViewTransition>{children}</ViewTransition></main>
+      <main><ViewTransition><Ready>{children}</Ready></ViewTransition></main>
       <Compare />
       <PlayerSheet />
       <Search />

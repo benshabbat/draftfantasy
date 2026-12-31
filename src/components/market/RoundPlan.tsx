@@ -1,18 +1,20 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { fmtDay, fmtTime } from "@/lib/format";
-import { bestLineup, edge, total } from "@/lib/league/lineup";
+import { LINE_OPTIONS } from "@/lib/format";
+import { bestLineup, edge, threats, total } from "@/lib/league/lineup";
 import { roundReplacement, roundSwaps } from "@/lib/market/swaps";
 import type { Rated, RoundPicks } from "@/lib/types";
 import { useLeague, useLive, useMyEntryId, usePlayer } from "@/stores/league-provider";
 import { useSettings } from "@/stores/settings-store";
 import { MarketPending } from "@/components/shared/MarketPending";
 import { NextFixtures } from "@/components/shared/NextFixtures";
-import { PlayerIcon, PlayerLabel } from "@/components/shared/PlayerIcon";
+import { PlayerButton } from "@/components/shared/PlayerButton";
+import { PlayerIcon } from "@/components/shared/PlayerIcon";
+import { When } from "@/components/shared/text";
 import { Pending, Segmented } from "@/components/shared/ui";
 import { Forecast } from "./NextLineup";
-import { Pick, POSITIONS } from "./Pick";
+import { PickList, PickTitle } from "./Pick";
 
 /** נגד מי אני בכל מחזור, ומי מהפנויים הכי יחזק אותי בו */
 export function RoundPlan() {
@@ -50,35 +52,34 @@ function Plan({ plan, far }: { plan: RoundPicks; far: boolean }) {
   const before = bestLineup(plan.mine)?.xi;
   const after = bestLineup(squad)?.xi;
   const rival = bestLineup(plan.rival)?.xi;
-  const threats = [...(rival ?? [])].sort((a, b) => b.score - a.score).slice(0, 3);
   const taken = new Set(swaps.map((s) => s.rec.id));
   return (
     <>
       <dl className="round-facts">
-        {plan.waivers && <div><dt>בקשות waiver עד</dt><dd>{fmtDay(plan.waivers)}, {fmtTime(plan.waivers)}</dd></div>}
-        {plan.deadline && <div><dt>נעילת ההרכב</dt><dd>{fmtDay(plan.deadline)}, {fmtTime(plan.deadline)}</dd></div>}
+        <When label="בקשות waiver עד" at={plan.waivers} />
+        <When label="נעילת ההרכב" at={plan.deadline} />
       </dl>
       {before && plan.rivalId !== null && <Forecast mine={before} squad={plan.rival} rivalId={plan.rivalId} meId={me} title={`מולך במחזור ${plan.gw}:`} />}
 
       <section className="picks">
         <h2>את מי להביא</h2>
-        {swaps.length ? <ol>{swaps.map((s) => <Pick key={s.rec.id} rec={s.rec} out={s.out} games={plan.games} />)}</ol> : <p className="empty">אין פנוי שמחזק את ההרכב שלך במחזור הזה. עדיף להישאר עם מי שיש.</p>}
+        <PickList list={swaps} games={plan.games} empty="אין פנוי שמחזק את ההרכב שלך במחזור הזה. עדיף להישאר עם מי שיש." />
         {swaps.length > 0 && after && rival && before && <p className="how">{outlook(total(before), total(after), total(rival))}</p>}
       </section>
 
-      {threats.length > 0 && (
+      {rival && (
         <section className="picks">
           <h2>ממי להיזהר</h2>
-          <ol className="threats">{threats.map((t) => <Threat key={t.id} t={t} games={plan.games} />)}</ol>
+          <Threats list={threats(rival)} games={plan.games} />
         </section>
       )}
 
-      {POSITIONS.map((p) => {
-        const list = plan.free.filter((r) => r.type === p.id && !taken.has(r.id));
+      {LINE_OPTIONS.map(({ id, label }) => {
+        const list = plan.free.filter((r) => r.type === id && !taken.has(r.id));
         return list.length > 0 && (
-          <section key={p.id} className="picks">
-            <h3>עוד פנויים: {p.label}</h3>
-            <ol>{list.map((r) => <Pick key={r.id} rec={r} out={roundReplacement(r, plan.mine, keep)} games={plan.games} />)}</ol>
+          <section key={id} className="picks">
+            <h3>עוד פנויים: {label}</h3>
+            <PickList list={list.map((rec) => ({ rec, out: roundReplacement(rec, plan.mine, keep) }))} games={plan.games} empty="" />
           </section>
         );
       })}
@@ -97,13 +98,16 @@ function outlook(before: number, after: number, rival: number) {
   return `יחד הם מחזקים את ההרכב שלך ב-${gain}%. ${was === now ? `על הנייר עדיין ${now}` : `על הנייר ${now}, במקום ש${was}`}.`;
 }
 
-export function Threat({ t, games }: { t: Rated; games: RoundPicks["games"] }) {
-  const p = usePlayer(t.id);
-  const openPlayer = useLeague((s) => s.openPlayer);
+type Games = RoundPicks["games"];
+/** השחקנים הכי חזקים של היריב, והמשחקים שלהם באותו מחזור */
+export const Threats = ({ list, games }: { list: Rated[]; games: Games }) => <ol className="threats">{list.map((t) => <Threat key={t.id} id={t.id} games={games} />)}</ol>;
+
+function Threat({ id, games }: { id: number; games: Games }) {
+  const p = usePlayer(id);
   if (!p) return null;
   return (
     <li>
-      <button onClick={() => openPlayer(p.id)}><PlayerIcon player={p} /><span className="pick-name"><PlayerLabel player={p} /><small>כושר {p.form.toFixed(1)}, {p.total} נק&apos;</small></span></button>
+      <PlayerButton id={p.id}><PlayerIcon player={p} /><PickTitle p={p} team={false} /></PlayerButton>
       <NextFixtures player={p} games={games[p.teamId] ?? []} />
     </li>
   );

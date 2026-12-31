@@ -1,19 +1,18 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { fmtDay, fmtTime } from "@/lib/format";
-import { hasRun, lastMove } from "@/lib/league/moves";
+import { count, fmtWhen } from "@/lib/format";
+import { hasRun, lastMove, MOVE_NAME } from "@/lib/league/moves";
 import type { Claim, MoveRound } from "@/lib/types";
-import { useLeague, useLive, usePlayer } from "@/stores/league-provider";
+import { useLeague, useLive, useMyEntryId, useNextRivalId } from "@/stores/league-provider";
 import { useSettings } from "@/stores/settings-store";
-import { Icon } from "@/components/shared/icons";
 import { MarketPending } from "@/components/shared/MarketPending";
-import { ManagerName } from "@/components/shared/Owner";
-import { PlayerName } from "@/components/shared/PlayerIcon";
+import { ManagerName, NextRivalMark } from "@/components/shared/Owner";
+import { PlayerLink } from "@/components/shared/PlayerIcon";
+import { Notice } from "@/components/shared/text";
 import { Segmented } from "@/components/shared/ui";
 
-const when = (iso: string) => `${fmtDay(iso)}, ${fmtTime(iso)}`;
-const swaps = (n: number) => (n === 0 ? "בלי חילופים" : n === 1 ? "חילוף אחד" : `${n} חילופים`);
+const swaps = (n: number) => (n ? count(n, "חילוף אחד", "חילופים") : "בלי חילופים");
 
 /** מי ביקש, מי קיבל ומי לקח שחקן פנוי. שלי לחוד, ושל היריבים לחוד. */
 export function MovesView() {
@@ -29,7 +28,8 @@ export function MovesView() {
 function Rounds({ rounds }: { rounds: MoveRound[] }) {
   const now = useLive((d) => d.updatedAt);
   const managers = useLive((d) => d.managers);
-  const next = useLive((d) => d.next?.opponentEntryId ?? null);
+  const me = useMyEntryId();
+  const next = useNextRivalId();
   const loaded = useSettings((s) => s.loaded);
   const markMoves = useSettings((s) => s.markMoves);
   const [picked, setPicked] = useState<number | null>(null);
@@ -42,15 +42,13 @@ function Rounds({ rounds }: { rounds: MoveRound[] }) {
 
   const of = (id: number) => round?.claims.filter((c) => c.entryId === id) ?? [];
   const done = (id: number) => of(id).filter((c) => c.result === "done").length;
-  const ids = Object.keys(managers).map(Number);
-  const me = ids.find((id) => managers[id]!.isMe);
   // היריב הבא ראשון, ואחריו מי שהחליף הכי הרבה
-  const rivals = ids.filter((id) => id !== me).sort((a, b) => Number(b === next) - Number(a === next) || done(b) - done(a) || of(b).length - of(a).length);
+  const rivals = Object.keys(managers).map(Number).filter((id) => id !== me).sort((a, b) => Number(b === next) - Number(a === next) || done(b) - done(a) || of(b).length - of(a).length);
   const quiet = rivals.filter((id) => !of(id).length);
 
   return (
     <>
-      {coming?.waivers && <p className="notice"><Icon name="clock" />סבב ה-waiver של מחזור {coming.gw} ירוץ ב{when(coming.waivers)}. הבקשות יופיעו כאן אחריו.</p>}
+      {coming?.waivers && <Notice>סבב ה-waiver של מחזור {coming.gw} ירוץ ב{fmtWhen(coming.waivers)}. הבקשות יופיעו כאן אחריו.</Notice>}
       {past.length > 1 && <Segmented label="מחזור" options={past.map((r) => ({ id: r.gw, label: `מחזור ${r.gw}` }))} value={round?.gw ?? null} onChange={setPicked} />}
       {!round ? <p className="empty">עוד לא היו חילופים בליגה.</p> : (
         <>
@@ -60,13 +58,13 @@ function Rounds({ rounds }: { rounds: MoveRound[] }) {
               <h2>היריבים</h2>
               <ul className="cards">{rivals.filter((id) => of(id).length).map((id) => (
                 <li key={id} className="card">
-                  <header><strong><ManagerName entryId={id} />{id === next && <i>היריב הבא</i>}</strong><span className="stage-tag">{swaps(done(id))}</span></header>
+                  <header><strong><ManagerName entryId={id} /><NextRivalMark entryId={id} /></strong><span className="stage-tag">{swaps(done(id))}</span></header>
                   <Claims claims={of(id)} />
                 </li>
               ))}</ul>
               {quiet.length > 0 && <p className="quiet">לא ביקשו ולא החליפו: {quiet.map((id) => <ManagerName key={id} entryId={id} />)}</p>}
             </section>
-            {me !== undefined && (
+            {me > 0 && (
               <aside className="panel">
                 <header><h2>שלי</h2><span className="stage-tag">{swaps(done(me))}</span></header>
                 {of(me).length ? <Claims claims={of(me)} mine /> : <p className="empty">לא ביקשת ולא החלפת במחזור הזה.</p>}
@@ -91,10 +89,10 @@ function Summary({ round: r }: { round: MoveRound }) {
   return (
     <>
       <strong>מחזור {r.gw}.</strong>{" "}
-      {r.waivers && (asked ? `סבב ה-waiver רץ ב${when(r.waivers)}.` : `מועד סבב ה-waiver היה ב${when(r.waivers)}, ולא פורסמו בו בקשות.`)}{" "}
+      {r.waivers && (asked ? `סבב ה-waiver רץ ב${fmtWhen(r.waivers)}.` : `מועד סבב ה-waiver היה ב${fmtWhen(r.waivers)}, ולא פורסמו בו בקשות.`)}{" "}
       {done.length === 0 ? "אף אחד לא החליף שחקן."
         : done.length === 1 ? `חילוף אחד, ${waivers ? "ב-waiver" : "של שחקן פנוי"}.`
-        : `${swaps(done.length)} אצל ${who === 1 ? "מנג'ר אחד" : `${who} מנג'רים`}${kinds}.`}
+        : `${swaps(done.length)} אצל ${count(who, "מנג'ר אחד", "מנג'רים")}${kinds}.`}
     </>
   );
 }
@@ -109,11 +107,11 @@ function Claims({ claims, mine }: { claims: Claim[]; mine?: boolean }) {
       <ul className="claims">{main.map((c) => <Row key={c.id} c={c} mine={mine} />)}</ul>
       {spare.length > 0 && (
         <details>
-          <summary>{spare.length === 1 ? "בקשת גיבוי אחת שלא נדרשה" : `${spare.length} בקשות גיבוי שלא נדרשו`}</summary>
+          <summary>{count(spare.length, "בקשת גיבוי אחת שלא נדרשה", "בקשות גיבוי שלא נדרשו")}</summary>
           <ul className="claims">{outs.map((out) => (
             <li key={out}>
-              <p>{spare.filter((c) => c.outId === out).map((c) => <Name key={c.id} id={c.inId} />)}</p>
-              <small>במקום <Name id={out} /></small>
+              <p>{spare.filter((c) => c.outId === out).map((c) => <PlayerLink key={c.id} id={c.inId} />)}</p>
+              <small>במקום <PlayerLink id={out} /></small>
             </li>
           ))}</ul>
         </details>
@@ -124,25 +122,19 @@ function Claims({ claims, mine }: { claims: Claim[]; mine?: boolean }) {
 
 function Row({ c, mine }: { c: Claim; mine?: boolean }) {
   const before = useSettings((s) => s.movesBefore);
-  const byMe = useLive((d) => c.takenBy !== null && !!d.managers[c.takenBy]?.isMe);
+  const byMe = c.takenBy === useMyEntryId();
   if (c.result !== "done") {
     return (
       <li>
-        <p><b><Name id={c.inId} /></b> לא התקבל{c.takenBy !== null && (byMe ? ", אתה לקחת קודם" : <>, <ManagerName entryId={c.takenBy} /> לקח קודם</>)}</p>
-        <small>{mine ? "ביקשת" : "ביקש"} אותו במקום <Name id={c.outId} /></small>
+        <p><b><PlayerLink id={c.inId} /></b> לא התקבל{c.takenBy !== null && (byMe ? ", אתה לקחת קודם" : <>, <ManagerName entryId={c.takenBy} /> לקח קודם</>)}</p>
+        <small>{mine ? "ביקשת" : "ביקש"} אותו במקום <PlayerLink id={c.outId} /></small>
       </li>
     );
   }
   return (
     <li>
-      <p><b className="in"><Name id={c.inId} /></b> במקום <Name id={c.outId} /></p>
-      <small>{c.kind === "waiver" ? "waiver" : `שחקן פנוי, ${when(c.at)}`}{before !== null && c.id > before && <em>חדש</em>}</small>
+      <p><b className="in"><PlayerLink id={c.inId} /></b> במקום <PlayerLink id={c.outId} /></p>
+      <small>{MOVE_NAME[c.kind]}{c.kind === "free" && `, ${fmtWhen(c.at)}`}{before !== null && c.id > before && <em>חדש</em>}</small>
     </li>
   );
-}
-
-function Name({ id }: { id: number }) {
-  const p = usePlayer(id);
-  const openPlayer = useLeague((s) => s.openPlayer);
-  return p ? <button onClick={() => openPlayer(id)}><PlayerName id={id} name={p.name} /></button> : <bdi>#{id}</bdi>;
 }

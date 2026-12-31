@@ -1,12 +1,12 @@
 "use client";
 
-import { fmtAgo } from "@/lib/format";
 import { passes, type Filter } from "@/lib/league/ownership";
 import type { Update, UpdateKind } from "@/lib/types";
 import { useFilterContext, useLeague, usePlayer } from "@/stores/league-provider";
 import { useSettings } from "@/stores/settings-store";
 import { FeedItem } from "@/components/shared/FeedItem";
 import { MarketPending } from "@/components/shared/MarketPending";
+import { Ext, FeedKind } from "@/components/shared/text";
 
 const KIND_NAME: Record<UpdateKind, string> = {
   out: "לא כשיר", doubt: "בספק", back: "חזר", left: "עזב", transfer: "שוק ההעברות", claim: "חילוף", new: "חדש ב-FPL",
@@ -38,9 +38,8 @@ function Item({ u }: { u: Update }) {
   if (!p) return null;
   const fresh = !!since && !!u.at && u.at > since;
   return (
-    <FeedItem player={p} ownerId={u.ownerId} fresh={fresh}
-      kind={<><b data-kind={u.kind}>{KIND_NAME[u.kind]}</b><small>{fresh && <em>חדש</em>} {u.at && <time dateTime={u.at}>{fmtAgo(u.at)}</time>}</small></>}>
-      {u.text && <p>{u.text}{u.source && <> <a href={u.source.url} target="_blank" rel="noreferrer">{u.source.name}</a></>}</p>}
+    <FeedItem player={p} ownerId={u.ownerId} fresh={fresh} kind={<FeedKind kind={u.kind} fresh={fresh} at={u.at}>{KIND_NAME[u.kind]}</FeedKind>}>
+      {u.text && <p>{u.text}{u.source && <> <Ext href={u.source.url}>{u.source.name}</Ext></>}</p>}
     </FeedItem>
   );
 }

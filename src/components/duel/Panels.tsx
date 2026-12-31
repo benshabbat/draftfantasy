@@ -1,14 +1,19 @@
 "use client";
 
-import { fmtAgo, fmtDay, fmtTime, signed } from "@/lib/format";
+import { counts, fmtTime, signed } from "@/lib/format";
 import { effectiveXI } from "@/lib/league/autosub";
+import { isOfficial, type SideTone } from "@/lib/league/duel";
+import { roundOver } from "@/lib/league/fixtures";
+import { MOVE_NAME } from "@/lib/league/moves";
+import { toneOf, TONES } from "@/lib/league/ownership";
 import { pendingFor } from "@/lib/league/pending";
 import type { Duel, Side } from "@/lib/types";
-import { useLeague, useLive, useMyDuel } from "@/stores/league-provider";
+import { useLeague, useLive, useMyRivalId } from "@/stores/league-provider";
 import { useSettings } from "@/stores/settings-store";
 import { ManagerName, OwnerTag } from "@/components/shared/Owner";
 import { PlayerName } from "@/components/shared/PlayerIcon";
 import { PlayerRow } from "@/components/shared/PlayerRow";
+import { Ago, Fact, When } from "@/components/shared/text";
 
 export function DuelList({ duels, selected, onSelect }: { duels: Duel[]; selected?: string; onSelect?: (id: string) => void }) {
   return (
@@ -34,7 +39,7 @@ export function Stakes({ duel }: { duel: Duel }) {
     effectiveXI(side.slots)
       .flatMap((s) => { const p = players[s.id]; return p ? pendingFor(p).filter((x) => x.kind !== "full").map((x) => ({ ...x, id: p.id })) : []; })
       .sort((a, b) => b.points - a.points);
-  const sides = [{ side: duel.a, tone: "mine" }, { side: duel.b, tone: "rival" }].map((x) => ({ ...x, items: list(x.side) }));
+  const sides = ([[duel.a, "mine"], [duel.b, "rival"]] as [Side, SideTone][]).map(([side, tone]) => ({ side, tone, items: list(side) }));
   if (sides.every((s) => !s.items.length)) return <p className="empty">בזמן משחקים יופיעו כאן שער נקי, פעולות הגנה ובונוס שעוד יכולים להשתנות.</p>;
   return sides.filter((s) => s.items.length).map(({ side, tone, items }) => (
     <section key={tone} className="stake" data-side={tone}>
@@ -57,28 +62,27 @@ export function Changes() {
   const changes = useLeague((s) => s.changes);
   const players = useLive((d) => d.players);
   const managers = useLive((d) => d.managers);
-  const rival = useMyDuel()?.b.entryId;
+  const rival = useMyRivalId();
   if (changes.length) {
     return changes.slice(0, 12).map((c) => <PlayerRow key={`${c.id}${c.at}`} id={c.playerId} note={<>{c.label}, {c.detail}, {fmtTime(c.at)}</>} />);
   }
   // לפני שקרה משהו חדש: מי כבר כבש או בישל, קודם אצלי, אחר כך אצל היריב
-  const rank = (owner: number) => (managers[owner]?.isMe ? 0 : owner === rival ? 1 : 2);
+  const rank = (owner: number | null) => TONES.indexOf(toneOf(owner, managers, rival));
   const rows = Object.values(players)
     .filter((p) => p.ownerId !== null && p.goals + p.assists > 0)
-    .sort((a, b) => rank(a.ownerId!) - rank(b.ownerId!) || b.points - a.points);
+    .sort((a, b) => rank(a.ownerId) - rank(b.ownerId) || b.points - a.points);
   if (!rows.length) return <p className="empty">שערים ובישולים יופיעו כאן ברגע שהם קורים.</p>;
-  return rows.slice(0, 8).map((p) => {
-    const did = [p.goals && (p.goals > 1 ? `${p.goals} שערים` : "שער"), p.assists && (p.assists > 1 ? `${p.assists} בישולים` : "בישול")].filter(Boolean).join(" ו");
-    return <PlayerRow key={p.id} id={p.id} note={<>{did}, <OwnerTag ownerId={p.ownerId} /></>} />;
-  });
+  return rows.slice(0, 8).map((p) => (
+    <PlayerRow key={p.id} id={p.id} note={<>{counts([[p.goals, "שער", "שערים"], [p.assists, "בישול", "בישולים"]], " ו")}, <OwnerTag ownerId={p.ownerId} /></>} />
+  ));
 }
 
 /** עמודה לכל מספר. "1-0-0" ברצף נקרא הפוך בעברית, וניצחון נראה כמו הפסד. */
 export function LeagueTable() {
   const table = useLive((d) => d.table);
   const gw = useLive((d) => d.gw);
-  const over = useLive((d) => d.fixtures.every((f) => f.phase === "done"));
-  const official = useLive((d) => d.duels.every((x) => x.finished));
+  const over = useLive(roundOver);
+  const official = useLive(isOfficial);
   return (
     <>
       <h2>{over ? `הטבלה אחרי מחזור ${gw}` : "הטבלה אם המחזור נגמר עכשיו"}</h2>
@@ -109,7 +113,7 @@ export function Moves() {
     <ul className="moves">
       {moves.slice(0, 14).map((m) => (
         <li key={m.id} data-me={m.isMe || undefined}>
-          <span><strong><ManagerName entryId={m.entryId} /></strong><small>{m.kind === "waiver" ? "waiver" : "שחקן פנוי"}, {fmtAgo(m.at)}</small></span>
+          <span><strong><ManagerName entryId={m.entryId} /></strong><small>{MOVE_NAME[m.kind]}, <Ago at={m.at} /></small></span>
           <p><b className="in"><PlayerName id={m.inId} name={m.inName} /></b> במקום <PlayerName id={m.outId} name={m.outName} /></p>
         </li>
       ))}
@@ -122,9 +126,9 @@ export function NextUp() {
   if (!n) return null;
   return (
     <dl className="next">
-      {n.waivers && <div><dt>ה-waiver הבא</dt><dd>{fmtDay(n.waivers)}, {fmtTime(n.waivers)}</dd></div>}
-      {n.deadline && <div><dt>נעילת הרכב, מחזור {n.gw}</dt><dd>{fmtDay(n.deadline)}, {fmtTime(n.deadline)}</dd></div>}
-      {n.opponentEntryId !== null && <div><dt>היריב הבא</dt><dd><ManagerName entryId={n.opponentEntryId} /></dd></div>}
+      <When label="ה-waiver הבא" at={n.waivers} />
+      <When label={`נעילת הרכב, מחזור ${n.gw}`} at={n.deadline} />
+      {n.opponentEntryId !== null && <Fact label="היריב הבא"><ManagerName entryId={n.opponentEntryId} /></Fact>}
     </dl>
   );
 }

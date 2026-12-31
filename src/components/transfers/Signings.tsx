@@ -2,16 +2,19 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { fmtAgo } from "@/lib/format";
+import { count } from "@/lib/format";
 import { unseen } from "@/lib/transfers/signings";
 import type { Signing } from "@/lib/types";
-import { useLeague, usePlayer } from "@/stores/league-provider";
+import { useLeague, usePlayer, usePool } from "@/stores/league-provider";
 import { settingsStore, useSettings } from "@/stores/settings-store";
 import { TeamName } from "@/components/shared/Crest";
 import { Icon } from "@/components/shared/icons";
+import { NewsPending } from "@/components/shared/MarketPending";
 import { OwnerTag } from "@/components/shared/Owner";
+import { PlayerButton } from "@/components/shared/PlayerButton";
 import { PosTag } from "@/components/shared/PosTag";
-import { Pending } from "@/components/shared/ui";
+import { Ext, FeedKind } from "@/components/shared/text";
+import { Route } from "./Route";
 
 /** במסך הבית: מי חתם ועוד לא ראיתי. נעלם אחרי שנכנסים לרשימה. */
 export function NewSignings() {
@@ -23,7 +26,7 @@ export function NewSignings() {
   return (
     <section className="next-step" aria-label="חתימות חדשות" aria-live="polite">
       <div>
-        <h2>{fresh.length === 1 ? "חתימה חדשה" : `${fresh.length} חתימות חדשות`}</h2>
+        <h2>{count(fresh.length, "חתימה חדשה", "חתימות חדשות")}</h2>
         <ul className="signed-names">{fresh.slice(0, 3).map((s) => <li key={s.key}><bdi>{s.name}</bdi> <TeamName team={s.to} />{!s.official && <small>לפי הכותרות</small>}</li>)}</ul>
         {fresh.length > 3 && <p>ועוד {fresh.length - 3}</p>}
       </div>
@@ -35,8 +38,6 @@ export function NewSignings() {
 /** כל מי שחתם בליגה בינואר */
 export function SigningList() {
   const list = useLeague((s) => s.news?.signings);
-  const error = useLeague((s) => s.newsError);
-  const retry = useLeague((s) => s.refreshNews);
   const loaded = useSettings((s) => s.loaded);
   // מה שהיה חדש כשנכנסתי נשאר מסומן עד שיוצאים
   const [before, setBefore] = useState<string[] | null>(null);
@@ -48,11 +49,9 @@ export function SigningList() {
   }, [loaded, list]);
 
   // מי שעבר ולא שייך לאף אחד עוד לא נטען
-  const missing = useLeague((s) => !s.pool && !!list?.some((x) => x.id !== null && !s.data?.players[x.id]));
-  const loadPool = useLeague((s) => s.loadPool);
-  useEffect(() => { if (missing) void loadPool(); }, [missing, loadPool]);
+  usePool(useLeague((s) => !!list?.some((x) => x.id !== null && !s.data?.players[x.id])));
 
-  if (!list) return <Pending error={error} loading="טוען את החתימות" failed="החתימות לא נטענו." retry={() => void retry()} />;
+  if (!list) return <NewsPending loading="טוען את החתימות" failed="החתימות לא נטענו." />;
   const sure = list.filter((s) => !s.unsure); const rest = list.filter((s) => s.unsure);
   const row = (s: Signing) => <Row key={s.key} s={s} fresh={before !== null && !before.includes(s.key)} />;
   return (
@@ -66,15 +65,14 @@ export function SigningList() {
 
 function Row({ s, fresh }: { s: Signing; fresh: boolean }) {
   const p = usePlayer(s.id);
-  const openPlayer = useLeague((x) => x.openPlayer);
   return (
     <li data-new={fresh || undefined}>
       <div>
-        <strong>{s.id !== null ? <button className="link" onClick={() => openPlayer(s.id!)}><bdi>{s.name}</bdi></button> : <bdi>{s.name}</bdi>} {s.type && <PosTag type={s.type} id={s.id ?? undefined} />}</strong>
-        <span className="route">{s.from && <><TeamName team={s.from} /><i role="img" aria-label="אל"><Icon name="to" /></i></>}<TeamName team={s.to} /></span>
-        <span className="feed-kind"><b data-kind={s.official ? "back" : "doubt"}>{s.official ? "ב-FPL" : "לפי הכותרות"}</b><small>{fresh && <em>חדש</em>} {s.at && <time dateTime={s.at}>{fmtAgo(s.at)}</time>}</small></span>
+        <strong>{s.id !== null ? <PlayerButton id={s.id} className="link"><bdi>{s.name}</bdi></PlayerButton> : <bdi>{s.name}</bdi>} {s.type && <PosTag type={s.type} id={s.id ?? undefined} />}</strong>
+        <Route from={s.from} to={s.to} />
+        <FeedKind kind={s.official ? "back" : "doubt"} fresh={fresh} at={s.at}>{s.official ? "ב-FPL" : "לפי הכותרות"}</FeedKind>
       </div>
-      <p>{p && s.official ? <OwnerTag ownerId={p.ownerId} locked={p.locked} badge /> : !s.official && s.id === null && "עוד לא ב-FPL, אז אי אפשר לבקש אותו עדיין."}{s.source && <> <a href={s.source.url} target="_blank" rel="noreferrer"><Icon name="news" /><bdi>{s.source.title ?? s.source.name}</bdi></a></>}</p>
+      <p>{p && s.official ? <OwnerTag ownerId={p.ownerId} locked={p.locked} badge /> : !s.official && s.id === null && "עוד לא ב-FPL, אז אי אפשר לבקש אותו עדיין."}{s.source && <> <Ext href={s.source.url}><Icon name="news" /><bdi>{s.source.title ?? s.source.name}</bdi></Ext></>}</p>
     </li>
   );
 }

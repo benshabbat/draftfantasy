@@ -1,16 +1,19 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { count } from "@/lib/format";
+import { clubAt } from "@/lib/league/fixtures";
+import { SIDES, type MatchSide } from "@/lib/league/raw";
 import type { Defence, Fixture, MatchStat, Shooter, TimelineWho } from "@/lib/types";
-import { useLeague, useOwner, usePlayer } from "@/stores/league-provider";
+import { useLeague, useOwner, usePlayer, usePool } from "@/stores/league-provider";
 import { Crest, TeamName } from "@/components/shared/Crest";
+import { useShort } from "@/components/shared/hooks";
+import { OwnerName } from "@/components/shared/Owner";
 import { PlayerName } from "@/components/shared/PlayerIcon";
 import { PosTag } from "@/components/shared/PosTag";
 
 /** הנתונים של הקבוצות, מי בעט לשער, ומי הבועטים הקבועים */
 export function MatchStats({ f, stats, shooters, defence }: { f: Fixture; stats: MatchStat[]; shooters: Shooter[]; defence: Defence[] }) {
-  const loadPool = useLeague((s) => s.loadPool);
-  useEffect(() => { void loadPool(); }, [loadPool]);
+  usePool();
   const free = shooters.some((s) => s.freeKicks > 0);
   return (
     <>
@@ -24,21 +27,21 @@ export function MatchStats({ f, stats, shooters, defence }: { f: Fixture; stats:
   );
 }
 
-interface Row { who: TimelineWho; side: "h" | "a"; values: number[] }
+interface Row { who: TimelineWho; side: MatchSide; values: number[] }
 const FEW = 8;
 
 /** שחקן בכל שורה, עם הקבוצה ומי מחזיק בו. מתחילים מהראשונים, והשאר בלחיצה. */
 function PlayerTable({ f, title, columns, rows }: { f: Fixture; title: string; columns: string[]; rows: Row[] }) {
-  const [all, setAll] = useState(false);
+  const { shown, button } = useShort(rows, FEW, `עוד ${count(rows.length - FEW, "שחקן אחד", "שחקנים")}`);
   if (!rows.length) return null;
   return (
     <>
       <table className="shooters">
         <caption>{title}</caption>
         <thead><tr><th scope="col"><span className="sr">שחקן</span></th>{columns.map((c) => <th key={c} scope="col">{c}</th>)}</tr></thead>
-        <tbody>{(all ? rows : rows.slice(0, FEW)).map((r) => <PlayerLine key={`${r.side}${r.who.id ?? r.who.name}`} r={r} team={r.side === "h" ? f.home : f.away} />)}</tbody>
+        <tbody>{shown.map((r) => <PlayerLine key={`${r.side}${r.who.id ?? r.who.name}`} r={r} team={clubAt(f, r.side)} />)}</tbody>
       </table>
-      {rows.length > FEW && <button className="link more" aria-expanded={all} onClick={() => setAll(!all)}>{all ? "להציג פחות" : `עוד ${rows.length - FEW} שחקנים`}</button>}
+      {button}
     </>
   );
 }
@@ -48,7 +51,7 @@ function PlayerLine({ r, team }: { r: Row; team: string }) {
   const { owner, tone } = useOwner(p?.ownerId);
   return (
     <tr data-tone={tone}>
-      <th scope="row"><span><Crest team={team} /><span><bdi>{p?.name ?? r.who.name}</bdi>{p && <PosTag type={p.type} id={p.id} />}{owner && <small>{owner.isMe ? "שלי" : <bdi>{owner.manager}</bdi>}</small>}</span></span></th>
+      <th scope="row"><span><Crest team={team} /><span><bdi>{p?.name ?? r.who.name}</bdi>{p && <PosTag type={p.type} id={p.id} />}{owner && <small><OwnerName owner={owner} /></small>}</span></span></th>
       {r.values.map((v, i) => <td key={i} data-none={v === 0 || undefined}><b className="num">{v}</b></td>)}
     </tr>
   );
@@ -57,19 +60,18 @@ function PlayerLine({ r, team }: { r: Row; team: string }) {
 /** אין מקור שמפרסם מי הרים כל קרן, אז מוצג מספר הקרנות של הקבוצה ומי הבועטים הקבועים */
 function Takers({ f, corners }: { f: Fixture; corners: MatchStat | undefined }) {
   const clubs = useLeague((s) => s.market?.setPieces);
-  const pool = useLeague((s) => s.pool) ?? {};
-  const rows = ([["h", f.home], ["a", f.away]] as const).flatMap(([side, team]) => {
-    const t = clubs?.find((c) => c.team === team);
-    return t && t.corners.length + t.freeKicks.length > 0 ? [{ side, team, t }] : [];
+  const rows = SIDES.flatMap((side) => {
+    const t = clubs?.find((c) => c.team === clubAt(f, side));
+    return t && t.corners.length + t.freeKicks.length > 0 ? [{ side, t }] : [];
   });
   if (!rows.length) return null;
-  const names = (ids: number[]) => ids.slice(0, 2).map((id) => pool[id] && <PlayerName key={id} id={id} name={pool[id]!.name} />);
+  const names = (ids: number[]) => ids.slice(0, 2).map((id) => <PlayerName key={id} id={id} />);
   return (
     <section className="match-takers">
       <h3>מי מרים</h3>
-      {rows.map(({ side, team, t }) => (
+      {rows.map(({ side, t }) => (
         <div key={side}>
-          <Crest team={team} />
+          <Crest team={t.team} />
           <p>{t.corners.length > 0 && <span><span>{corners ? `${corners[side]} קרנות:` : "קרנות:"}</span>{names(t.corners)}</span>}
             {t.freeKicks.length > 0 && <span><span>חופשיות:</span>{names(t.freeKicks)}</span>}</p>
         </div>

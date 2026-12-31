@@ -1,8 +1,8 @@
-import { STATUS_NAME } from "@/lib/format";
-import { canPlay, readAvailability } from "@/lib/player/availability";
+import { statusName } from "@/lib/format";
+import { readAvailability } from "@/lib/player/availability";
 import type { LiveState, PlayerLive } from "@/lib/types";
 import { myRivalId } from "./duel";
-import { toneOf, type Tone } from "./ownership";
+import { toneOf, TONES, type Tone } from "./ownership";
 
 export interface Change {
   id: string;
@@ -19,7 +19,6 @@ export interface Change {
 const EVENTS: [keyof PlayerLive, string][] = [
   ["goals", "שער"], ["assists", "בישול"], ["red", "כרטיס אדום"], ["penSaved", "פנדל נעצר"], ["penMissed", "פנדל הוחמץ"], ["ownGoals", "שער עצמי"],
 ];
-const ORDER: Tone[] = ["mine", "rival", "league", "free"];
 
 export const changeTitle = (c: Change) => `${c.label}: ${c.name}`;
 
@@ -48,8 +47,8 @@ export function diff(prev: LiveState, next: LiveState): Change[] {
     }
     if (p.status !== q.status) {
       const why = readAvailability(p.news).text;
-      add(`status-${p.status}`, p.status === "a" ? "חזר לכשירות" : canPlay(p.status) ? "בספק" : STATUS_NAME[p.status] ?? "עדכון", [holder(p.ownerId), why].filter(Boolean).join(", "));
+      add(`status-${p.status}`, p.status === "a" ? "חזר לכשירות" : statusName(p.status), [holder(p.ownerId), why].filter(Boolean).join(", "));
     }
   }
-  return out.sort((a, b) => ORDER.indexOf(a.tone) - ORDER.indexOf(b.tone));
+  return out.sort((a, b) => TONES.indexOf(a.tone) - TONES.indexOf(b.tone));
 }

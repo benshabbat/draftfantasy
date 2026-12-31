@@ -3,9 +3,11 @@
 import Link from "next/link";
 import { useState } from "react";
 import { dayKey, fmtDay, fmtTime } from "@/lib/format";
+import { duelPlayers } from "@/lib/league/duel";
 import { byRelevance } from "@/lib/league/fixtures";
 import { useLive, useMyDuel } from "@/stores/league-provider";
 import { Crest } from "@/components/shared/Crest";
+import { Min } from "@/components/shared/text";
 import { Segmented } from "@/components/shared/ui";
 import { MatchCard } from "./MatchCard";
 
@@ -17,7 +19,7 @@ export function FixtureStrip() {
         <Link key={f.id} href={{ pathname: "/matches", hash: `m${f.id}` }} data-phase={f.phase}>
           <span><Crest team={f.home} /><bdi>{f.home}</bdi><b className="num">{f.homeScore ?? ""}</b></span>
           <span><Crest team={f.away} /><bdi>{f.away}</bdi><b className="num">{f.awayScore ?? ""}</b></span>
-          <small>{f.phase === "live" ? <bdi>{f.minute}′</bdi> : f.phase === "done" ? "סיום" : fmtTime(f.kickoff)}</small>
+          <small>{f.phase === "live" ? <Min n={f.minute} /> : f.phase === "done" ? "סיום" : fmtTime(f.kickoff)}</small>
         </Link>
       ))}
     </div>
@@ -28,10 +30,9 @@ type Show = "all" | "live" | "duel";
 
 export function FixtureList() {
   const fixtures = useLive((d) => d.fixtures);
-  const duel = useMyDuel();
+  const duel = duelPlayers(useMyDuel());
   const [show, setShow] = useState<Show>("all");
-  const ids = new Set([...(duel?.a.slots ?? []), ...(duel?.b.slots ?? [])].map((s) => s.id));
-  const list = fixtures.filter((f) => show === "all" || (show === "live" ? f.phase === "live" : f.owned.some((id) => ids.has(id))));
+  const list = fixtures.filter((f) => show === "all" || (show === "live" ? f.phase === "live" : f.owned.some((id) => duel.includes(id))));
   const groups = [...Map.groupBy(byRelevance(list), (f) => (f.phase === "pre" ? dayKey(f.kickoff) : f.phase))];
   const liveCount = fixtures.filter((f) => f.phase === "live").length;
 

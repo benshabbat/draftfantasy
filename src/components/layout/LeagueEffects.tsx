@@ -2,23 +2,25 @@
 
 import { useEffect } from "react";
 import { changeTitle } from "@/lib/league/changes";
+import { myDuel } from "@/lib/league/duel";
+import { MINUTE, SEC } from "@/lib/time";
 import { unseen } from "@/lib/transfers/signings";
 import type { Signing } from "@/lib/types";
 import { useLeague, useLeagueApi } from "@/stores/league-provider";
 import { settingsStore } from "@/stores/settings-store";
 
-const LIVE_MS = 20_000;
-const IDLE_MS = 120_000;
+const LIVE_MS = 20 * SEC;
+const IDLE_MS = 2 * MINUTE;
 /** סמוך לבעיטה בודקים כמו בלייב, כדי לא לגלות באיחור שהמשחק התחיל */
-const NEAR_MS = 3 * 60_000;
+const NEAR_MS = 3 * MINUTE;
 /** חדשות, המלצות ועדכונים על הסגלים */
-const SLOW_MS = 5 * 60_000;
+const SLOW_MS = 5 * MINUTE;
 
 /** כל תופעות הלוואי במקום אחד: ריענון, כותרת הטאב והתראות. לא מצייר כלום. */
 export function LeagueEffects() {
   const store = useLeagueApi();
   const title = useLeague((s) => {
-    const d = s.data?.duels.find((x) => x.a.isMe);
+    const d = myDuel(s.data);
     return d ? `${d.a.projected}:${d.b.projected} מול ${d.b.manager}` : null;
   });
 

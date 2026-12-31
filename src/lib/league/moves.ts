@@ -1,5 +1,7 @@
 import type { Claim, ClaimResult, MoveRound, RawBundle, RawTransaction } from "@/lib/types";
 
+export const MOVE_NAME = { waiver: "waiver", free: "שחקן פנוי" } as const;
+
 /** כמה מחזורים אחרונים שולחים לדפדפן */
 const MAX_ROUNDS = 5;
 

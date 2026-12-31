@@ -48,5 +48,9 @@ export function roleOf(p: Pick<PlayerLive, "recent">): Role | null {
   return { id, label: LABEL[id], detail: played ? count + gap : `לא שיחק ב-${games.length} האחרונים` };
 }
 
+/** איך היה במשחק אחד */
+export const partIn = (g: RecentGame): { on: "start" | "sub" | undefined; text: string } =>
+  g.started ? { on: "start", text: "פתח" } : g.minutes ? { on: "sub", text: "נכנס" } : { on: undefined, text: "לא שיחק" };
+
 /** חלק הדקות שהוא משחק עכשיו, 0 עד 1 */
 export const recentShare = (games: RecentGame[]) => Math.min(1, sumOf(games, (g) => g.minutes) / (games.length * 90));

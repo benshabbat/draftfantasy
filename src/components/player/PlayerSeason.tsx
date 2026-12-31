@@ -1,10 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { summarize, type Season } from "@/lib/league/season";
+import { fmtNum, venue, venueAt } from "@/lib/format";
+import { HIGH, isHigh, shownPoints, summarize, type Season } from "@/lib/league/season";
+import { RECENT_ROUNDS } from "@/lib/player/role";
 import type { PlayerGame, PlayerLive, Pos } from "@/lib/types";
 import { useLeague } from "@/stores/league-provider";
 import { Crest } from "@/components/shared/Crest";
+import { Fact, Min } from "@/components/shared/text";
 import { GameStory } from "./GameStory";
 
 const LAST = 8;
@@ -36,7 +39,7 @@ export function NoGames({ id }: { id: number }) {
 export function SeasonGrid({ games, type }: { games: PlayerGame[]; type: Pos }) {
   return (
     <dl className="season">
-      {cells(summarize(games, type), type).map(([label, value, extra]) => <div key={label}><dt>{label}</dt><dd><b className="num">{value}</b>{extra && <small>{extra}</small>}</dd></div>)}
+      {cells(summarize(games, type), type).map(([label, value, extra]) => <Fact key={label} label={label}><b className="num">{value}</b>{extra && <small>{extra}</small>}</Fact>)}
     </dl>
   );
 }
@@ -47,10 +50,10 @@ type Cell = [label: string, value: string | number, extra?: string];
 
 function cells(s: Season, type: Pos): Cell[] {
   const list: (Cell | false)[] = [
-    ["דקות", s.minutes.toLocaleString("en"), `${s.played ? Math.round(s.minutes / s.played) : 0} למשחק`],
+    ["דקות", fmtNum(s.minutes), `${s.played ? Math.round(s.minutes / s.played) : 0} למשחק`],
     ["שיחק", s.played, `${s.starts} בהרכב`],
     ["נק' למשחק", one(s.average), `${one(s.per90)} ל-90 דק'`],
-    ["5 אחרונים", one(s.last5), "נק' למשחק"],
+    [`${RECENT_ROUNDS} אחרונים`, one(s.last5), "נק' למשחק"],
     ["בית", one(s.home), `${one(s.away)} בחוץ`],
     type > 1 && ["שערים", s.goals, `xG ${one(s.xg)}`],
     type > 1 && ["בישולים", s.assists, `xA ${one(s.xa)}`],
@@ -66,8 +69,9 @@ function cells(s: Season, type: Pos): Cell[] {
 function Insight({ s }: { s: Season }) {
   const trend = s.last5 - s.average;
   const luck = s.goals - s.xg;
+  const last = `${RECENT_ROUNDS} המשחקים האחרונים`;
   const text = [
-    trend >= 1 ? "בעלייה: 5 המשחקים האחרונים טובים מהממוצע שלו." : trend <= -1 ? "בירידה: 5 המשחקים האחרונים חלשים מהממוצע שלו." : null,
+    trend >= 1 ? `בעלייה: ${last} טובים מהממוצע שלו.` : trend <= -1 ? `בירידה: ${last} חלשים מהממוצע שלו.` : null,
     luck >= 2 ? "כבש יותר ממה שהמצבים שלו מצדיקים." : luck <= -2 ? "מגיע למצבים, אבל כבש פחות ממה שהם מצדיקים." : null,
   ].filter(Boolean).join(" ");
   return text ? <p className="insight">{text}</p> : null;
@@ -76,19 +80,19 @@ function Insight({ s }: { s: Season }) {
 /** עמודה לכל משחק. לחיצה מסבירה מה הוא עשה בו. */
 function Recent({ games, type }: { games: PlayerGame[]; type: Pos }) {
   const [gw, setGw] = useState<number | null>(null);
-  const top = Math.max(6, ...games.map((g) => g.points));
+  const top = Math.max(HIGH, ...games.map((g) => g.points));
   const picked = games.find((g) => g.gw === gw) ?? games.at(-1)!;
   return (
     <>
       <div className="bars" role="group" aria-label="בחירת משחק">
         {games.map((g) => (
           <button key={`${g.gw}${g.opponent}`} aria-pressed={g === picked} onClick={() => setGw(g.gw)} data-off={g.minutes === 0 || undefined}
-            aria-label={`מחזור ${g.gw}, ${g.home ? "בבית" : "בחוץ"} מול ${g.opponent}, ${g.minutes} דקות, ${g.points} נקודות`}>
-            <b className="num">{g.minutes ? g.points : "–"}</b>
-            <i style={{ height: `${(Math.max(0, g.points) / top) * 100}%` }} data-high={g.points >= 6 || undefined} />
+            aria-label={`מחזור ${g.gw}, ${venueAt(g.home)} מול ${g.opponent}, ${g.minutes} דקות, ${g.points} נקודות`}>
+            <b className="num">{shownPoints(g)}</b>
+            <i style={{ height: `${(Math.max(0, g.points) / top) * 100}%` }} data-high={isHigh(g) || undefined} />
             <Crest team={g.opponent} />
-            <small>{g.home ? "בית" : "חוץ"}</small>
-            <small><bdi>{g.minutes}′</bdi></small>
+            <small>{venue(g.home)}</small>
+            <small><Min n={g.minutes} /></small>
           </button>
         ))}
       </div>

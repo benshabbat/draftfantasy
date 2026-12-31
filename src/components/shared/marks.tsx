@@ -26,12 +26,14 @@ export function Boot() {
   );
 }
 
+const Sheet = ({ color, ...place }: { color: "yellow" | "red"; x: string; y: string; transform?: string }) => <rect className={color} width="11" height="16.4" rx="2.4" {...place} />;
+
 /** second: צהוב שני, כלומר צהוב ומעליו אדום */
 export function Card({ kind }: { kind: "yellow" | "red" | "second" }) {
+  const two = kind === "second";
   return (
-    <svg className="mark mark-card" data-kind={kind} viewBox={kind === "second" ? "0 0 19 24" : "0 0 14 24"} aria-hidden>
-      {kind === "second" && <rect className="yellow" x="1.8" y="2.6" width="11" height="16.4" rx="2.4" transform="rotate(-9 7 11)" />}
-      <rect className={kind === "yellow" ? "yellow" : "red"} x={kind === "second" ? 6.6 : 1.5} y={kind === "second" ? 5 : 3.8} width="11" height="16.4" rx="2.4" transform={kind === "second" ? "rotate(5 12 13)" : undefined} />
+    <svg className="mark mark-card" data-kind={kind} viewBox={`0 0 ${two ? 19 : 14} 24`} aria-hidden>
+      {two ? <><Sheet color="yellow" x="1.8" y="2.6" transform="rotate(-9 7 11)" /><Sheet color="red" x="6.6" y="5" transform="rotate(5 12 13)" /></> : <Sheet color={kind} x="1.5" y="3.8" />}
     </svg>
   );
 }

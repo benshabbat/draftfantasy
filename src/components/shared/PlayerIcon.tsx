@@ -7,6 +7,7 @@ import { fold } from "@/lib/text";
 import type { PlayerIdentity } from "@/lib/types";
 import { useLeague, usePlayer } from "@/stores/league-provider";
 import { FootballImage } from "./FootballImage";
+import { PlayerButton } from "./PlayerButton";
 import { PosTag } from "./PosTag";
 import { Shirt } from "./Shirt";
 
@@ -45,8 +46,13 @@ export function PlayerIcon({ player: p }: { player: PlayerIdentity }) {
 /** שם ותפקיד, לכותרת של שורה */
 export const PlayerLabel = ({ player: p }: { player: Pick<PlayerIdentity, "id" | "name" | "type"> }) => <strong><bdi>{p.name}</bdi> <PosTag type={p.type} id={p.id} /></strong>;
 
-/** שם של שחקן בתוך טקסט, עם הסמל לידו */
-export function PlayerName({ id, name, fallback }: { id: number; name: string; fallback?: PlayerIdentity }) {
+/** שם של שחקן בתוך טקסט, עם הסמל לידו. name: כשהמקור קורא לו אחרת, או כשאולי הוא לא בליגה. */
+export function PlayerName({ id, name, fallback }: { id: number; name?: string; fallback?: PlayerIdentity }) {
   const p = usePlayer(id) ?? fallback;
-  return <span className="named">{p && <PlayerIcon player={p} />}<bdi>{name}</bdi>{p && <PosTag type={p.type} id={p.id} />}</span>;
+  const shown = name ?? p?.name;
+  if (shown === undefined) return null;
+  return <span className="named">{p && <PlayerIcon player={p} />}<bdi>{shown}</bdi>{p && <PosTag type={p.type} id={p.id} />}</span>;
 }
+
+/** שם של שחקן שפותח את הכרטיס שלו. מי שלא נמצא מוצג לפי המספר. */
+export const PlayerLink = ({ id }: { id: number }) => (usePlayer(id) ? <PlayerButton id={id}><PlayerName id={id} /></PlayerButton> : <bdi>#{id}</bdi>);

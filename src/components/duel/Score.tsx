@@ -4,11 +4,10 @@ import NumberFlow from "@number-flow/react";
 import { useEffect, useRef } from "react";
 import { signed } from "@/lib/format";
 import { effectiveXI } from "@/lib/league/autosub";
+import { myDuel, type SideTone } from "@/lib/league/duel";
 import type { Duel, Side } from "@/lib/types";
 import { useLeague, useLive } from "@/stores/league-provider";
 import { ManagerName } from "@/components/shared/Owner";
-
-type Tone = "mine" | "rival";
 
 export function Scoreline({ duel }: { duel: Duel }) {
   const { a, b } = duel;
@@ -47,7 +46,7 @@ export function Scoreline({ duel }: { duel: Duel }) {
   );
 }
 
-function TeamHead({ side, tone }: { side: Side; tone: Tone }) {
+function TeamHead({ side, tone }: { side: Side; tone: SideTone }) {
   const players = useLive((d) => d.players);
   const order = { done: 0, live: 1, pre: 2, none: 0 } as const;
   const phases = effectiveXI(side.slots).map((s) => players[s.id]?.phase ?? "none").sort((x, y) => order[x] - order[y]);
@@ -75,7 +74,7 @@ export function Boards({ duel }: { duel: Duel }) {
 
 /** התוצאה הקטנה בכותרת העליונה */
 export function MiniScore() {
-  const duel = useLeague((s) => s.data?.duels.find((d) => d.a.isMe));
+  const duel = useLeague((s) => myDuel(s.data));
   const hidden = useLeague((s) => s.scoreVisible);
   if (!duel) return null;
   return (

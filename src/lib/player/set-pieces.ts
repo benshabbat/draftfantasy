@@ -38,5 +38,6 @@ const WORTH: Record<DutyKind, number> = { penalties: 0.5, corners: 0.25, freeKic
 
 /** בועט עכשיו, או השני בתור. מי שאחריהם כמעט לא מגיע לבעוט. */
 export const isTaker = (d: Duty) => d.acting || d.order <= 2;
+export const dutyText = (d: Duty) => (!d.acting ? `מקום ${d.order} בתור` : d.order === 1 ? "הבועט הראשון" : "בועט כרגע, במקום פצוע או מושעה");
 /** תוספת לציון השוק. הבועט בפועל מקבל הכול, הבא אחריו מעט. */
 export const dutyValue = (duties: Duty[]) => sumOf(duties, (d) => WORTH[d.kind] * (d.acting ? 1 : isTaker(d) ? 0.35 : 0));

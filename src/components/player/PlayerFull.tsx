@@ -1,14 +1,17 @@
 "use client";
 
 import { Fragment, useState, type ReactNode } from "react";
+import { fmtNum, venue } from "@/lib/format";
+import { isHigh, shownPoints } from "@/lib/league/season";
+import { sumOf } from "@/lib/math";
 import type { PlayerGame, PlayerLive, Pos } from "@/lib/types";
 import { useLeague } from "@/stores/league-provider";
 import { TeamName } from "@/components/shared/Crest";
-import { Icon } from "@/components/shared/icons";
 import { Schedule } from "@/components/shared/NextFixtures";
-import { OwnerTag } from "@/components/shared/Owner";
+import { ClubAndOwner } from "@/components/shared/Owner";
 import { PlayerIcon, PlayerLabel } from "@/components/shared/PlayerIcon";
-import { Segmented } from "@/components/shared/ui";
+import { Min } from "@/components/shared/text";
+import { CloseButton, Segmented } from "@/components/shared/ui";
 import { GameStory, ResultTag } from "./GameStory";
 import { NoGames, SeasonGrid } from "./PlayerSeason";
 
@@ -23,8 +26,8 @@ export function PlayerFull({ p, onClose }: { p: PlayerLive; onClose: () => void 
       <header>
         <PlayerIcon player={p} />
         <h2><PlayerLabel player={p} /></h2>
-        <p><TeamName team={p.team} /> <OwnerTag ownerId={p.ownerId} locked={p.locked} badge /> <span>{p.total} נק&apos; העונה</span></p>
-        <button className="icon-btn" onClick={onClose} aria-label="סגירה" autoFocus><Icon name="close" /></button>
+        <p><ClubAndOwner p={p} /> <span>{p.total} נק&apos; העונה</span></p>
+        <CloseButton onClick={onClose} />
       </header>
       {!!d?.games.length && <SeasonGrid games={d.games} type={p.type} />}
       <Segmented<View> label="תצוגה" value={view} onChange={setView} options={[{ id: "games", label: "כל המשחקים" }, { id: "schedule", label: "מה נשאר לו" }]} />
@@ -55,7 +58,6 @@ const columns = (type: Pos): Column[] => [
 function GameTable({ games, type }: { games: PlayerGame[]; type: Pos }) {
   const cols = columns(type);
   const [open, setOpen] = useState<number | null>(null);
-  const sum = (pick: (g: PlayerGame) => number) => games.reduce((n, g) => n + pick(g), 0);
   return (
     <>
       <p className="empty">לחיצה על משחק מסבירה מה הוא עשה בו.</p>
@@ -74,8 +76,8 @@ function GameTable({ games, type }: { games: PlayerGame[]; type: Pos }) {
         </tbody>
         <tfoot>
           <tr>
-            <th scope="row" colSpan={2}>סך הכול</th><td><b className="num">{sum((g) => g.points)}</b></td><td>{sum((g) => g.minutes).toLocaleString("en")}</td>
-            {cols.map((c) => <td key={c.label}>{c.total && sum(c.total).toFixed(c.digits ?? 0)}</td>)}
+            <th scope="row" colSpan={2}>סך הכול</th><td><b className="num">{sumOf(games, (g) => g.points)}</b></td><td>{fmtNum(sumOf(games, (g) => g.minutes))}</td>
+            {cols.map((c) => <td key={c.label}>{c.total && sumOf(games, c.total).toFixed(c.digits ?? 0)}</td>)}
           </tr>
         </tfoot>
       </table>
@@ -89,11 +91,11 @@ function Game({ g, cols, open, onToggle }: { g: PlayerGame; cols: Column[]; open
     <tr data-off={g.minutes === 0 || undefined} data-open={open || undefined} onClick={onToggle}>
       <td>{g.gw}</td>
       <th scope="row">
-        <button aria-expanded={open}><TeamName team={g.opponent} /><small>{g.home ? "בית" : "חוץ"}</small><bdi dir="ltr">{g.score}</bdi><ResultTag g={g} short /></button>
+        <button aria-expanded={open}><TeamName team={g.opponent} /><small>{venue(g.home)}</small><bdi dir="ltr">{g.score}</bdi><ResultTag g={g} short /></button>
       </th>
-      <td><b className="num" data-high={g.points >= 6 || undefined}>{g.minutes ? g.points : "–"}</b></td>
+      <td><b className="num" data-high={isHigh(g) || undefined}>{shownPoints(g)}</b></td>
       <td>
-        {g.minutes ? <span className="mins"><bdi>{g.minutes}′</bdi><i style={{ width: `${Math.min(100, (g.minutes / 90) * 100)}%` }} />{!g.started && <small>מהספסל</small>}</span> : <small>לא שיחק</small>}
+        {g.minutes ? <span className="mins"><Min n={g.minutes} /><i style={{ width: `${Math.min(100, (g.minutes / 90) * 100)}%` }} />{!g.started && <small>מהספסל</small>}</span> : <small>לא שיחק</small>}
       </td>
       {cols.map((c) => <td key={c.label}>{g.minutes ? c.show(g) : ""}</td>)}
     </tr>
