@@ -32,8 +32,17 @@
   .picker .duels { display: flex; overflow-x: auto; scrollbar-width: none; margin-inline: -.8rem; padding-inline: .8rem; }
   .picker { margin-top: .8rem; } .picker .duels { padding-block: 2px .5rem; } .picker li { flex: 0 0 13rem; }
 }
-/* בטלפון: ניווט למטה, המגרש עומד לאורך, היריב למעלה ואני למטה */
-@media (max-width: 760px) {
+/* כל טלפון, עומד או שוכב */
+@media (max-width: 760px), (max-width: 1080px) and (max-height: 500px) {
+  .plate .crest { display: none; }
+  .match { padding-inline: 1rem; } .scorers { gap: 1.2rem; }
+  .match-score { grid-template-columns: 1.8rem minmax(0, 1fr) auto minmax(0, 1fr) 1.8rem; gap: .45rem; font-size: .9rem; } .match-score .crest { width: 1.8rem; } .match-score .num { min-width: 4rem; } .match-score time { font-size: 1.5rem; }
+  [role="tab"] { font-size: .88rem; padding-inline: .2rem; }
+  .segmented { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+  .segmented button { white-space: nowrap; min-height: 2.4rem; }
+}
+/* טלפון עומד: ניווט למטה, המגרש לאורך, היריב למעלה ואני למטה. לטלפון שוכב יש קובץ משלו, landscape.css */
+@media (max-width: 559.98px), (max-width: 760px) and (min-height: 500.02px) {
   :root { --top: 3.4rem; }
   main { padding: .7rem .8rem calc(6.5rem + env(safe-area-inset-bottom)); }
   h1 { font-size: 1.6rem; }
@@ -70,7 +79,6 @@
   .chip .shirt { width: 2.7rem; }
   .plate { padding-inline: .35rem; }
   .plate strong { font-size: .76rem; }
-  .plate .crest { display: none; }
   .chip-shirt .pos { font-size: .68rem; padding: 0 .24rem; inset-inline-end: -1.05rem; }
   .team-head .mbadge { display: none; }
   .team-head h2 .named { gap: .3rem; }
@@ -81,15 +89,11 @@
   .bench[data-side="rival"] h3 { text-align: start; }
   .bench .chip { flex: 1 1 0; }
   .stage-side { margin: 1rem -.3rem 0; }
-  .scorers { gap: 1.2rem; }
-  .match { padding-inline: 1rem; }
-  .match-score { grid-template-columns: 1.8rem minmax(0, 1fr) auto minmax(0, 1fr) 1.8rem; gap: .45rem; font-size: .9rem; } .match-score .crest { width: 1.8rem; } .match-score .num { min-width: 4rem; } .match-score time { font-size: 1.5rem; }
   .hot .run, .hot .swap, .plan > .swap { padding: 0; }
   .forecast-row:not([data-total]) { grid-template-columns: 4.2rem 1fr 4.2rem; gap: .2rem .5rem; } .lineup .plate .crest { display: inline-block; } .lineup > div { gap: .1rem; padding-inline: .15rem; } .lineup .chip { flex: 0 1 25%; min-width: 0; }
   .compare .run { grid-column: auto; padding: 0; gap: .15rem; } .compare .run li { font-size: .72rem; }
   .compare-last li { grid-template-columns: 1.2rem 1fr auto; } .compare-last small:first-of-type { display: none; }
   .compare-head .shirt { width: 3.2rem; }
-  [role="tab"] { font-size: .88rem; padding-inline: .2rem; }
   .pick { grid-template-columns: minmax(0, 1fr) auto; padding-bottom: .8rem; }
   .pick-main { grid-column: 1; grid-row: 1; padding-bottom: .3rem; }
   .pick .icon-btn { grid-column: 2; grid-row: 1; align-self: start; margin-top: .6rem; }
@@ -102,8 +106,6 @@
   .pick .run:has(> :only-child) { padding-top: .5rem; } .pick .run > :only-child { flex: none; width: auto; display: flex; align-items: center; gap: .35rem; padding: .2rem .7rem; }
   .matches-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .swap { grid-column: 1 / -1; padding: .2rem 1rem 0; }
-  .segmented { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
-  .segmented button { white-space: nowrap; min-height: 2.4rem; }
   .themes { inset-inline-end: .8rem; left: .8rem; }
   .toasts { bottom: calc(5.6rem + env(safe-area-inset-bottom)); inset-inline: 1rem; width: auto; }
   .sheet { inset: auto 0 0; width: 100vw; max-width: none; height: auto; max-height: 88dvh; border-radius: 24px 24px 0 0; transform: translateY(100%); }

@@ -48,7 +48,7 @@
 .legend span { display: inline-flex; align-items: center; gap: .35rem; }
 .only { display: flex; align-items: center; gap: .5rem; margin: -.2rem 0 .7rem; }
 .legend .icon { width: 1.1rem; height: 1.1rem; }
-.takers { background: var(--panel); border-radius: 18px; box-shadow: var(--lift); padding: .4rem 1rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 25rem), 1fr)); column-gap: 1.6rem; }
+.takers { background: var(--panel); border-radius: 18px; box-shadow: var(--lift); padding: .4rem 1rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--col, 25rem)), 1fr)); column-gap: 1.6rem; }
 .taker { display: grid; grid-template-columns: 2.2rem minmax(0, 1fr) auto; align-items: center; gap: .8rem; padding: .5rem; margin-inline: -.5rem; border-radius: 12px; transition: background .15s; }
 .taker:hover { background: var(--raise); }
 .taker .shirt { width: 2.2rem; }

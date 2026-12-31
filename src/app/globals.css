@@ -1,4 +1,4 @@
-/* הסדר חשוב: responsive.css דורס את מה שלפניו */
+/* הסדר חשוב: responsive.css דורס את מה שלפניו, ו-landscape.css (טלפון שוכב) את כולם */
 @import "./styles/base.css";
 @import "./styles/layout.css";
 @import "./styles/pitch.css";
@@ -11,3 +11,4 @@
 @import "./styles/dialogs.css";
 @import "./styles/feedback.css";
 @import "./styles/responsive.css";
+@import "./styles/landscape.css";

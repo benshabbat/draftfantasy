@@ -1,0 +1,101 @@
+/* ---------- טלפון שוכב ----------
+   הגובה הוא מה שחסר, אז התפריט עובר לצד וכל הגובה נשאר לתוכן: התוצאה ושני ההרכבים נכנסים במסך אחד. */
+@media (min-width: 560px) and (max-width: 1080px) and (max-height: 500px) {
+  :root { --top: 0rem; --rail: calc(6.1rem + env(safe-area-inset-right)); --edge: max(.8rem, env(safe-area-inset-left)); --col: 17rem; }
+  body { padding-inline-start: var(--rail); }
+  main { padding: .5rem .8rem calc(1rem + env(safe-area-inset-bottom)) var(--edge); }
+  .demo-note { display: none; }
+
+  /* הכותרת היא סרגל בצד: התוצאה או המחזור למעלה, הניווט, והכלים למטה */
+  .top { position: fixed; inset-block: 0; inset-inline-start: 0; width: var(--rail); border-bottom: 0; border-inline-end: 1px solid var(--line); }
+  .top-in { height: 100%; padding: .3rem .35rem; padding-inline-start: max(.35rem, env(safe-area-inset-right)); grid-template: 1.6rem minmax(0, 1fr) auto / minmax(0, 1fr); gap: .15rem; }
+  .top-id strong, .mini small { display: none; }
+  .top-id, .mini { padding-inline-start: .45rem; }
+  .top-id small { font-size: .78rem; font-weight: 700; }
+  .mini { gap: .2rem; } .mini b { font-size: 1.35rem; } .mini i { font-size: 1.05rem; }
+  .top nav { grid-area: 2 / 1; align-self: stretch; min-height: 0; flex-direction: column; gap: 1px; padding: 0; background: none; border-radius: 0; }
+  .top nav a { flex: 1 1 0; min-height: 0; gap: .4rem; padding: 0 .45rem; font-size: .85rem; border-radius: 12px; }
+  .top nav .icon { display: block; width: 1.15rem; height: 1.15rem; }
+  .top nav a > .badge { position: absolute; inset-block-start: 2px; inset-inline-start: 1.1rem; min-width: 1rem; height: 1rem; padding-inline: .2rem; font-size: .7rem; }
+  .nav-pill { border-radius: 12px; }
+  .top-tools { grid-area: 3 / 1; gap: 0; }
+  .top-tools > :is(.icon-btn, .search-btn) { flex: 1; width: auto; min-width: 0; height: 2.2rem; min-height: 0; }
+  .status { position: absolute; top: .3rem; inset-inline-end: .15rem; width: 1.6rem; height: 1.6rem; min-height: 0; justify-content: center; gap: 0; font-size: 0; }
+  .themes { inset: auto calc(var(--rail) + .4rem) .4rem auto; }
+  .toasts { bottom: calc(.6rem + env(safe-area-inset-bottom)); inset-inline-start: calc(var(--rail) + .6rem); }
+
+  /* הלשונית המסומנת בסרגל כבר אומרת איפה אנחנו, אז הכותרת של הדף נשארת רק לקוראי מסך */
+  main h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  /* הבחירות של הדף בשורה אחת. מה שלא נכנס נגלל הצידה. */
+  .page, .split { padding-top: 0; }
+  .segmented button { min-height: 2.1rem; padding: .25rem .85rem; font-size: .95rem; }
+  .narrow-only { margin-top: 0; } .round-picker { margin: 0 0 .5rem .5rem; }
+  .round-picker, .round-picker + .narrow-only { display: inline-flex; vertical-align: top; max-width: 100%; } .round-picker + .narrow-only { margin-bottom: .5rem; }
+  .round-picker :is(button, select) { min-height: 2.4rem; }
+  .toolbar { flex-wrap: nowrap; gap: .6rem; margin-bottom: .8rem; } .toolbar > * { min-width: 0; } .toolbar > :first-child { flex: none; }
+  .stats { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .6rem; } .stats > :not(.segmented, .toolbar, h1) { flex: 0 0 100%; margin-block: 0; }
+  .stats > .toolbar { display: contents; } .stats .toolbar > :nth-child(2) { flex: 1 1 12rem; } .stats .toolbar > :nth-child(n + 3) { flex: none; }
+  .stats .sort-by { font-size: 0; } .stats .sort-by select { width: 8.5rem; min-height: 2.4rem; font-size: .95rem; }
+  .round-plan { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.6rem; margin-top: .6rem; } .round-plan > * { flex: 1 0 100%; min-width: 0; }
+  .round-plan > :is(.round-strip, .round-facts) { flex: 0 1 auto; margin-block: 0; }
+  .pitchside .segmented + .xi-hint { display: inline-block; margin: 0 .8rem 0 0; } .day { margin-top: .9rem; }
+  .how { margin-top: .6rem; } .panel > .how { margin-top: 0; } .segmented + .empty { margin-top: .7rem; }
+  .strip { border-radius: 16px; margin-block: .6rem; } .pitchside .strip { margin-top: 0; } .split.round { padding-top: .3rem; }
+  .strip a { flex: 1 0 8rem; grid-template-columns: minmax(0, 1fr) auto; column-gap: .6rem; padding: .25rem .5rem; font-size: .84rem; }
+  .strip a > small { grid-area: 1 / 2 / 3; align-self: center; }
+
+  /* העימות ראשון, וכל השאר מתחתיו */
+  .stage-main { display: flex; flex-direction: column; gap: .8rem; } .stage-main > * { margin-block: 0; }
+  .arena { order: -1; display: flex; flex-direction: column; border-radius: 18px; }
+  .stands { padding: .35rem .5rem; }
+  .scoreline { max-width: none; width: 100%; padding: .2rem .9rem .25rem; gap: 1rem; border-radius: 13px; }
+  .score { font-size: 2.3rem; }
+  .team-head h2 { font-size: 1rem; } .team-head h2 .named { gap: .4rem; } .team-head p { display: none; }
+  .team-head .mbadge { width: 1.35rem; height: 1.35rem; font-size: .66rem; }
+  .progress { margin-top: .2rem; } .progress i { height: 4px; }
+  /* שלטי ה-LED יורדים אל בין המגרש לספסל, כדי שההרכבים יעלו */
+  .boards { order: 1; font-size: .8rem; } .benches { order: 2; }
+  .pitch { --size: clamp(1.8rem, 9.4svh, 2.6rem); min-height: max(17rem, calc(100svh - 4.5rem)); }
+  .half, .half[data-side="rival"] { padding: .35rem .25rem; }
+  .chip .shirt { width: var(--size, 2rem); }
+  .chip-shirt > b { font-size: .95rem; }
+  .chip-shirt > .crest { bottom: .2rem; width: min(40%, .95rem); }
+  .chip-shirt .pos { font-size: .62rem; padding: 0 .22rem; inset-inline-end: -.8rem; } .chip-shirt .pos[data-pos="1"] { inset-inline-end: -.45rem; }
+  .pips { top: .82rem; inset-inline-end: -.75rem; } .pips .mark { width: .88rem; height: .88rem; } .pips .mark-card { width: auto; }
+  .plate { margin-top: -.25rem; padding: 0 .35rem .08rem; border-radius: 7px; line-height: 1.2; }
+  .plate strong { font-size: .72rem; } .plate small { font-size: .67rem; }
+  .line:has(> :nth-child(5)) .shirt { width: min(var(--size), 1.9rem); } .line:has(> :nth-child(5)) .plate small { display: none; }
+  .stage-side { border-radius: 18px; }
+  /* שלי מימין ושל היריב משמאל, כמו על המגרש */
+  .tab-body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.6rem; align-content: start; padding-top: .8rem; }
+  .tab-body > :not(.stake) { grid-column: 1 / -1; } .tab-body > .stake { margin-top: .3rem; }
+  .forecast { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2rem; margin-top: .8rem; } .forecast > * { grid-column: 1 / -1; }
+  .forecast > .forecast-row:not([data-total]) { grid-column: auto; grid-template-columns: 2.6rem 1fr 2.6rem; }
+  .matches .match-score { gap: .35rem; font-size: .84rem; }
+  .plan { margin-top: .6rem; } .plan > :is(h2, .notice) { display: inline-flex; vertical-align: middle; margin: 0 0 .6rem 1.2rem; }
+  .lineup { border-radius: 18px; } .lineup > div { padding: .45rem .5rem 0; } .lineup > .lineup-bench { margin-top: .6rem; padding-bottom: .5rem; }
+  .picker { margin-top: .6rem; } .picker .duels { padding-bottom: .6rem; } .picker li > * { padding-block: .4rem; }
+
+  .profile { margin-top: .6rem; } .profile-grid { display: block; columns: var(--col); column-gap: .8rem; margin-block: .8rem; } .profile-grid > * { break-inside: avoid; margin-bottom: .8rem; }
+
+  /* רשימות בשני טורים. הקו העליון של השורה הראשונה נחתך. */
+  :is(.feed, .race, .live-feed, .tab-body .duels) { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--col)), 1fr)); column-gap: 1.6rem; overflow-y: clip; }
+  :is(.feed, .race, .live-feed, .tab-body .duels) > li { margin-top: -1px; border-top: 1px solid var(--line); }
+
+  /* כרטיס השחקן: מי זה בצד, והפרטים נגללים לידו */
+  .sheet { width: min(46rem, calc(100vw - var(--rail))); }
+  .sheet > div { display: grid; grid-template-columns: 13.5rem minmax(0, 1fr); column-gap: 1.4rem; align-content: start; min-height: 100%; padding: .6rem 1rem 1.2rem var(--edge); }
+  .sheet > div > * { grid-column: 2; }
+  .sheet > div > :is(.sheet-tools, header) { grid-area: 1 / 1 / span 30; align-self: start; position: sticky; margin: 0; }
+  .sheet-tools { top: .6rem; gap: .25rem; } .sheet header { top: 3.8rem; margin-top: 3.2rem !important; }
+  .watch-btn { padding: .3rem .65rem; font-size: .88rem; gap: .3rem; }
+  .sheet header { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: .3rem; text-align: center; } .sheet header .shirt { grid-row: auto; width: clamp(4rem, 26svh, 6.5rem); } .sheet header h2 { font-size: 1.35rem; } .sheet .owner { justify-self: center; }
+  .sheet > div > :nth-child(3) { margin-top: .4rem; }
+
+  .search { margin-top: .5rem; } .search label { padding-block: .35rem; } .search ul { max-height: calc(100dvh - 5rem); }
+  .full { width: calc(100vw - 2 * max(.5rem, env(safe-area-inset-left))); max-height: calc(100dvh - 1rem); border-radius: 20px; }
+  .full > div { padding: .8rem 1rem 1rem; } .full header { margin-bottom: .4rem; } .full header .shirt { width: 3rem; } .full header h2 { font-size: 1.25rem; }
+  .full .segmented { margin-block: .4rem .6rem; }
+  .season { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .4rem; margin-top: .3rem; } .season div { padding: .3rem .6rem; } .season dd b { font-size: 1.25rem; }
+  .compare-head { padding: .4rem .6rem; } .compare-head > button:first-child { grid-template-columns: auto auto; align-items: center; gap: .6rem; } .compare-head .shirt { width: 2.2rem; }
+}

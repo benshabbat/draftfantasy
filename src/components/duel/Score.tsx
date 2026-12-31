@@ -18,10 +18,20 @@ export function Scoreline({ duel }: { duel: Duel }) {
 
   // כשהתוצאה הגדולה יוצאת מהמסך, הכותרת מציגה תוצאה קטנה במקומה
   useEffect(() => {
-    if (!ref.current || !tracked) return;
-    const io = new IntersectionObserver(([e]) => setVisible(!!e?.isIntersecting), { rootMargin: "-64px 0px 0px" });
-    io.observe(ref.current);
-    return () => { io.disconnect(); setVisible(false); };
+    const el = ref.current;
+    if (!el || !tracked) return;
+    let io: IntersectionObserver | undefined;
+    // גובה הכותרת משתנה כשמסובבים את הטלפון, ובטלפון שוכב אין כותרת למעלה
+    const watch = () => {
+      const root = getComputedStyle(document.documentElement);
+      const top = parseFloat(root.getPropertyValue("--top")) * parseFloat(root.fontSize);
+      io?.disconnect();
+      io = new IntersectionObserver(([e]) => setVisible(!!e?.isIntersecting), { rootMargin: `-${top}px 0px 0px` });
+      io.observe(el);
+    };
+    watch();
+    addEventListener("resize", watch);
+    return () => { removeEventListener("resize", watch); io?.disconnect(); setVisible(false); };
   }, [tracked, setVisible]);
 
   return (
