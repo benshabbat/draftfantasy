@@ -129,7 +129,7 @@ function FeedRow({ f, e }: { f: Fixture; e: TimelineEvent }) {
         <Badge kind={e.kind} />
         <span className="ev-body">
           <small className="ev-where"><Minute e={e} /><Crest team={f.home} /><bdi>{f.home}</bdi>{e.score ? <ScoreAfter s={e.score} /> : "–"}<bdi>{f.away}</bdi><Crest team={f.away} /></small>
-          <span className="ev-text"><Told e={e} /></span>
+          <span><Told e={e} /></span>
           <span className="ev-impact"><Impact e={e} role="who" done={f.phase === "done"} /><Impact e={e} role="other" done={f.phase === "done"} /></span>
         </span>
       </PlayerButton>

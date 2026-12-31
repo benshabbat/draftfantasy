@@ -30,7 +30,7 @@ export function MarketView() {
 
   return (
     <div className="split">
-      <div className="market">
+      <div>
         <h1>שוק השחקנים</h1>
         {next?.waivers && next.waivers > now && <Notice>בקשות waiver למחזור {next.gw} נסגרות ב{fmtWhen(next.waivers)}.</Notice>}
         <Segmented label="תצוגה" options={[{ id: "round", label: "היריב שלי" }, { id: "picks", label: "מומלצים" }, { id: "lineup", label: "ההרכב הבא" }, { id: "set", label: "כדורים נייחים" }]} value={view} onChange={setView} />
