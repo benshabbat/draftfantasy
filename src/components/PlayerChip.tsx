@@ -5,6 +5,7 @@ import type { PlayerLive, Slot } from "@/lib/types";
 import { useLeague, usePlayer, useXiRole } from "@/stores/league-provider";
 import { Crest } from "./Crest";
 import { PlayerIcon } from "./PlayerIcon";
+import { Ball, Boot } from "./marks";
 import { PosTag } from "./PosTag";
 
 /** order: המקום בתור העלייה מהספסל. 0 כשאין. */
@@ -49,9 +50,9 @@ export function Pips({ player: p }: { player: PlayerLive }) {
   if (!p.goals && !p.assists && !p.yellow && !p.red && !p.ownGoals) return null;
   return (
     <span className="pips" aria-hidden>
-      {Array.from({ length: p.goals }, (_, i) => <i key={`g${i}`} className="pip goal" />)}
-      {Array.from({ length: p.assists }, (_, i) => <i key={`a${i}`} className="pip assist" />)}
-      {p.ownGoals > 0 && <i className="pip own" />}
+      {p.goals > 0 && <span className="tally"><Ball />{p.goals > 1 && <b>{p.goals}</b>}</span>}
+      {p.assists > 0 && <span className="tally"><Boot />{p.assists > 1 && <b>{p.assists}</b>}</span>}
+      {p.ownGoals > 0 && <span className="tally"><Ball own />{p.ownGoals > 1 && <b>{p.ownGoals}</b>}</span>}
       {p.yellow > 0 && !p.red && <i className="pip yellow" />}
       {p.red > 0 && <i className="pip red" />}
     </span>

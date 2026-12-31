@@ -8,6 +8,7 @@ import type { Fixture, TimelineEvent, TimelineWho } from "@/lib/types";
 import { useLeague, useLive, useMyDuel, useOwner, usePlayer } from "@/stores/league-provider";
 import { Crest } from "./Crest";
 import { Icon } from "./icons";
+import { Ball, Boot } from "./marks";
 import { PlayerName } from "./PlayerIcon";
 import { Segmented } from "./ui";
 
@@ -20,7 +21,7 @@ function Told({ e }: { e: TimelineEvent }): ReactNode {
   const other = e.other && <Who p={e.other} />;
   switch (e.kind) {
     case "goal": case "penalty":
-      return <>{who} כבש{e.how && ` ${e.how}`}{other && <>. בישל {other}{e.otherHow && ` ${e.otherHow}`}</>}</>;
+      return <>{who} כבש{e.how && ` ${e.how}`}{other && <>. <Boot /> בישל {other}{e.otherHow && ` ${e.otherHow}`}</>}</>;
     case "own": return <>שער עצמי של {who}{e.how && `, ${e.how}`}</>;
     case "penMissed": return <>{who} החמיץ פנדל{other && <>. עצר {other}</>}</>;
     case "penGiven": return other ? <>{other} סחט פנדל. גרם לו {who}{e.how && `, ${e.how}`}</> : <>{who} גרם לפנדל{e.how && ` ${e.how}`}</>;
@@ -42,9 +43,9 @@ function Told({ e }: { e: TimelineEvent }): ReactNode {
 }
 
 function Badge({ kind }: { kind: TimelineEvent["kind"] }) {
-  const name = isGoal(kind) ? "goal" : kind === "sub" ? "news" : kind === "penMissed" ? "close" : kind === "penGiven" ? "penalties" : null;
+  const name = kind === "sub" ? "news" : kind === "penMissed" ? "close" : kind === "penGiven" ? "penalties" : null;
   if (kind === "var") return <span className="ev-badge ev-var">VAR</span>;
-  return <span className="ev-badge" data-kind={kind} aria-hidden>{name ? <Icon name={name} /> : <i />}</span>;
+  return <span className="ev-badge" data-kind={kind} aria-hidden>{isGoal(kind) ? <Ball own={kind === "own"} /> : name ? <Icon name={name} /> : <i />}</span>;
 }
 
 const Minute = ({ e }: { e: TimelineEvent }) => <b className="num ev-min"><bdi dir="ltr">{e.minute}′</bdi></b>;
