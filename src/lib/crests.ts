@@ -34,7 +34,11 @@ const ABROAD: Record<string, Crest> = {
   Roma: { a: "#8e1f2f", b: "#f0b63a", pattern: "band" }, Augsburg: { a: "#f7f7f7", b: "#b3222f", pattern: "hoops" },
   "Atlético Madrid": { a: "#d2242f", b: "#f7f7f7", pattern: "stripes" },
   Feyenoord: { a: "#d2242f", b: "#f7f7f7", pattern: "half" }, Porto: { a: "#1c5fb8", b: "#f7f7f7", pattern: "stripes" },
-  Monza: { a: "#d2242f", b: "#f7f7f7", pattern: "sash" },
+  Monza: { a: "#d2242f", b: "#f7f7f7", pattern: "sash" }, Valencia: { a: "#f7f7f7", b: "#17171b", pattern: "band" },
+  Atalanta: { a: "#1c5fb8", b: "#17171b", pattern: "half" }, Como: { a: "#1f4f8f", b: "#f7f7f7", pattern: "chevron" },
+  Benfica: { a: "#d2242f", b: "#f7f7f7", pattern: "chevron" }, Middlesbrough: { a: "#d2242f", b: "#f7f7f7", pattern: "band" },
+  Southampton: { a: "#d2242f", b: "#f7f7f7", pattern: "stripes" }, "Al-Hilal": { a: "#1c49c9", b: "#f7f7f7", pattern: "peak" },
+  Monterrey: { a: "#1b2a5c", b: "#f7f7f7", pattern: "stripes" }, "Beşiktaş": { a: "#17171b", b: "#f7f7f7", pattern: "half" },
 };
 
 export const hasCrest = (team: string) => team in CRESTS || team in ABROAD;
@@ -47,6 +51,7 @@ const ESPN_IDS: Record<string, number> = {
   Inter: 110, Juventus: 111, "Real Madrid": 86, Milan: 103, "RB Leipzig": 11420,
   Leverkusen: 131, "Al-Ahli": 8346, "Al-Nassr": 817, Trabzonspor: 997, "Atlético Madrid": 1068, Roma: 104, Augsburg: 3841, Sporting: 2250, PSG: 160,
   Freiburg: 126, Stuttgart: 134, Bayern: 132, Barcelona: 83, "Dinamo Zagreb": 597, Galatasaray: 432, "Fenerbahçe": 436, Feyenoord: 142, Porto: 437, Monza: 4007,
+  Valencia: 94, Atalanta: 105, Como: 2572, Benfica: 1929, Middlesbrough: 369, Southampton: 376, "Al-Hilal": 929, Monterrey: 220, "Beşiktaş": 1895,
   ARS: 359, AVL: 362, BOU: 349, BRE: 337, BHA: 331, CHE: 363, COV: 388, CRY: 384, EVE: 368, FUL: 370,
   HUL: 306, IPS: 373, LEE: 357, LIV: 364, MCI: 382, MUN: 360, NEW: 361, NFO: 393, SUN: 366, TOT: 367,
 };

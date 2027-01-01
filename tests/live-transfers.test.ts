@@ -9,7 +9,7 @@ vi.mock("server-only", () => ({}));
 // כרטיס קבוע ל-Gakpo: הרשימה האמיתית משתנה כל יום, והבדיקות כאן על הלוגיקה ולא עליה
 vi.mock("@/lib/transfers/january", async (original) => {
   const real = await original<typeof import("@/lib/transfers/january")>();
-  return { ...real, TRANSFERS: real.TRANSFERS.map((t) => (t.name === "Cody Gakpo" ? { ...t, stage: "interest", to: "TOT", checked: undefined } : t)) };
+  return { ...real, TRANSFERS: real.TRANSFERS.map((t) => (t.name === "Cody Gakpo" ? { ...t, stage: "interest", to: "TOT", checked: undefined } : t.name === "Lamine Camara" ? { ...t, stage: "talks", checked: "2026-12-31T07:35:00Z" } : t)) };
 });
 
 const { bootstrap } = demoBundle(0);
