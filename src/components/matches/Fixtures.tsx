@@ -39,7 +39,7 @@ export function FixtureList() {
   return (
     <>
       <Segmented<Show> label="סינון משחקים" value={show} onChange={setShow}
-        options={[{ id: "all", label: "הכול" }, { id: "live", label: liveCount ? `בלייב (${liveCount})` : "בלייב" }, { id: "duel", label: "מהעימות שלי" }]} />
+        options={[{ id: "all", label: "הכול" }, { id: "live", label: "בלייב", count: liveCount || undefined }, { id: "duel", label: "מהעימות שלי" }]} />
       {fixtures.some((f) => f.phase === "pre") && <p className="xi-hint">ההרכבים מופיעים כאן כשהם מתפרסמים, כ-75 דקות לפני כל משחק.</p>}
       {!groups.length && <p className="empty">{show === "live" ? "אין כרגע משחקים בלייב." : "אין משחקים להצגה."}</p>}
       {groups.map(([k, day]) => (

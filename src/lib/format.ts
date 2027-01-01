@@ -49,8 +49,10 @@ export function fmtIn(iso: string, now = Date.now()): string | null {
 export const LINES: readonly Pos[] = [1, 2, 3, 4];
 export const POS_NAME = { 1: "שוער", 2: "מגן", 3: "קשר", 4: "חלוץ" } as const;
 const LINE_NAME = { 1: "שוערים", 2: "הגנה", 3: "קישור", 4: "התקפה" } as const;
-/** לבחירת עמדה. ההתקפה קודם, כי אותה מחפשים הכי הרבה. */
-export const LINE_OPTIONS = LINES.toReversed().map((id) => ({ id, label: LINE_NAME[id] }));
+/** לבחירת עמדה, לפי שם השורה או לפי התפקיד. ההתקפה קודם, כי אותה מחפשים הכי הרבה. */
+const posOptions = (names: Record<Pos, string>) => LINES.toReversed().map((id) => ({ id, label: names[id] }));
+export const LINE_OPTIONS = posOptions(LINE_NAME);
+export const POS_OPTIONS = posOptions(POS_NAME);
 
 export const venue = (home: boolean) => (home ? "בית" : "חוץ");
 export const venueAt = (home: boolean) => (home ? "בבית" : "בחוץ");

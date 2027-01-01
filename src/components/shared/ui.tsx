@@ -3,7 +3,8 @@
 import { useEffect, useRef, type ComponentProps, type ReactNode } from "react";
 import { Icon, type IconName } from "./icons";
 
-export interface Option<T> { id: T; label: ReactNode }
+/** count: כמה יש בבחירה הזאת. apart: מכאן מתחילות אפשרויות מסוג אחר. */
+export interface Option<T> { id: T; label: ReactNode; count?: number; apart?: boolean }
 
 /** בחירה אחת מתוך כמה כפתורים. chips: בחירה משנית עם הרבה אפשרויות. כל אחת היא גלולה נפרדת, אז הן יכולות לרדת שורה. */
 export function Segmented<T extends string | number | null>({ label, options, value, onChange, chips }: {
@@ -11,7 +12,7 @@ export function Segmented<T extends string | number | null>({ label, options, va
 }) {
   return (
     <div className={chips ? "segmented chips" : "segmented"} role="group" aria-label={label}>
-      {options.map((o) => <button key={String(o.id)} aria-pressed={value === o.id} onClick={(e) => { onChange(o.id); e.currentTarget.scrollIntoView({ inline: "center", block: "nearest" }); }}>{o.label}</button>)}
+      {options.map((o) => <button key={String(o.id)} aria-pressed={value === o.id} data-apart={o.apart || undefined} onClick={(e) => { onChange(o.id); e.currentTarget.scrollIntoView({ inline: "center", block: "nearest" }); }}>{o.label}{o.count !== undefined && <> <small>{o.count}</small></>}</button>)}
     </div>
   );
 }

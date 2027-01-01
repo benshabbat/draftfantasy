@@ -4,19 +4,27 @@ import type { NewsItem, Source, Stage, Transfer } from "@/lib/types";
 import { readStage } from "./headlines";
 import { LOANS, TRANSFERS } from "./january";
 
-/** מהקרוב ביותר לסגירה אל הרחוק. מכאן השם של כל שלב, הסדר ברשימה והאפשרויות בסינון. */
+/** מהקרוב ביותר לסגירה אל הרחוק. מכאן השם של כל שלב והסדר ברשימה ובסינון. */
 export const STAGE_NAME: Record<Stage, string> = {
-  official: "רשמי", agreed: "סוכם", talks: "במגעים", wants_out: "רוצה לעזוב", for_sale: "למכירה",
+  official: "אושר", agreed: "סוכם", talks: "במגעים", wants_out: "רוצה לעזוב", for_sale: "למכירה",
   interest: "עניין", unlikely: "פחות סביר", stays: "כנראה נשאר",
 };
 const ORDER = Object.keys(STAGE_NAME) as Stage[];
 export const byStage = (a: Transfer, b: Transfer) => ORDER.indexOf(a.stage) - ORDER.indexOf(b.stage);
 
-export type StageFilter = Stage | "all";
-/** רק שלבים שיש ברשימה, וכמה יש בכל אחד. מה שנבחר נשאר גם כשהתרוקן, כדי שהסינון לא יתחלף מעצמו. */
-export function stageOptions(list: Pick<Transfer, "stage">[], picked: StageFilter): { id: StageFilter; label: string }[] {
-  const found = Map.groupBy(list, (t) => t.stage);
-  return [{ id: "all", label: "כל השלבים" }, ...ORDER.filter((s) => found.has(s) || s === picked).map((s) => ({ id: s, label: `${STAGE_NAME[s]} (${found.get(s)?.length ?? 0})` }))];
+/** rumours: כל מה שעוד לא אושר, גם מה שדווח שסוכם */
+export type StageFilter = Stage | "all" | "rumours";
+export const inStage = (s: Stage, pick: StageFilter) => pick === "all" || (pick === "rumours" ? s !== "official" : s === pick);
+
+/** אושרו ושמועות תמיד, ואחריהם השלבים שיש ברשימה, עם כמה יש בכל אחד. מה שנבחר נשאר גם כשהתרוקן, כדי שהסינון לא יתחלף מעצמו. */
+export function stageOptions(list: Pick<Transfer, "stage">[], picked: StageFilter): { id: StageFilter; label: string; count?: number; apart?: boolean }[] {
+  const count = (id: StageFilter) => list.filter((t) => inStage(t.stage, id)).length;
+  return [
+    { id: "all", label: "הכול" },
+    { id: "official", label: "אושרו", count: count("official") },
+    { id: "rumours", label: "שמועות", count: count("rumours") },
+    ...ORDER.filter((s) => s !== "official" && (s === picked || count(s) > 0)).map((s, i) => ({ id: s, label: STAGE_NAME[s], count: count(s), apart: i === 0 })),
+  ];
 }
 
 export const sourcesOf = (t: Pick<Transfer, "source" | "more">): Source[] => [t.source, ...(t.more ?? [])];

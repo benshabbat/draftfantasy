@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { count, LINE_OPTIONS } from "@/lib/format";
+import { count } from "@/lib/format";
 import { FILTERS, passes, type Filter } from "@/lib/league/ownership";
 import { columnsFor, minMinutes, rankRows, showValue, valueOf, type Mode } from "@/lib/league/season-stats";
 import type { Pos, SeasonRow } from "@/lib/types";
@@ -11,7 +11,7 @@ import { useSteps } from "@/components/shared/hooks";
 import { OwnerName } from "@/components/shared/Owner";
 import { PlayerButton } from "@/components/shared/PlayerButton";
 import { PlayerIcon } from "@/components/shared/PlayerIcon";
-import { PosTag } from "@/components/shared/PosTag";
+import { PosPicker, PosTag } from "@/components/shared/PosTag";
 import { Segmented } from "@/components/shared/ui";
 import { Grid, useSort } from "./Grid";
 
@@ -32,7 +32,7 @@ export function PlayerStatsTable({ rows }: { rows: SeasonRow[] }) {
   return (
     <>
       <div className="toolbar">
-        <Segmented<Pos | 0> label="עמדה" options={[{ id: 0, label: "כל העמדות" }, ...LINE_OPTIONS]} value={pos} onChange={setPos} />
+        <PosPicker all="כל העמדות" value={pos} onChange={setPos} />
         <Segmented<Filter> label="של מי" options={FILTERS} value={who} onChange={setWho} />
         <Segmented<Mode> label="חישוב" options={[{ id: "total", label: "כל העונה" }, { id: "per90", label: "ל-90 דקות" }]} value={mode} onChange={setMode} />
         <label className="sort-by">מיון לפי <select value={by.id} onChange={(e) => pick(e.target.value)}>{columns.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}</select></label>

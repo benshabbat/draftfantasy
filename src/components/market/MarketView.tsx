@@ -14,6 +14,7 @@ import { NextFixtures } from "@/components/shared/NextFixtures";
 import { ManagerName } from "@/components/shared/Owner";
 import { PlayerButton } from "@/components/shared/PlayerButton";
 import { PlayerIcon, PlayerName } from "@/components/shared/PlayerIcon";
+import { PosPicker } from "@/components/shared/PosTag";
 import { Notice } from "@/components/shared/text";
 import { Panel, Segmented } from "@/components/shared/ui";
 import { NextLineup } from "./NextLineup";
@@ -58,7 +59,7 @@ function Picks() {
       </section>
       <section className="picks">
         <h2>עוד פנויים מומלצים</h2>
-        <Segmented<Pos | 0> label="עמדה" options={[{ id: 0, label: "הכול" }, ...LINE_OPTIONS]} value={pos} onChange={setPos} />
+        <PosPicker value={pos} onChange={setPos} />
       </section>
       {LINE_OPTIONS.filter((p) => pos === 0 || pos === p.id).map(({ id, label }) => (
         <section key={id} className="picks">

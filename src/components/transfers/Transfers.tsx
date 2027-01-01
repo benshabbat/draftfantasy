@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { POS_OPTIONS } from "@/lib/format";
 import { FILTERS, passes, type Filter } from "@/lib/league/ownership";
 import { playerPhotos } from "@/lib/player/player-photos";
 import { fold } from "@/lib/text";
-import { byStage, GROUPS, groupOf, sourcesOf, STAGE_NAME, stageOptions, track, trending, type Group, type Signal, type StageFilter, type Tracked } from "@/lib/transfers/transfers";
-import type { LiveTransfer } from "@/lib/types";
+import { byStage, GROUPS, groupOf, inStage, sourcesOf, STAGE_NAME, stageOptions, track, trending, type Group, type Signal, type StageFilter, type Tracked } from "@/lib/transfers/transfers";
+import type { LiveTransfer, Pos } from "@/lib/types";
 import { useFilterContext, useFindPlayer, useLeague, useLive, useMyEntryId, usePlayer } from "@/stores/league-provider";
 import { useSettings } from "@/stores/settings-store";
 import { FeedItem } from "@/components/shared/FeedItem";
@@ -16,7 +17,7 @@ import { NewsPending } from "@/components/shared/MarketPending";
 import { OwnerTag } from "@/components/shared/Owner";
 import { PlayerButton } from "@/components/shared/PlayerButton";
 import { PlayerName } from "@/components/shared/PlayerIcon";
-import { PosTag } from "@/components/shared/PosTag";
+import { PosPicker, PosTag } from "@/components/shared/PosTag";
 import { Ago, Byline, FeedKind, Headline, Sources } from "@/components/shared/text";
 import { Panel, Segmented } from "@/components/shared/ui";
 import { NewsBoard } from "./News";
@@ -63,29 +64,30 @@ function Tracker({ filter }: { filter: Filter }) {
   const now = useLive((d) => d.updatedAt);
   const ctx = useFilterContext();
   const [group, setGroup] = useState<Group>("all");
+  const [pos, setPos] = useState<Pos | 0>(0);
   const [stage, setStage] = useState<StageFilter>("all");
 
   const rows = (transfers ?? []).filter((t) => group === "all" || groupOf(t) === group).map((t) => {
     const { id } = t;
-    const ownerId = id === null ? null : find(id)?.ownerId ?? null;
-    return { t, id, ownerId, live: track(t, id, items, Date.parse(now)) };
+    const p = id === null ? undefined : find(id);
+    return { t, id, ownerId: p?.ownerId ?? null, pos: p?.type ?? t.type, live: track(t, id, items, Date.parse(now)) };
   })
-    .filter((r) => (r.id === null ? filter === "all" || filter === "free" : passes(filter, { id: r.id, ownerId: r.ownerId }, ctx)))
+    .filter((r) => (pos === 0 || r.pos === pos) && (r.id === null ? filter === "all" || filter === "free" : passes(filter, { id: r.id, ownerId: r.ownerId }, ctx)))
     // קודם שלי, אחר כך מי שכותבים עליו עכשיו, ואז לפי כמה זה קרוב
     .sort((a, b) => Number(b.ownerId === me) - Number(a.ownerId === me) || Number(b.live.hot) - Number(a.live.hot) || byStage(a.t, b.t) || b.live.fresh - a.live.fresh);
   // הספירה לכל שלב היא אחרי שאר הסינונים
   const stages = stageOptions(rows.map((r) => r.t), stage);
-  const list = rows.filter((r) => stage === "all" || r.t.stage === stage);
+  const list = rows.filter((r) => inStage(r.t.stage, stage));
 
   return (
     <>
       <div className="toolbar">
         <Segmented<Group> label="סוג המעבר" options={GROUPS} value={group} onChange={setGroup} />
-        <p className="how">עד חתימה אלה דיווחים, לא עובדות. החלון נסגר ב-2.2 ב-01:00.</p>
+        <PosPicker names={POS_OPTIONS} value={pos} onChange={setPos} />
       </div>
-      {stages.length > 1 && <Segmented<StageFilter> chips label="שלב" options={stages} value={stage} onChange={setStage} />}
+      {transfers && <Segmented<StageFilter> chips label="שלב" options={stages} value={stage} onChange={setStage} />}
       {!transfers ? <NewsPending loading="טוען את המעברים" failed="המעברים לא נטענו." /> : list.length ? <ul className="cards">{list.map((r) => <TransferCard key={r.id ?? r.t.name} t={r.t} id={r.id} live={r.live} />)}</ul> : <p className="empty">אין מעבר שמתאים לסינון.</p>}
-      <p className="how">השלב, היעד ושחקנים חדשים מתעדכנים לבד לפי הכותרות ו-FPL. בכל כרטיס כתוב מתי ההסבר נבדק.</p>
+      <p className="how">אושרו: מה ש-FPL או הקבוצה הודיעו עליו. שמועות: כל השאר, גם מה שדווח שסוכם. השלב, היעד ושחקנים חדשים מתעדכנים לבד לפי הכותרות ו-FPL, ובכל כרטיס כתוב מתי ההסבר נבדק. החלון נסגר ב-2.2 ב-01:00.</p>
     </>
   );
 }

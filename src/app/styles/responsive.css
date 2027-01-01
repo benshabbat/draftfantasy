@@ -65,7 +65,7 @@
   .top nav a > .badge { position: absolute; top: .15rem; inset-inline-end: calc(50% - 1.5rem); }
   .nav-pill { border-radius: 17px; }
   [data-theme="night"] .nav-pill { background: var(--line-2); }
-  .strip { margin-inline: -.8rem; padding-inline: .8rem; } .toolbar > .how { order: -1; }
+  .strip { margin-inline: -.8rem; padding-inline: .8rem; }
   .arena { margin-inline: -.3rem; border-radius: 24px; }
   .stands { padding: 3.4rem .6rem .7rem; }
   .scoreline { gap: .5rem; padding: .6rem .75rem .7rem; border-radius: 18px; }

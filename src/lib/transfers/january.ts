@@ -450,7 +450,7 @@ export const TRANSFERS: Transfer[] = [
     ],
   },
   {
-    dir: "move", name: "JJ Gabriel", find: "jj gabriel", from: "MUN", to: "Real Madrid", stage: "agreed",
+    dir: "move", name: "JJ Gabriel", find: "jj gabriel", from: "MUN", to: "Real Madrid", type: 4, stage: "agreed",
     checked: "2027-01-01T08:30:00Z",
     note: "בן 16 מהנוער של יונייטד. לפי Romano העסקה עם ריאל חתומה.",
     draft: "לא משפיע על הפנטזי.",

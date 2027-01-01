@@ -6,7 +6,7 @@ import { isBack } from "@/lib/player/availability";
 import { buildMarket } from "@/lib/market/market";
 import { dutiesByPlayer } from "@/lib/player/set-pieces";
 import { easeLevel, easeOf, teamStrength } from "@/lib/league/strength";
-import { byStage, groupOf, loanedFrom, readSignal, sourcesOf, stageOptions, track, transferFor, trending } from "@/lib/transfers/transfers";
+import { byStage, groupOf, inStage, loanedFrom, readSignal, sourcesOf, stageOptions, track, transferFor, trending } from "@/lib/transfers/transfers";
 import type { NewsItem } from "@/lib/types";
 import { hotPicks, replacementFor, roundReplacement, roundSwaps } from "@/lib/market/swaps";
 
@@ -173,7 +173,8 @@ describe("מעברים", () => {
       expect(teams.has(t.dir === "in" ? t.to! : t.from)).toBe(true);
       expect(t.source.url).toMatch(/^https:\/\//);
       expect([t.from, t.to ?? t.from].every(hasCrest)).toBe(true);
-      expect(t.dir === "in").toBe(t.type !== undefined);
+      // FPL עוד לא מכיר מי שבא מבחוץ, אז התפקיד שלו נכתב ברשימה. בלעדיו הוא נופל מהסינון לפי עמדה.
+      if (t.dir === "in") expect(t.type).toBeDefined();
     }
     expect(new Set(TRANSFERS.map((t) => t.name)).size).toBe(TRANSFERS.length);
   });
@@ -185,16 +186,21 @@ describe("מעברים", () => {
     expect(quiet).toEqual(expect.arrayContaining(["Ivan Toney", "Ronald Araújo", "Malo Gusto"]));
     expect(TRANSFERS.filter((t) => groupOf(t) === "in").every((t) => t.dir === "in")).toBe(true);
   });
-  it("סינון לפי שלב: רק מה שיש ברשימה, עם כמה, מהקרוב לסגירה אל הרחוק", () => {
-    const labels = (...args: Parameters<typeof stageOptions>) => stageOptions(...args).map((o) => o.label);
-    const list = (["talks", "stays", "talks", "agreed"] as const).map((stage) => ({ stage }));
-    expect(labels(list, "all")).toEqual(["כל השלבים", "סוכם (1)", "במגעים (2)", "כנראה נשאר (1)"]);
+  it("סינון לפי שלב: אושרו ושמועות תמיד, ואחריהם רק מה שיש ברשימה, מהקרוב לסגירה אל הרחוק", () => {
+    const show = (...args: Parameters<typeof stageOptions>) => stageOptions(...args).map((o) => `${o.label} ${o.count ?? ""}`.trim());
+    const list = (["talks", "stays", "official", "talks", "agreed"] as const).map((stage) => ({ stage }));
+    expect(show(list, "all")).toEqual(["הכול", "אושרו 1", "שמועות 4", "סוכם 1", "במגעים 2", "כנראה נשאר 1"]);
     // מה שנבחר נשאר גם כשאין בו אף אחד
-    expect(labels(list, "official")).toEqual(["כל השלבים", "רשמי (0)", "סוכם (1)", "במגעים (2)", "כנראה נשאר (1)"]);
-    expect(labels([], "all")).toEqual(["כל השלבים"]);
-    // אף מעבר לא נופל בין השלבים
-    const found = stageOptions(TRANSFERS, "all").slice(1);
-    expect(found.reduce((n, o) => n + TRANSFERS.filter((t) => t.stage === o.id).length, 0)).toBe(TRANSFERS.length);
+    expect(show([], "talks")).toEqual(["הכול", "אושרו 0", "שמועות 0", "במגעים 0"]);
+    expect(show([], "rumours")).toEqual(["הכול", "אושרו 0", "שמועות 0"]);
+  });
+  it("כל מעבר הוא או אושר או שמועה, גם מה שסוכם, וכל שמועה נמצאת בשלב אחד", () => {
+    const [all, official, rumours, ...stages] = stageOptions(TRANSFERS, "all").map((o) => TRANSFERS.filter((t) => inStage(t.stage, o.id)).length);
+    expect([all, official! + rumours!, stages.reduce((a, b) => a + b, 0)]).toEqual([TRANSFERS.length, TRANSFERS.length, rumours]);
+    expect([inStage("agreed", "rumours"), inStage("official", "rumours")]).toEqual([true, false]);
+    // הקו המפריד בא פעם אחת, לפני השלב הראשון
+    expect(stageOptions(TRANSFERS, "all").map((o) => !!o.apart).indexOf(true)).toBe(3);
+    expect(stageOptions(TRANSFERS, "all").filter((o) => o.apart)).toHaveLength(1);
   });
   it("מקושר לשחקן הנכון ב-FPL", () => {
     expect(market.transferIds).toMatchObject({ "Malo Gusto": 144, "Eli Junior Kroupi": 78, "Lewis Hall": 449, "Cody Gakpo": 367, "Jean-Philippe Mateta": 223, Evanilson: 79, "Ronald Araújo": 580 });

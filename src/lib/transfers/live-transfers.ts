@@ -50,7 +50,7 @@ function joined(news: string): string | null {
 
 /**
  * הרשימה החיה: מה שנחקר, מתוקן לפי FPL והכותרות, ומי שנוסף לבד.
- * רק FPL קובע "רשמי". כותרות מגיעות לכל היותר ל"סוכם".
+ * רק FPL קובע "אושר". כותרות מגיעות לכל היותר ל"סוכם".
  */
 export function liveTransfers(items: NewsItem[], bootstrap: Pick<RawBootstrap, "elements" | "teams">, now: number): LiveTransfer[] {
   const named = namedIn(bootstrap);
