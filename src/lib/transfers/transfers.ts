@@ -1,6 +1,6 @@
 import { fold } from "@/lib/text";
 import { DAY, newestFirst } from "@/lib/time";
-import type { NewsItem, Source, Stage, Transfer } from "@/lib/types";
+import type { LiveTransfer, NewsItem, Signing, Source, Stage, Transfer } from "@/lib/types";
 import { readStage } from "./headlines";
 import { LOANS, TRANSFERS } from "./january";
 
@@ -44,6 +44,10 @@ type Named = { name: string; fullName: string; team: string };
 const namesOf = (p: Omit<Named, "team">) => wordsOf(`${p.fullName} ${p.name}`);
 
 export const sameName = (find: string, p: Omit<Named, "team">) => hasAll(find, namesOf(p));
+
+/** אושר במעקב, ולא נמצא בין החתימות: מי שעזב את הליגה, ומי שהגיע ו-FPL עוד לא הוסיף */
+export const otherMoves = (transfers: LiveTransfer[], signings: Signing[]) =>
+  transfers.filter((t) => t.stage === "official" && !signings.some((s) => (s.id !== null && s.id === t.id) || sameName(t.find, { name: s.name, fullName: s.name })));
 
 /** הקבוצה שהשאילה אותו, ולכן הוא לא אמור לשחק נגדה */
 export function loanedFrom(p: Named): string | null {

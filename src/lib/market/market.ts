@@ -148,7 +148,7 @@ export function buildMarket(raw: RawBundle, entryId: number, { known, only, now 
     squads,
     reasons,
     transferIds: Object.fromEntries([...transfers].map(([id, t]) => [t.name, id])),
-    updates: buildUpdates(raw, owner, transfers),
+    updates: buildUpdates(raw, owner, transfers, [entryId, nextGw === null ? null : round(nextGw).opponentEntryId]),
     race: buildRace(raw, owner),
     rounds: buildRounds(raw),
     setPieces: setPieceTeams(raw).map(({ acting: _, ...t }) => t),

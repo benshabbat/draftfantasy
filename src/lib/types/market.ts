@@ -45,7 +45,7 @@ export interface Market {
   reasons: Record<number, Reason[]>;
   /** שם השחקן ברשימת המעברים, אל המספר שלו ב-FPL */
   transferIds: Record<string, number>;
-  /** מה חדש אצל כל מי שבליגה, האחרון ראשון */
+  /** מה חדש אצל כל מי שבליגה. פצועים וספקות קודם: שלי, של היריב הבא, ואז כל השאר. בכל חלק האחרון ראשון. */
   updates: Update[];
   /** תור ה-waiver, הראשון בתור ראשון */
   race: RaceRow[];

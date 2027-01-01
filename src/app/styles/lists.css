@@ -86,7 +86,7 @@
 /* ---------- למה ההרכב הזה ---------- */
 .why { --pic: 2.3rem; }
 .why > p { text-wrap: pretty; }
-.why h3 { color: var(--mute); font-weight: 500; margin-top: 1rem; }
+:is(.why, .parts) h3 { color: var(--mute); font-weight: 500; margin-top: 1rem; } .parts > :first-child { margin-top: 0; } .parts > .how + * { margin-top: .7rem; }
 .why li { padding: .7rem 0; }
 .why li small { font-size: .92rem; } .why li button > b { font-size: 1.3rem; }
 .why .tags { margin-top: .4rem; margin-inline-start: calc(var(--pic) + .8rem); }

@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { demoBundle } from "@/lib/demo/demo";
 import { isDone } from "@/lib/transfers/headlines";
+import { liveTransfers } from "@/lib/transfers/live-transfers";
 import { findSignings, unseen } from "@/lib/transfers/signings";
+import { otherMoves } from "@/lib/transfers/transfers";
 import type { NewsItem, RawElement } from "@/lib/types";
 
 const { bootstrap } = demoBundle(0);
@@ -47,6 +49,20 @@ describe("חתימות ינואר", () => {
   it("כותרת על חתימה שנסגרה מול כוונה, שאלה, מרוץ או חוזה חדש", () => {
     for (const t of ["Chelsea sign Test Winger", "Here we go! Winger to Spurs", "Winger completes Everton move", "Leeds announce signing of Winger", "Winger undergoes medical at Forest"]) expect([t, isDone(t)]).toEqual([t, true]);
     for (const t of ["Chelsea want to sign Winger", "Should Arsenal sign Winger?", "Spurs join race to sign Winger", "Winger signs new contract", "Chelsea set to complete signing of Winger", "Everton sign new kit deal", "Winger rejects Spurs", "Man Utd could sign Winger"]) expect([t, isDone(t)]).toEqual([t, false]);
+  });
+  it("מה שאושר במעקב מופיע גם כשאין חתימות, ומי שכבר ברשימת החתימות לא חוזר פעמיים", () => {
+    const now = Date.parse("2027-01-05T12:00:00Z");
+    const quiet = liveTransfers([], base(), now);
+    const names = (list: { name: string }[]) => list.map((t) => t.name);
+    const all = names(quiet.filter((t) => t.stage === "official"));
+    expect(all.length).toBeGreaterThan(0);
+    expect(names(otherMoves(quiet, findSignings([], base(), quiet, before)))).toEqual(all);
+    const [first] = quiet.filter((t) => t.stage === "official" && t.dir === "in");
+    const e = el(9, first!.name, first!.to!, { added: "2027-01-05T08:00:00Z" });
+    const live = liveTransfers([], base(e), now);
+    const signed = findSignings([], base(e), live, before);
+    expect(names(signed)).toEqual([first!.name]);
+    expect(names(otherMoves(live, signed))).toEqual(all.filter((n) => n !== first!.name));
   });
   it("בלי קוד קבוע אין למה להשוות", () => expect(findSignings([], base(el(1, "No Code", "CHE", { code: undefined })), [], before)).toEqual([]));
 });

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { demoBundle } from "@/lib/demo/demo";
 import { TRANSFERS } from "@/lib/transfers/january";
 import { hasCrest } from "@/lib/crests";
-import { isBack } from "@/lib/player/availability";
+import { isBack, isInjury } from "@/lib/player/availability";
 import { buildMarket } from "@/lib/market/market";
 import { dutiesByPlayer } from "@/lib/player/set-pieces";
 import { easeLevel, easeOf, teamStrength } from "@/lib/league/strength";
@@ -271,10 +271,25 @@ describe("עדכונים על הסגלים ותור ה-waiver", () => {
     expect(of(641)).toEqual([["left", "עבר בהשאלה ל-\u2068Ajax\u2069"]]);
     expect(of(411)).toEqual([["back", "FPL מסמן אותו שוב ככשיר"]]);
   });
-  it("החדש ראשון, וחילופים של היריבים בפנים", () => {
-    const at = m.updates.map((u) => u.at ?? "");
-    expect(at).toEqual([...at].sort().reverse());
+  it("מי שלא משחק או בספק לפני הכול: שלי, של היריב הבא ואז השאר. בכל חלק החדש ראשון", () => {
+    const hurt = m.updates.filter(isInjury);
+    expect(m.updates.slice(0, hurt.length)).toEqual(hurt);
+    const near = [716077, m.byRound[0]!.rivalId];
+    const place = hurt.map((u) => (near.includes(u.ownerId) ? near.indexOf(u.ownerId) : 2));
+    expect(place).toEqual([...place].sort());
+    expect(new Set(place)).toEqual(new Set([0, 1, 2]));
+    const newest = (list: { at: string | null }[]) => { const at = list.map((u) => u.at ?? ""); expect(at).toEqual([...at].sort().reverse()); };
+    [0, 1, 2].forEach((n) => newest(hurt.filter((_, i) => place[i] === n)));
+    newest(m.updates.slice(hurt.length));
     expect(m.updates.some((u) => u.kind === "claim" && u.ownerId === 716479)).toBe(true);
+  });
+  it("שבוע עם הרבה חילופים לא מוחק פצוע מהרשימה", () => {
+    const busy = structuredClone(b);
+    const claim = busy.transactions.find((t) => t.result === "a")!;
+    busy.transactions.push(...Array.from({ length: 120 }, (_, i) => ({ ...claim, id: 900000 + i })));
+    const list = buildMarket(busy, 716077).updates;
+    expect(list).toHaveLength(80);
+    expect(list.filter(isInjury)).toEqual(m.updates.filter(isInjury));
   });
   it("התור לפי FPL, ומי שנשאר בלי חלוצים מסומן", () => {
     expect(m.race.map((r) => r.pick)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);

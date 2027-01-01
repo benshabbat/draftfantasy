@@ -1,5 +1,5 @@
 import { LINES } from "@/lib/format";
-import { canPlay, readAvailability } from "@/lib/player/availability";
+import { canPlay, isInjury, readAvailability } from "@/lib/player/availability";
 import { DAY, newestFirst } from "@/lib/time";
 import { inWindow } from "@/lib/transfers/january";
 import type { LiveTransfer, Pos, RaceRow, RawBundle, RawElement, Update } from "@/lib/types";
@@ -11,8 +11,8 @@ const RECENT = 7 * DAY;
 const MAX = 80;
 type Owners = Map<number, number | null>;
 
-/** פציעות, מושעים, מעברים וחילופים, על כל מי שבליגה. האחרון ראשון. */
-export function buildUpdates(raw: RawBundle, owner: Owners, transfers: Map<number, LiveTransfer>): Update[] {
+/** פציעות, מושעים, מעברים וחילופים, על כל מי שבליגה. קודם מי שלא כשיר או בספק, ובכל חלק האחרון ראשון. near: הסגלים שנוגעים אליי, והפצועים שלהם לפני של כל השאר. */
+export function buildUpdates(raw: RawBundle, owner: Owners, transfers: Map<number, LiveTransfer>, near: (number | null)[] = []): Update[] {
   const out: Update[] = [];
   const nameOf = new Map(raw.bootstrap.elements.map((e) => [e.id, e.web_name]));
   const when = movedAt(raw);
@@ -50,7 +50,8 @@ export function buildUpdates(raw: RawBundle, owner: Owners, transfers: Map<numbe
   for (const t of accepted.filter((x) => isRecent(x.at))) {
     out.push({ id: `claim-${t.id}`, kind: "claim", playerId: t.element_in, ownerId: t.entry, at: t.at, text: `נלקח במקום \u2068${nameOf.get(t.element_out) ?? "?"}\u2069` });
   }
-  return out.sort(newestFirst).slice(0, MAX);
+  const rank = (u: Update) => (!isInjury(u) ? near.length + 1 : near.includes(u.ownerId) ? near.indexOf(u.ownerId) : near.length);
+  return out.sort((a, b) => rank(a) - rank(b) || newestFirst(a, b)).slice(0, MAX);
 }
 
 /** כמה כשירים צריך בכל עמדה כדי שיישאר גם מחליף */

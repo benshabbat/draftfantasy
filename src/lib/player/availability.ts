@@ -1,8 +1,11 @@
 /** מי יכול לשחק, ומה כתוב בהודעה של FPL, בעברית. */
 import { statusName } from "@/lib/format";
+import type { UpdateKind } from "@/lib/types";
 
 /** a זמין, d בספק, i פצוע, s מושעה, u עזב, n לא כשיר למשחק הקרוב */
 export const canPlay = (status: string) => status === "a" || status === "d";
+/** עדכון שאומר שהוא לא משחק, או שלא בטוח. זה מה שדורש טיפול, אז הוא תמיד למעלה. */
+export const isInjury = (u: { kind: UpdateKind }) => u.kind === "out" || u.kind === "doubt";
 
 const PARTS: Record<string, string> = {
   thigh: "בירך", hamstring: "בשריר הירך האחורי", knee: "בברך", ankle: "בקרסול", calf: "בשוק", groin: "במפשעה", achilles: "בגיד אכילס",

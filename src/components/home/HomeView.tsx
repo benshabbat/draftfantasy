@@ -40,7 +40,7 @@ export function HomeView() {
             benchTab(mine),
             { id: "league", label: "הליגה", content: <><h2>שאר העימותים</h2><DuelList duels={duels.filter((d) => d !== mine)} /><h2>מובילי הנקודות</h2><TopScorers /></> },
             { id: "watch", label: "מעקב", content: <><h2>השחקנים במעקב</h2><Watching /><h2>מה הלאה</h2><NextUp /></> },
-            { id: "updates", label: "עדכונים", content: <><h2>מה חדש בסגלים</h2><UpdateList limit={5} empty="אין כרגע עדכונים." /><h2>כותרות מעברים</h2><LatestNews limit={4} /><Link className="more" href="/transfers">לכל המעברים והעדכונים</Link></> },
+            { id: "updates", label: "עדכונים", content: <><h2>מה חדש בסגלים</h2><UpdateList limit={4} empty="אין כרגע עדכונים." /><h2>כותרות מעברים</h2><LatestNews limit={4} /><Link className="more" href="/transfers">לכל המעברים והעדכונים</Link></> },
           ]}
         />
       </aside>
