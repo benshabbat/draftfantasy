@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { compose } from "@/lib/league/compose";
 import { demoBundle } from "@/lib/demo/demo";
-import { buildRound } from "@/lib/league/round";
+import { buildRound, nextWaiver, takeNow, waiverRan } from "@/lib/league/round";
 import { createLeagueStore } from "@/stores/league-store";
 
 const raw = demoBundle(0);
@@ -18,6 +18,22 @@ describe("מחזור עתידי", () => {
     const at = (id: number, kickoff_time: string | null) => ({ id, team_h: 1, team_a: 2, kickoff_time });
     expect(round(30, [at(1, null), at(2, "2027-03-20T15:00:00Z"), at(3, "2027-03-19T20:00:00Z")]).fixtures.map((f) => f.id)).toEqual([3, 2, 1]);
     expect(round(30)).toMatchObject({ opponentEntryId: null, deadline: null, fixtures: [] });
+  });
+  it("לפני ה-waiver מבקשים, ממנו ועד הנעילה לוקחים מיד, ואחרי הנעילה שוב מבקשים", () => {
+    const at = (now: string) => [waiverRan(round(19), now), takeNow(round(19), now)];
+    expect(at("2026-12-31T18:29:59Z")).toEqual([false, false]);
+    expect(at("2026-12-31T18:30:00.000Z")).toEqual([true, true]);
+    expect(at("2027-01-01T18:29:59.999Z")).toEqual([true, true]);
+    expect(at("2027-01-01T18:30:00Z")).toEqual([true, false]);
+    expect([waiverRan(round(30), "2027-01-01T18:30:00Z"), takeNow(round(30), "2027-01-01T18:30:00Z")]).toEqual([false, false]);
+  });
+  it("ה-waiver הבא הוא תמיד אחד שעוד לא רץ, גם כשהסבב של המחזור הבא כבר היה", () => {
+    const b = structuredClone(raw);
+    b.bootstrap.events.data.push({ id: 20, deadline_time: "2027-01-05T18:00:00Z", waivers_time: "2027-01-04T18:00:00Z", finished: false });
+    const at = (now: string) => compose(b, { entryId: 716077, now }).waiver;
+    expect(at("2026-12-30T20:00:00Z")).toEqual({ gw: 19, at: "2026-12-31T18:30:00Z" });
+    expect(at("2027-01-01T10:00:00Z")).toEqual({ gw: 20, at: "2027-01-04T18:00:00Z" });
+    expect(nextWaiver(b.bootstrap, "2027-01-04T18:00:00Z")).toBeNull();
   });
   it("אפשר להתקדם עד המחזור האחרון שיש לו משחקים", () => {
     expect(compose(raw, { entryId: 716077, now: "2026-12-30T20:00:00Z" })).toMatchObject({ gw: 18, lastGw: 21 });

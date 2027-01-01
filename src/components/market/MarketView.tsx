@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { fmtWhen, LINE_OPTIONS, POS_NAME } from "@/lib/format";
+import { takeNow, waiverRan } from "@/lib/league/round";
 import { hotPicks, replacementFor, type HotPick } from "@/lib/market/swaps";
 import { canPlay } from "@/lib/player/availability";
 import type { Pos } from "@/lib/types";
@@ -33,7 +34,8 @@ export function MarketView() {
     <div className="split">
       <div>
         <h1>שוק השחקנים</h1>
-        {next?.waivers && next.waivers > now && <Notice>בקשות waiver למחזור {next.gw} נסגרות ב{fmtWhen(next.waivers)}.</Notice>}
+        {next?.waivers && !waiverRan(next, now) && <Notice>בקשות waiver למחזור {next.gw} נסגרות ב{fmtWhen(next.waivers)}.</Notice>}
+        {next?.deadline && takeNow(next, now) && <Notice>ה-waiver של מחזור {next.gw} כבר רץ. מי שפנוי אפשר לקחת מיד, עד הנעילה ב{fmtWhen(next.deadline)}.</Notice>}
         <Segmented label="תצוגה" options={[{ id: "round", label: "היריב שלי" }, { id: "picks", label: "מומלצים" }, { id: "lineup", label: "ההרכב הבא" }, { id: "set", label: "כדורים נייחים" }]} value={view} onChange={setView} />
         {view === "set" ? <SetPieceBoard /> : view === "round" ? <RoundPlan /> : view === "lineup" ? <NextLineup /> : <Picks />}
       </div>
@@ -78,6 +80,7 @@ function HotCard({ h }: { h: HotPick }) {
   const p = usePlayer(h.rec.id);
   const out = usePlayer(h.out);
   const setCompare = useLeague((s) => s.setCompare);
+  const open = useLive((d) => d.next !== null && takeNow(d.next, d.updatedAt));
   if (!p || !out) return null;
   return (
     <li className="card">
@@ -86,9 +89,9 @@ function HotCard({ h }: { h: HotPick }) {
       <PickTags rec={h.rec} p={p} />
       <NextFixtures player={p} />
       <p className="draft">
-        {h.ahead.length > 0
-          ? <>לפניך בתור, ואולי גם {h.ahead.length > 1 ? "צריכים" : "צריך"} את העמדה: {h.ahead.map((id) => <ManagerName key={id} entryId={id} />)}</>
-          : p.locked ? "אפשר לקחת רק ב-waiver. אף אחד לפניך לא חסר בעמדה הזאת." : "אף אחד לפניך בתור לא חסר בעמדה הזאת."}
+        {open ? "אפשר לקחת אותו מיד, בלי תור."
+          : h.ahead.length > 0 ? <>לפניך בתור, ואולי גם {h.ahead.length > 1 ? "צריכים" : "צריך"} את העמדה: {h.ahead.map((id) => <ManagerName key={id} entryId={id} />)}</>
+          : "אף אחד לפניך בתור לא חסר בעמדה הזאת."}
       </p>
       <button className="ghost" onClick={() => setCompare([p.id, out.id])}><span>השוואה ל-<bdi>{out.name}</bdi></span></button>
     </li>

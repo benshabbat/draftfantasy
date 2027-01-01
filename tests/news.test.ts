@@ -21,6 +21,14 @@ describe("זיהוי שחקנים בכותרות", () => {
     expect(match("Harry Wilson joins Leeds")).toEqual([7]);
   });
   it("לא תופס חלק ממילה", () => expect(match("Maddisonesque goal")).toEqual([]));
+  it("הבדיקה היקרה רצה רק על שמות שמופיעים בכותרת, לא על כל השחקנים", () => {
+    const find = createMatcher(Array.from({ length: 700 }, (_, id) => el(id, `First${id}`, `Player${id}x`)));
+    const exact = vi.spyOn(RegExp.prototype, "test");
+    expect(find("City Hall meeting")).toEqual([]);
+    expect(find("First7 Player7x set to join Arsenal")).toEqual([7]);
+    expect(exact.mock.calls.length).toBeLessThan(20);
+    exact.mockRestore();
+  });
 });
 
 describe("קריאת RSS", () => {

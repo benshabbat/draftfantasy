@@ -47,10 +47,10 @@ export interface HotPick {
   ahead: number[];
 }
 
-/** ההחלפות הכי משתלמות עכשיו, כל אחת במקום שחקן אחר שלי */
+/** ההחלפות הכי משתלמות עכשיו, כל אחת במקום שחקן אחר שלי. מי שנעול עד הסבב הבא לא נכנס. */
 export function hotPicks(m: Market, me: number, keep: number[], limit = 3): HotPick[] {
   const before = m.race.slice(0, Math.max(0, m.race.findIndex((r) => r.entryId === me)));
-  const all = m.recommended.flatMap((rec) => {
+  const all = m.recommended.filter((r) => !r.later).flatMap((rec) => {
     const out = replacementFor(rec, m.mine, keep);
     if (out === null) return [];
     const current = m.mine.find((x) => x.id === out)!.score;

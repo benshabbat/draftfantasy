@@ -1,6 +1,17 @@
 import type { RawBootstrap, RawLeague, RawNextFixture, Round } from "@/lib/types";
 import { rivalIn } from "./raw";
 
+const passed = (at: string | null, now: string) => at !== null && Date.parse(at) <= Date.parse(now);
+/** סבב ה-waiver של המחזור כבר רץ, אז מי שנעול לא יגיע אליו */
+export const waiverRan = (r: Pick<Round, "waivers">, now: string) => passed(r.waivers, now);
+/** מהסבב ועד הנעילה לוקחים מי שפנוי מיד, בלי תור */
+export const takeNow = (r: Pick<Round, "waivers" | "deadline">, now: string) => waiverRan(r, now) && !passed(r.deadline, now);
+/** הסבב הקרוב שעוד לא רץ. אחרי הסבב של המחזור הבא זה כבר הסבב שאחריו. */
+export function nextWaiver({ events }: Pick<RawBootstrap, "events">, now: string): { gw: number; at: string } | null {
+  const e = events.data.find((x) => x.waivers_time && !passed(x.waivers_time, now));
+  return e ? { gw: e.id, at: e.waivers_time } : null;
+}
+
 /** מחזור עתידי: המשחקים לפי הסדר, המועדים, ומי היריב שלי בו */
 export function buildRound(gw: number, list: RawNextFixture[], bootstrap: RawBootstrap, league: RawLeague, entryId: number): Round {
   const teams = new Map(bootstrap.teams.map((t) => [t.id, t]));

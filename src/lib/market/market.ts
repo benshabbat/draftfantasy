@@ -4,7 +4,7 @@ import { byScore } from "@/lib/league/lineup";
 import { buildRounds } from "@/lib/league/moves";
 import { ownerMap } from "@/lib/league/ownership";
 import { hasLeft, namedIn } from "@/lib/league/raw";
-import { buildRound } from "@/lib/league/round";
+import { buildRound, waiverRan } from "@/lib/league/round";
 import { easeFor, upcomingByTeam } from "@/lib/league/strength";
 import { sumOf } from "@/lib/math";
 import { canPlay, isBack } from "@/lib/player/availability";
@@ -25,20 +25,22 @@ const PER_ROUND = 4;
  * ועוד קצת למי שבועט כדורים נייחים, לפי כמה הוא על הדשא. מתוקן לפי כמה הוא משחק ולפי שלושת המשחקים הבאים.
  * only: מחזור אחד רחוק יותר, שהמשחקים שלו נטענו בנפרד.
  */
-export function buildMarket(raw: RawBundle, entryId: number, known?: LiveTransfer[], only?: number): Market {
+export function buildMarket(raw: RawBundle, entryId: number, { known, only, now = new Date().toISOString() }: { known?: LiveTransfer[]; only?: number; now?: string } = {}): Market {
   const { bootstrap, ownership } = raw;
   const owner = ownerMap(ownership);
   const games = Math.max(1, Math.round(Math.max(0, ...bootstrap.elements.map((e) => e.minutes ?? 0)) / 90));
   const next = upcomingByTeam(bootstrap);
   const duties = dutiesByPlayer(raw);
   const named = namedIn(bootstrap);
-  const transfers = new Map((known ?? liveTransfers([], bootstrap, Date.now())).flatMap((t) => (t.id === null ? [] : [[t.id, t] as const])));
+  const transfers = new Map((known ?? liveTransfers([], bootstrap, Date.parse(now))).flatMap((t) => (t.id === null ? [] : [[t.id, t] as const])));
   const parents = new Map(bootstrap.elements.flatMap((e) => { const from = loanedFrom(named(e)); return from ? [[e.id, from] as const] : []; }));
   const nextGw = raw.game.next_event;
   const recent = recentGames(raw);
 
   const active = bootstrap.elements.filter((e) => !hasLeft(e));
   const isFree = (e: RawElement) => owner.has(e.id) && owner.get(e.id) === null;
+  const round = (gw: number) => buildRound(gw, [], bootstrap, raw.league, entryId);
+  const locked = new Set(nextGw !== null && waiverRan(round(nextGw), now) ? ownership.element_status.filter((o) => o.status === "l").map((o) => o.element) : []);
   const squadOf = (entry: number) => bootstrap.elements.filter((e) => owner.get(e.id) === entry);
   /** שלושת המשחקים הבאים של הקבוצה, והמשחקים שלה במחזור אחד */
   const soon = (e: RawElement) => (next[e.team] ?? []).slice(0, 3);
@@ -96,13 +98,14 @@ export function buildMarket(raw: RawBundle, entryId: number, known?: LiveTransfe
     if (barred) cons.push(`לא משחק במחזור ${barred.gw}, מושאל מ-${barred.opponent}`);
     else if (e.status === "n") cons.push("לא משחק במחזור הבא");
     if (moving(e)) cons.push(notes.moving);
-    return { id: e.id, type: e.element_type as Pos, score: r.score, pros, cons };
+    return { id: e.id, type: e.element_type as Pos, score: r.score, pros, cons, later: locked.has(e.id) };
   };
 
   /** מי הכי כדאי במחזור מסוים, לפי היריבה שלו באותו שבוע */
   const picksFor = (gw: number): RoundPicks => {
     const rated = (e: RawElement) => ({ ...rateRound(e, gw), overall: rate(e).score });
-    const free = active.filter(isFree).map((e) => {
+    // מי שנעול לא יגיע למחזור הבא, אז הוא לא תופס מקום של מי שאפשר לקחת
+    const free = active.filter((e) => isFree(e) && !(gw === nextGw && locked.has(e.id))).map((e) => {
       const many = inRound(e, gw).length;
       const pros: string[] = [];
       const cons: string[] = [];
@@ -111,9 +114,9 @@ export function buildMarket(raw: RawBundle, entryId: number, known?: LiveTransfe
       if (e.status === "d" && gw === nextGw) cons.push(notes.doubt);
       if (!canPlay(e.status) && e.status !== "n") cons.push("אמור לחזור עד אז");
       if (moving(e)) cons.push(notes.moving);
-      return { ...rated(e), pros, cons };
+      return { ...rated(e), pros, cons, later: locked.has(e.id) };
     });
-    const { opponentEntryId: rivalId, waivers, deadline } = buildRound(gw, [], bootstrap, raw.league, entryId);
+    const { opponentEntryId: rivalId, waivers, deadline } = round(gw);
     return {
       gw, rivalId, waivers, deadline,
       rival: rivalId === null ? [] : squadOf(rivalId).map((e) => rateRound(e, gw)),
@@ -139,7 +142,7 @@ export function buildMarket(raw: RawBundle, entryId: number, known?: LiveTransfe
   return {
     byRound: gws.map(picksFor),
     calendar: [...new Set([...raw.league.matches.map((m) => m.event), ...gws])].filter((gw) => nextGw !== null && gw >= nextGw).sort((x, y) => x - y)
-      .map((gw) => ({ gw, rivalId: buildRound(gw, [], bootstrap, raw.league, entryId).opponentEntryId })),
+      .map((gw) => ({ gw, rivalId: round(gw).opponentEntryId })),
     recommended: best(active.filter(isFree).map(recommend), PER_POSITION),
     mine: squadOf(entryId).map((e) => ({ id: e.id, type: e.element_type as Pos, score: rate(e).score })),
     squads,

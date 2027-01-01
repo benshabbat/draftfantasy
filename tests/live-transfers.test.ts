@@ -84,7 +84,7 @@ describe("רשימת מעברים שמתעדכנת לבד", () => {
     expect(get("Cody Gakpo", [], bootstrap, later).stage).toBe("interest");
   });
   it("השוק משתמש ברשימה החיה", () => {
-    const m = buildMarket(demoBundle(0), 716077, run([item("Gakpo to Everton: deal agreed", 367), item("Gakpo Everton medical", 367)]));
+    const m = buildMarket(demoBundle(0), 716077, { known: run([item("Gakpo to Everton: deal agreed", 367), item("Gakpo Everton medical", 367)]) });
     expect(m.transferIds["Cody Gakpo"]).toBe(367);
   });
 });

@@ -109,7 +109,7 @@ describe("המלצות לפי מחזור", () => {
     expect(score(true)).toBeGreaterThan(score(false));
   });
   it("לא מוציאים שחקן טוב בגלל שבוע אחד", () => {
-    const rec = { id: 1, type: 3 as const, score: 5, overall: 3, pros: [], cons: [] };
+    const rec = { id: 1, type: 3 as const, score: 5, overall: 3, pros: [], cons: [], later: false };
     expect(roundReplacement(rec, [{ id: 2, type: 3, score: 2, overall: 6 }], [])).toBeNull();
     expect(roundReplacement(rec, [{ id: 2, type: 3, score: 2, overall: 6 }, { id: 3, type: 3, score: 3, overall: 2 }], [])).toBe(3);
     expect(roundReplacement(rec, [{ id: 3, type: 3, score: 3, overall: 2 }], [3])).toBeNull();
@@ -126,11 +126,36 @@ describe("המלצות לפי מחזור", () => {
   });
   it("מחזור רחוק: רק המשחקים שלו, בלי לשנות את הציון לטווח הקרוב", () => {
     const b = { ...raw, bootstrap: { ...raw.bootstrap, fixtures: { ...raw.bootstrap.fixtures, 30: raw.bootstrap.fixtures![19]! } } };
-    const [far, ...rest] = buildMarket(b, 716077, undefined, 30).byRound;
+    const [far, ...rest] = buildMarket(b, 716077, { only: 30 }).byRound;
     expect(rest).toEqual([]);
     expect(far!.gw).toBe(30);
     expect(Object.values(far!.games).flat().every((u) => u.gw === 30)).toBe(true);
     expect(far!.mine.map((m) => m.overall)).toEqual(market.byRound[0]!.mine.map((m) => m.overall));
+  });
+  it("מי שנעול: בהמלצות עד שה-waiver רץ, ואחריו לא למחזור הזה ולא בהמלצות החמות", () => {
+    const [before, after] = ["2026-12-31T18:29:00Z", "2026-12-31T18:31:00Z"] as const;
+    // המלצה חמה שמופיעה גם בשני המחזורים הקרובים
+    const open = buildMarket(raw, 716077, { now: before });
+    const star = hotPicks(open, 716077, []).find((h) => open.byRound.slice(0, 2).every((r) => r.free.some((x) => x.id === h.rec.id)))!.rec.id;
+    const b = structuredClone(raw);
+    b.ownership.element_status.find((o) => o.element === star)!.status = "l";
+    const at = (now: string) => { const m = buildMarket(b, 716077, { now }); return { m, hot: hotPicks(m, 716077, []), inRound: m.byRound.map((r) => r.free.find((x) => x.id === star)) }; };
+
+    const early = at(before);
+    expect(early.inRound[0]).toMatchObject({ later: false });
+    expect(early.hot.some((h) => h.rec.id === star)).toBe(true);
+    expect([...early.m.recommended, ...early.m.byRound.flatMap((r) => r.free)].some((r) => r.later)).toBe(false);
+
+    const late = at(after);
+    expect(late.inRound[0]).toBeUndefined();
+    expect(late.inRound[1]).toMatchObject({ later: true });
+    expect(late.m.recommended.find((r) => r.id === star)).toMatchObject({ later: true });
+    expect(late.hot.some((h) => h.rec.later)).toBe(false);
+    // המקום שלו לא נשאר ריק: נכנס הבא אחריו
+    const locked = new Set(b.ownership.element_status.filter((o) => o.status === "l").map((o) => o.element));
+    const ids = (m: typeof late.m) => m.byRound[0]!.free.map((r) => r.id);
+    expect(ids(late.m).some((id) => locked.has(id))).toBe(false);
+    expect(ids(late.m).some((id) => !ids(early.m).includes(id))).toBe(true);
   });
   it("חילופים: רק מי שמחזק את ההרכב, כל שחקן פעם אחת, ולא על חשבון מי ששומרים", () => {
     for (const r of market.byRound) {

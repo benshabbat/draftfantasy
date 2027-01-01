@@ -121,4 +121,6 @@ export interface LiveState {
   /** המשחקים הבאים של כל קבוצה, לפי מספר קבוצה */
   upcoming: Record<number, Upcoming[]>;
   next: { gw: number; waivers: string | null; deadline: string | null; opponent: string | null; opponentEntryId: number | null } | null;
+  /** סבב ה-waiver הקרוב שעוד לא רץ */
+  waiver: { gw: number; at: string } | null;
 }

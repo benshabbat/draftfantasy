@@ -122,11 +122,15 @@ export function Moves() {
 
 export function NextUp() {
   const n = useLive((d) => d.next);
+  const waiver = useLive((d) => d.waiver);
   if (!n) return null;
+  const run = waiver && <When label={`ה-waiver הבא, מחזור ${waiver.gw}`} at={waiver.at} />;
+  const late = (waiver?.gw ?? 0) > n.gw;
   return (
     <dl className="next">
-      <When label="ה-waiver הבא" at={n.waivers} />
+      {!late && run}
       <When label={`נעילת הרכב, מחזור ${n.gw}`} at={n.deadline} />
+      {late && run}
       {n.opponentEntryId !== null && <Fact label="היריב הבא"><ManagerName entryId={n.opponentEntryId} /></Fact>}
     </dl>
   );

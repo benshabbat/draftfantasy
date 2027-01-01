@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { LINE_OPTIONS } from "@/lib/format";
 import { bestLineup, edge, threats, total } from "@/lib/league/lineup";
+import { waiverRan } from "@/lib/league/round";
 import { roundReplacement, roundSwaps } from "@/lib/market/swaps";
 import type { Rated, RoundPicks } from "@/lib/types";
 import { useLeague, useLive, useMyEntryId, usePlayer } from "@/stores/league-provider";
@@ -47,6 +48,7 @@ export function RoundPlan() {
 function Plan({ plan, far }: { plan: RoundPicks; far: boolean }) {
   const keep = useSettings((s) => s.keep);
   const me = useMyEntryId();
+  const ran = useLive((d) => waiverRan(plan, d.updatedAt));
   if (!Object.values(plan.games).some((l) => l.length)) return <p className="empty">עוד אין משחקים קבועים למחזור {plan.gw}.</p>;
   const { swaps, squad } = roundSwaps(plan, keep);
   const before = bestLineup(plan.mine)?.xi;
@@ -55,10 +57,13 @@ function Plan({ plan, far }: { plan: RoundPicks; far: boolean }) {
   const taken = new Set(swaps.map((s) => s.rec.id));
   return (
     <>
-      <dl className="round-facts">
-        <When label="בקשות waiver עד" at={plan.waivers} />
-        <When label="נעילת ההרכב" at={plan.deadline} />
-      </dl>
+      {/* אחרי שה-waiver רץ המועד שנשאר כתוב כבר בראש השוק */}
+      {!ran && (
+        <dl className="round-facts">
+          <When label="בקשות waiver עד" at={plan.waivers} />
+          <When label="נעילת ההרכב" at={plan.deadline} />
+        </dl>
+      )}
       {before && plan.rivalId !== null && <Forecast mine={before} squad={plan.rival} rivalId={plan.rivalId} meId={me} title={`מולך במחזור ${plan.gw}:`} />}
 
       <section className="picks">
@@ -85,6 +90,7 @@ function Plan({ plan, far }: { plan: RoundPicks; far: boolean }) {
       })}
       <p className="how">
         {far && "זה מחזור רחוק, אז זו הערכה גסה: הסגלים, הכושר והפציעות הם של עכשיו. "}
+        {ran && "ה-waiver של המחזור הזה כבר רץ, אז מי שנעול עד ה-waiver הבא לא מופיע כאן. "}
         הציונים לפי כושר, דקות משחק וקושי היריבה באותו שבוע. ירוק: משחק נוח, אדום: קשה. שחקן שסימנת לא להציע להחליף לא יופיע כמי שיוצא.
       </p>
     </>

@@ -106,10 +106,10 @@ export async function getAllPlayers(): Promise<PlayerLive[]> {
   return Object.values(stateOf(raw, raw.bootstrap.elements.filter((e) => !hasLeft(e)).map((e) => e.id)).players);
 }
 
-/** המלצות ועדכונים, יחד עם פרטי השחקנים שמופיעים בהם */
-export async function getMarket(transfers?: LiveTransfer[]): Promise<{ market: Market; players: PlayerLive[] }> {
-  const raw = await bundle();
-  const market = buildMarket(raw, ENTRY_ID, transfers);
+/** המלצות ועדכונים, יחד עם פרטי השחקנים שמופיעים בהם. transfers: נטענים במקביל, כדי לא לחכות פעמיים. */
+export async function getMarket(transfers?: Promise<LiveTransfer[] | undefined>): Promise<{ market: Market; players: PlayerLive[] }> {
+  const [raw, known] = await Promise.all([bundle(), transfers]);
+  const market = buildMarket(raw, ENTRY_ID, { known });
   const ids = [...new Set([
     ...[...market.recommended, ...market.mine].map((r) => r.id),
     ...market.updates.map((u) => u.playerId),
@@ -123,11 +123,11 @@ export async function getMarket(transfers?: LiveTransfer[]): Promise<{ market: M
 }
 
 /** ההכנה למחזור אחד. שלושת הקרובים כבר בשוק, ולרחוקים יותר מביאים את המשחקים. */
-export async function getPlan(gw: number, transfers?: LiveTransfer[]): Promise<{ plan: RoundPicks; players: PlayerLive[] }> {
-  const raw = await bundle();
-  const known = raw.bootstrap.fixtures ?? {};
-  const list = known[gw] ?? (DEMO ? [] : await getFixtures(gw));
-  const plan = buildMarket({ ...raw, bootstrap: { ...raw.bootstrap, fixtures: { ...known, [gw]: list } } }, ENTRY_ID, transfers, gw).byRound[0]!;
+export async function getPlan(gw: number, transfers?: Promise<LiveTransfer[] | undefined>): Promise<{ plan: RoundPicks; players: PlayerLive[] }> {
+  const [raw, known] = await Promise.all([bundle(), transfers]);
+  const games = raw.bootstrap.fixtures ?? {};
+  const list = games[gw] ?? (DEMO ? [] : await getFixtures(gw));
+  const plan = buildMarket({ ...raw, bootstrap: { ...raw.bootstrap, fixtures: { ...games, [gw]: list } } }, ENTRY_ID, { known, only: gw }).byRound[0]!;
   return { plan, players: playersOf(raw, plan.free.map((r) => r.id)) };
 }
 

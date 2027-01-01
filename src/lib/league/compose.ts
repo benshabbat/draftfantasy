@@ -5,6 +5,7 @@ import { duelPlayers } from "./duel";
 import { movedAt } from "./moves";
 import { phaseOf, playerBook } from "./player-book";
 import { rivalIn, shownGw, SIDES } from "./raw";
+import { nextWaiver } from "./round";
 import { upcomingByTeam } from "./strength";
 import { buildTable } from "./table";
 
@@ -168,5 +169,6 @@ export function compose(raw: RawBundle, opts: { entryId: number; now: string; de
           opponentEntryId: rivalId === null ? null : entries.get(rivalId)?.entry_id ?? null,
         }
       : null,
+    waiver: nextWaiver(bootstrap, opts.now),
   };
 }

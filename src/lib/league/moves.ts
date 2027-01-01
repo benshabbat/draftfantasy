@@ -1,4 +1,5 @@
 import type { Claim, ClaimResult, MoveRound, RawBundle, RawTransaction } from "@/lib/types";
+import { waiverRan } from "./round";
 
 export const MOVE_NAME = { waiver: "waiver", free: "שחקן פנוי" } as const;
 
@@ -42,7 +43,7 @@ export function buildRounds(raw: RawBundle): MoveRound[] {
 }
 
 /** סבב שכבר היה, או מחזור שכבר קרה בו משהו */
-export const hasRun = (r: MoveRound, now: string) => r.claims.length > 0 || (r.waivers !== null && Date.parse(r.waivers) <= Date.parse(now));
+export const hasRun = (r: MoveRound, now: string) => r.claims.length > 0 || waiverRan(r, now);
 
 /** מספר החילוף האחרון שפורסם. המספרים עולים, אז לפיו יודעים מה עוד לא ראיתי. */
 export const lastMove = (rounds: MoveRound[]) => Math.max(0, ...rounds.flatMap((r) => r.claims.map((c) => c.id)));

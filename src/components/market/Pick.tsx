@@ -10,6 +10,7 @@ import { PlayerButton } from "@/components/shared/PlayerButton";
 import { PlayerIcon, PlayerName, PlayerTitle } from "@/components/shared/PlayerIcon";
 import { RoleTag } from "@/components/shared/RoleTag";
 import { IconButton } from "@/components/shared/ui";
+import { LockedTag } from "./LockedTag";
 import { DutyBadges } from "./SetPieces";
 
 /** team: בלי הקבוצה, כשהיא כבר ברורה מההקשר */
@@ -20,6 +21,7 @@ export const PickTitle = ({ p, team = true }: { p: PlayerLive; team?: boolean })
 export function PickTags({ rec, p }: { rec: Recommendation; p: PlayerLive }) {
   return (
     <span className="tags">
+      {rec.later && <LockedTag />}
       <DutyBadges duties={p.duties} />
       <RoleTag p={p} withStarts />
       {p.seasonMinutes !== null && <i data-plain>{fmtNum(p.seasonMinutes)} דק&apos; העונה</i>}

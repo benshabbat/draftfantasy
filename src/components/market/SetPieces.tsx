@@ -1,11 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { waiverRan } from "@/lib/league/round";
 import { canPlay } from "@/lib/player/availability";
 import { RECENT_ROUNDS, roleOf } from "@/lib/player/role";
 import { DUTIES, DUTY_NAME, dutyText, isTaker } from "@/lib/player/set-pieces";
 import type { Duty, DutyKind, SetPieceTeam } from "@/lib/types";
-import { useFindPlayer, useLeague, useOwner, usePlayer } from "@/stores/league-provider";
+import { useFindPlayer, useLeague, useLive, useOwner, usePlayer } from "@/stores/league-provider";
 import { Crest, TeamName } from "@/components/shared/Crest";
 import { Icon } from "@/components/shared/icons";
 import { MarketPending } from "@/components/shared/MarketPending";
@@ -15,6 +16,7 @@ import { PlayerIcon, PlayerLabel } from "@/components/shared/PlayerIcon";
 import { PosTag } from "@/components/shared/PosTag";
 import { RoleTag } from "@/components/shared/RoleTag";
 import { Check, Segmented } from "@/components/shared/ui";
+import { LockedTag } from "./LockedTag";
 
 /** סימון קצר ליד שם: מה הוא בועט ובאיזה מקום בתור. מלא = בועט כרגע. */
 export function DutyBadges({ duties }: { duties: Duty[] }) {
@@ -73,11 +75,12 @@ export function SetPieceBoard() {
 
 function Taker({ id, kind }: { id: number; kind: DutyKind | null }) {
   const p = usePlayer(id);
+  const ran = useLive((d) => d.next !== null && waiverRan(d.next, d.updatedAt));
   if (!p) return null;
   return (
     <PlayerButton id={id} className="taker">
       <PlayerIcon player={p} />
-      <span className="who"><PlayerLabel player={p} /><small><TeamName team={p.team} />, כושר {p.form.toFixed(1)}</small><RoleTag p={p} withStarts /></span>
+      <span className="who"><PlayerLabel player={p} /><small><TeamName team={p.team} />, כושר {p.form.toFixed(1)}</small><RoleTag p={p} withStarts />{p.locked && ran && <span className="tags"><LockedTag /></span>}</span>
       <DutyBadges duties={kind ? p.duties.filter((d) => d.kind === kind) : p.duties} />
     </PlayerButton>
   );
@@ -107,7 +110,7 @@ function ClubTaker({ id, kind }: { id: number; kind: DutyKind }) {
     <PlayerButton id={id} data-tone={tone} data-out={!canPlay(p.status) || undefined} data-acting={p.duties.some((d) => d.kind === kind && d.acting) || undefined}>
       <span><bdi>{p.name}</bdi> <PosTag type={p.type} id={p.id} /></span>
       <RoleTag p={p} withStarts />
-      <small><OwnerTag ownerId={p.ownerId} /></small>
+      <small><OwnerTag ownerId={p.ownerId} locked={p.locked} /></small>
     </PlayerButton>
   );
 }
