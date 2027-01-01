@@ -168,6 +168,16 @@ describe("המלצות לפי מחזור", () => {
       expect(roundSwaps(r, r.mine.map((m) => m.id)).swaps).toEqual([]);
     }
   });
+  it("חיזוק דומה: מביאים את מי שטוב גם בהמשך, ומוותרים על מי שפחות", () => {
+    const line = (type: 1 | 2 | 3 | 4, ids: number[], score: number) => ids.map((id) => ({ id, type, score, overall: 2 }));
+    const mine = [...line(1, [1, 2], 3), ...line(2, [3, 4, 5, 6, 7], 3), ...line(3, [8, 9, 10, 11, 12], 3), ...line(4, [13, 14, 15], 3)];
+    mine.find((m) => m.id === 12)!.overall = 1;
+    const rec = (id: number, score: number, overall: number) => ({ id, type: 3 as const, score, overall, pros: [], cons: [], later: false });
+    const plan = (free: ReturnType<typeof rec>[]) => roundSwaps({ ...market.byRound[0]!, mine, free }, [], 1).swaps.map((s) => [s.rec.id, s.out]);
+    expect(plan([rec(90, 4.2, 2), rec(91, 4, 4)])).toEqual([[91, 12]]);
+    expect(plan([rec(90, 5, 2), rec(91, 4, 4)])).toEqual([[90, 12]]);
+    expect(plan([rec(90, 3.2, 9)])).toEqual([]);
+  });
   it("חזרה מפציעה לפי תאריך, גם מעבר לשנה חדשה", () => {
     expect(isBack({ news: "Suspended until 5 Jan" }, "2027-01-05T19:30:00Z")).toBe(true);
     expect(isBack({ news: "Knee injury - Expected back 16 Jan" }, "2027-01-05T19:30:00Z")).toBe(false);

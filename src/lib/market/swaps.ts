@@ -19,6 +19,8 @@ export const roundReplacement = (rec: RoundPicks["free"][number], mine: RoundPic
 export interface Swap { rec: RoundPicks["free"][number]; out: number; /** בכמה ההרכב הכי חזק שלי עולה */ gain: number }
 
 const MIN_GAIN = 0.3;
+/** החילוף נשאר גם אחרי המחזור. כשהחיזוק דומה, עדיף מי שמשתלם גם בהמשך. */
+const LATER = 0.25;
 /** החילופים שהכי מחזקים את ההרכב שלי במחזור אחד, אחד אחרי השני. מי שרק ישב על הספסל לא נחשב. */
 export function roundSwaps(r: RoundPicks, keep: number[], limit = 3): { swaps: Swap[]; squad: Rated[] } {
   let squad: RoundPicks["mine"] = r.mine;
@@ -28,10 +30,9 @@ export function roundSwaps(r: RoundPicks, keep: number[], limit = 3): { swaps: S
     const now = strength(squad);
     const best = r.free.filter((f) => !squad.some((m) => m.id === f.id)).flatMap((rec) =>
       squad.filter((m) => m.type === rec.type && !keep.includes(m.id) && expendable(m, rec) && !swaps.some((s) => s.rec.id === m.id))
-        .map((m) => { const after = [...squad.filter((x) => x !== m), rec]; return { rec, out: m, after, gain: strength(after) - now }; }))
-      // חיזוק זהה: מוותרים על מי שפחות שווה גם בהמשך
-      .sort((a, b) => b.gain - a.gain || a.out.overall - b.out.overall)[0];
-    if (!best || best.gain < MIN_GAIN) break;
+        .map((m) => { const after = [...squad.filter((x) => x !== m), rec]; const gain = strength(after) - now; return { rec, out: m, after, gain, value: gain + LATER * (rec.overall - m.overall) }; }))
+      .filter((x) => x.gain >= MIN_GAIN).sort((a, b) => b.value - a.value)[0];
+    if (!best) break;
     swaps.push({ rec: best.rec, out: best.out.id, gain: best.gain });
     squad = best.after;
   }
