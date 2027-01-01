@@ -2,8 +2,6 @@
 @media (max-width: 1280px) {
   .picker .duel-line small { display: none; }
   .picker .duel-line { grid-template-columns: minmax(0, 1fr) auto; }
-  .search-btn span, .search-btn kbd { display: none; }
-  .search-btn { padding: 0; border: 0; width: 2.4rem; height: 2.4rem; justify-content: center; }
   .stage { grid-template-columns: minmax(0, 1fr) 20.5rem; gap: 1.2rem; }
   .plate { padding-inline: .35rem; }
   .plate strong { font-size: .78rem; letter-spacing: -.01em; }
@@ -15,6 +13,22 @@
   .pick .run { grid-column: 2; padding-top: .7rem; }
   .pick .swap { grid-column: 2; padding-bottom: .6rem; }
 }
+/* הכותרת העליונה, כולל כפתור ההתראות. ככל שצר יותר מוותרים על עוד משהו: הכיתוב של החיפוש, האייקונים בתפריט, ובטאבלט עומד שם היריב וכיתוב המצב. */
+@media (max-width: 1360px) {
+  .search-btn span, .search-btn kbd { display: none; }
+  .search-btn { padding: 0; border: 0; width: 2.4rem; height: 2.4rem; justify-content: center; }
+}
+@media (max-width: 1220px) {
+  .top-in { gap: .8rem; }
+  .top nav a { padding-inline: .75rem; }
+  .top nav .icon { display: none; }
+}
+@media (min-width: 760.02px) and (max-width: 960px) and (min-height: 500.02px) {
+  .top-in { padding-inline: .8rem; }
+  .top nav a { padding-inline: .55rem; }
+  .mini small { display: none; }
+  .status { justify-content: center; gap: 0; width: 2.4rem; font-size: 0; }
+}
 @media (max-width: 1080px) {
   .split { grid-template-columns: minmax(0, 1fr); }
   .round > .panel { order: -1; }
@@ -22,9 +36,6 @@
   .pitchside[data-view="games"] > .panel, .pitchside[data-view="feed"] > div { display: none; }
   .stage { grid-template-columns: minmax(0, 1fr); }
   .pitch { min-height: 29rem; }
-  .top-in { gap: .8rem; }
-  .top nav a { padding-inline: .75rem; }
-  .top nav .icon { display: none; }
   .stage-side { position: static; height: auto; min-height: 0; }
   .tab-body { overflow: visible; }
   .picker .duels { display: flex; overflow-x: auto; scrollbar-width: none; margin-inline: -.8rem; padding-inline: .8rem; }
