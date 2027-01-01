@@ -5,12 +5,12 @@ import { Icon, type IconName } from "./icons";
 
 export interface Option<T> { id: T; label: ReactNode }
 
-/** בחירה אחת מתוך כמה כפתורים */
-export function Segmented<T extends string | number | null>({ label, options, value, onChange }: {
-  label: string; options: readonly Option<T>[]; value: T; onChange: (id: T) => void;
+/** בחירה אחת מתוך כמה כפתורים. chips: בחירה משנית עם הרבה אפשרויות. כל אחת היא גלולה נפרדת, אז הן יכולות לרדת שורה. */
+export function Segmented<T extends string | number | null>({ label, options, value, onChange, chips }: {
+  label: string; options: readonly Option<T>[]; value: T; onChange: (id: T) => void; chips?: boolean;
 }) {
   return (
-    <div className="segmented" role="group" aria-label={label}>
+    <div className={chips ? "segmented chips" : "segmented"} role="group" aria-label={label}>
       {options.map((o) => <button key={String(o.id)} aria-pressed={value === o.id} onClick={(e) => { onChange(o.id); e.currentTarget.scrollIntoView({ inline: "center", block: "nearest" }); }}>{o.label}</button>)}
     </div>
   );

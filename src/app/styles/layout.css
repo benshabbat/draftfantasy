@@ -47,6 +47,10 @@ kbd { font-family: inherit; font-size: .78rem; opacity: .75; }
 .segmented { display: inline-flex; flex-wrap: wrap; box-shadow: var(--lift); }
 .segmented + .segmented { display: flex; width: fit-content; margin-top: .8rem; } .toolbar > .segmented { margin-top: 0; }
 .segmented button { padding: .35rem 1rem; }
+/* ה-padding משאיר מקום למסגרת של הכפתור שבפוקוס, גם כשהשורה נגללת */
+.chips.segmented { display: flex; gap: .4rem; padding: .3rem; margin: -.3rem; border-radius: 0; background: none; box-shadow: none; }
+.chips button { padding: .25rem .8rem; font-size: .93rem; background: var(--panel); }
+.chips button[aria-pressed="true"] { background: var(--text); color: var(--bg); }
 
 .check { display: flex; align-items: center; gap: .6rem; color: var(--mute); font-size: .92rem; cursor: pointer; }
 .check input { width: 1.1rem; height: 1.1rem; accent-color: var(--mine); }

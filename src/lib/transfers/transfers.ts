@@ -4,10 +4,20 @@ import type { NewsItem, Source, Stage, Transfer } from "@/lib/types";
 import { readStage } from "./headlines";
 import { LOANS, TRANSFERS } from "./january";
 
+/** מהקרוב ביותר לסגירה אל הרחוק. מכאן השם של כל שלב, הסדר ברשימה והאפשרויות בסינון. */
 export const STAGE_NAME: Record<Stage, string> = {
   official: "רשמי", agreed: "סוכם", talks: "במגעים", wants_out: "רוצה לעזוב", for_sale: "למכירה",
   interest: "עניין", unlikely: "פחות סביר", stays: "כנראה נשאר",
 };
+const ORDER = Object.keys(STAGE_NAME) as Stage[];
+export const byStage = (a: Transfer, b: Transfer) => ORDER.indexOf(a.stage) - ORDER.indexOf(b.stage);
+
+export type StageFilter = Stage | "all";
+/** רק שלבים שיש ברשימה, וכמה יש בכל אחד. מה שנבחר נשאר גם כשהתרוקן, כדי שהסינון לא יתחלף מעצמו. */
+export function stageOptions(list: Pick<Transfer, "stage">[], picked: StageFilter): { id: StageFilter; label: string }[] {
+  const found = Map.groupBy(list, (t) => t.stage);
+  return [{ id: "all", label: "כל השלבים" }, ...ORDER.filter((s) => found.has(s) || s === picked).map((s) => ({ id: s, label: `${STAGE_NAME[s]} (${found.get(s)?.length ?? 0})` }))];
+}
 
 export const sourcesOf = (t: Pick<Transfer, "source" | "more">): Source[] => [t.source, ...(t.more ?? [])];
 
@@ -18,10 +28,6 @@ export const isRisky = (s: Stage) => s === "official" || s === "talks" || s === 
 export const GROUPS = [{ id: "all", label: "הכול" }, { id: "in", label: "מגיעים לליגה" }, { id: "move", label: "עשויים לזוז" }, { id: "quiet", label: "לא צפוי בינואר" }] as const;
 export type Group = (typeof GROUPS)[number]["id"];
 export const groupOf = (t: Transfer): Exclude<Group, "all"> => (t.stage === "unlikely" || t.stage === "stays" ? "quiet" : t.dir);
-
-/** מהקרוב ביותר לסגירה אל הרחוק */
-export const ORDER: Stage[] = ["official", "agreed", "talks", "wants_out", "for_sale", "interest", "unlikely", "stays"];
-export const byStage = (a: Transfer, b: Transfer) => ORDER.indexOf(a.stage) - ORDER.indexOf(b.stage);
 
 const wordsOf = (s: string) => new Set(fold(s).split(/[^a-z]+/));
 const hasAll = (find: string, own: Set<string>) => [...wordsOf(find)].every((w) => own.has(w));

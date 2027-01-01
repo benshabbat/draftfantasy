@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { FILTERS, passes, type Filter } from "@/lib/league/ownership";
 import { playerPhotos } from "@/lib/player/player-photos";
 import { fold } from "@/lib/text";
-import { byStage, GROUPS, groupOf, sourcesOf, STAGE_NAME, track, trending, type Group, type Signal, type Tracked } from "@/lib/transfers/transfers";
+import { byStage, GROUPS, groupOf, sourcesOf, STAGE_NAME, stageOptions, track, trending, type Group, type Signal, type StageFilter, type Tracked } from "@/lib/transfers/transfers";
 import type { LiveTransfer } from "@/lib/types";
 import { useFilterContext, useFindPlayer, useLeague, useLive, useMyEntryId, usePlayer } from "@/stores/league-provider";
 import { useSettings } from "@/stores/settings-store";
@@ -63,6 +63,7 @@ function Tracker({ filter }: { filter: Filter }) {
   const now = useLive((d) => d.updatedAt);
   const ctx = useFilterContext();
   const [group, setGroup] = useState<Group>("all");
+  const [stage, setStage] = useState<StageFilter>("all");
 
   const rows = (transfers ?? []).filter((t) => group === "all" || groupOf(t) === group).map((t) => {
     const { id } = t;
@@ -72,12 +73,19 @@ function Tracker({ filter }: { filter: Filter }) {
     .filter((r) => (r.id === null ? filter === "all" || filter === "free" : passes(filter, { id: r.id, ownerId: r.ownerId }, ctx)))
     // קודם שלי, אחר כך מי שכותבים עליו עכשיו, ואז לפי כמה זה קרוב
     .sort((a, b) => Number(b.ownerId === me) - Number(a.ownerId === me) || Number(b.live.hot) - Number(a.live.hot) || byStage(a.t, b.t) || b.live.fresh - a.live.fresh);
+  // הספירה לכל שלב היא אחרי שאר הסינונים
+  const stages = stageOptions(rows.map((r) => r.t), stage);
+  const list = rows.filter((r) => stage === "all" || r.t.stage === stage);
 
   return (
     <>
-      <p className="how">השלב, היעד ושחקנים חדשים מתעדכנים לבד לפי הכותרות ו-FPL. בכל כרטיס כתוב מתי ההסבר נבדק. החלון נפתח ב-1.1 ונסגר ב-2.2 ב-01:00. עד חתימה אלה דיווחים, לא עובדות.</p>
-      <Segmented<Group> label="סוג המעבר" options={GROUPS} value={group} onChange={setGroup} />
-      {!transfers ? <NewsPending loading="טוען את המעברים" failed="המעברים לא נטענו." /> : rows.length ? <ul className="cards">{rows.map((r) => <TransferCard key={r.id ?? r.t.name} t={r.t} id={r.id} live={r.live} />)}</ul> : <p className="empty">אין מעבר שמתאים לסינון.</p>}
+      <div className="toolbar">
+        <Segmented<Group> label="סוג המעבר" options={GROUPS} value={group} onChange={setGroup} />
+        <p className="how">עד חתימה אלה דיווחים, לא עובדות. החלון נסגר ב-2.2 ב-01:00.</p>
+      </div>
+      {stages.length > 1 && <Segmented<StageFilter> chips label="שלב" options={stages} value={stage} onChange={setStage} />}
+      {!transfers ? <NewsPending loading="טוען את המעברים" failed="המעברים לא נטענו." /> : list.length ? <ul className="cards">{list.map((r) => <TransferCard key={r.id ?? r.t.name} t={r.t} id={r.id} live={r.live} />)}</ul> : <p className="empty">אין מעבר שמתאים לסינון.</p>}
+      <p className="how">השלב, היעד ושחקנים חדשים מתעדכנים לבד לפי הכותרות ו-FPL. בכל כרטיס כתוב מתי ההסבר נבדק.</p>
     </>
   );
 }

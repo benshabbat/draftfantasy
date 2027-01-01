@@ -6,7 +6,7 @@ import { isBack } from "@/lib/player/availability";
 import { buildMarket } from "@/lib/market/market";
 import { dutiesByPlayer } from "@/lib/player/set-pieces";
 import { easeLevel, easeOf, teamStrength } from "@/lib/league/strength";
-import { byStage, groupOf, loanedFrom, readSignal, sourcesOf, track, transferFor, trending } from "@/lib/transfers/transfers";
+import { byStage, groupOf, loanedFrom, readSignal, sourcesOf, stageOptions, track, transferFor, trending } from "@/lib/transfers/transfers";
 import type { NewsItem } from "@/lib/types";
 import { hotPicks, replacementFor, roundReplacement, roundSwaps } from "@/lib/market/swaps";
 
@@ -184,6 +184,17 @@ describe("מעברים", () => {
     const quiet = TRANSFERS.filter((t) => groupOf(t) === "quiet").map((t) => t.name);
     expect(quiet).toEqual(expect.arrayContaining(["Ivan Toney", "Ronald Araújo", "Malo Gusto"]));
     expect(TRANSFERS.filter((t) => groupOf(t) === "in").every((t) => t.dir === "in")).toBe(true);
+  });
+  it("סינון לפי שלב: רק מה שיש ברשימה, עם כמה, מהקרוב לסגירה אל הרחוק", () => {
+    const labels = (...args: Parameters<typeof stageOptions>) => stageOptions(...args).map((o) => o.label);
+    const list = (["talks", "stays", "talks", "agreed"] as const).map((stage) => ({ stage }));
+    expect(labels(list, "all")).toEqual(["כל השלבים", "סוכם (1)", "במגעים (2)", "כנראה נשאר (1)"]);
+    // מה שנבחר נשאר גם כשאין בו אף אחד
+    expect(labels(list, "official")).toEqual(["כל השלבים", "רשמי (0)", "סוכם (1)", "במגעים (2)", "כנראה נשאר (1)"]);
+    expect(labels([], "all")).toEqual(["כל השלבים"]);
+    // אף מעבר לא נופל בין השלבים
+    const found = stageOptions(TRANSFERS, "all").slice(1);
+    expect(found.reduce((n, o) => n + TRANSFERS.filter((t) => t.stage === o.id).length, 0)).toBe(TRANSFERS.length);
   });
   it("מקושר לשחקן הנכון ב-FPL", () => {
     expect(market.transferIds).toMatchObject({ "Malo Gusto": 144, "Eli Junior Kroupi": 78, "Lewis Hall": 449, "Cody Gakpo": 367, "Jean-Philippe Mateta": 223, Evanilson: 79, "Ronald Araújo": 580 });
