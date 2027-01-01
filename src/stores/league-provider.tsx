@@ -2,10 +2,13 @@
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { useStore } from "zustand";
+import { timeLeft } from "@/lib/format";
 import { myDuel, myRivalId } from "@/lib/league/duel";
 import { sideOf } from "@/lib/league/fixtures";
 import { toneOf, type FilterContext } from "@/lib/league/ownership";
+import { betweenRounds, nextStop } from "@/lib/league/round";
 import { xiRole } from "@/lib/match/match-lineup";
+import { SEC } from "@/lib/time";
 import type { LiveState, PlayerLive } from "@/lib/types";
 import { createLeagueStore, type LeagueStore, type LeagueStoreApi } from "./league-store";
 import { useSettings } from "./settings-store";
@@ -53,6 +56,26 @@ export const useMyDuel = () => useLive(myDuel);
 /** היריב שלי במחזור הנוכחי, ובמחזור הבא */
 export const useMyRivalId = () => useLeague((s) => myRivalId(s.data));
 export const useNextRivalId = () => useLeague((s) => s.data?.next?.opponentEntryId ?? null);
+
+/** המחזור הבא, כשהנוכחי סגור והבא עוד לא התחיל. אחרת null. */
+export const useBetween = () => useLeague((s) => betweenRounds(s.data));
+/** המועד הקרוב של המחזור הבא וכמה נשאר אליו. השעון מתקדם לבד גם בין רענון לרענון. */
+export function useNextStop() {
+  const next = useLive((d) => d.next);
+  const upcoming = useLive((d) => d.upcoming);
+  // מתחילים מהשעה של הנתונים, כדי שהשרת והדפדפן יציירו אותו דבר
+  const at = useLive((d) => d.updatedAt);
+  const [now, setNow] = useState(at);
+  useEffect(() => {
+    const tick = () => setNow(new Date().toISOString());
+    tick();
+    const t = setInterval(tick, 20 * SEC);
+    return () => clearInterval(t);
+  }, [at]);
+  const stop = nextStop({ next, upcoming }, now);
+  const left = stop && timeLeft(stop.at, Date.parse(now));
+  return stop && left && { ...stop, left };
+}
 
 /** כל שחקני FPL, גם מי שלא שייך לאף אחד. נטען רק כשמסך צריך אותם. */
 export function usePool(needed = true) {

@@ -19,7 +19,7 @@ import { PlayerButton } from "@/components/shared/PlayerButton";
 import { PlayerName } from "@/components/shared/PlayerIcon";
 import { PosPicker, PosTag } from "@/components/shared/PosTag";
 import { Ago, Byline, FeedKind, Headline, Sources } from "@/components/shared/text";
-import { Panel, Segmented } from "@/components/shared/ui";
+import { chosen, Filters, Panel, Segmented } from "@/components/shared/ui";
 import { NewsBoard } from "./News";
 import { Route } from "./Route";
 import { SigningList } from "./Signings";
@@ -81,11 +81,13 @@ function Tracker({ filter }: { filter: Filter }) {
 
   return (
     <>
-      <div className="toolbar">
-        <Segmented<Group> label="סוג המעבר" options={GROUPS} value={group} onChange={setGroup} />
-        <PosPicker names={POS_OPTIONS} value={pos} onChange={setPos} />
-      </div>
-      {transfers && <Segmented<StageFilter> chips label="שלב" options={stages} value={stage} onChange={setStage} />}
+      <Filters picked={[...chosen(GROUPS, group), ...chosen(POS_OPTIONS, pos), ...chosen(stages, stage)]} onClear={() => { setGroup("all"); setPos(0); setStage("all"); }}>
+        <div className="toolbar">
+          <Segmented<Group> label="סוג המעבר" options={GROUPS} value={group} onChange={setGroup} />
+          <PosPicker names={POS_OPTIONS} value={pos} onChange={setPos} />
+        </div>
+        {transfers && <Segmented<StageFilter> chips label="שלב" options={stages} value={stage} onChange={setStage} />}
+      </Filters>
       {!transfers ? <NewsPending loading="טוען את המעברים" failed="המעברים לא נטענו." /> : list.length ? <ul className="cards">{list.map((r) => <TransferCard key={r.id ?? r.t.name} t={r.t} id={r.id} live={r.live} />)}</ul> : <p className="empty">אין מעבר שמתאים לסינון.</p>}
       <p className="how">אושרו: מה ש-FPL או הקבוצה הודיעו עליו. שמועות: כל השאר, גם מה שדווח שסוכם. השלב, היעד ושחקנים חדשים מתעדכנים לבד לפי הכותרות ו-FPL, ובכל כרטיס כתוב מתי ההסבר נבדק. החלון נסגר ב-2.2 ב-01:00.</p>
     </>

@@ -4,8 +4,9 @@ import { useId, useState, type KeyboardEvent, type ReactNode } from "react";
 
 export interface Tab { id: string; label: string; content: ReactNode }
 
-export function Tabs({ tabs, label }: { tabs: Tab[]; label: string }) {
-  const [active, setActive] = useState(tabs[0]!.id);
+/** first: הלשונית שפתוחה בהתחלה, כשזו לא הראשונה */
+export function Tabs({ tabs, label, first = tabs[0]!.id }: { tabs: Tab[]; label: string; first?: string }) {
+  const [active, setActive] = useState(first);
   const uid = useId();
   const current = tabs.find((t) => t.id === active) ?? tabs[0]!;
 

@@ -24,9 +24,9 @@
   .top nav .icon { display: none; }
 }
 @media (min-width: 760.02px) and (max-width: 960px) and (min-height: 500.02px) {
-  .top-in { padding-inline: .8rem; }
+  .top-in { padding-inline: .8rem; gap: .5rem; }
   .top nav a { padding-inline: .55rem; }
-  .mini small { display: none; }
+  .mini small { display: none; } .mini span { font-size: .76rem; }
   .status { justify-content: center; gap: 0; width: 2.4rem; font-size: 0; }
 }
 @media (max-width: 1080px) {
@@ -50,6 +50,7 @@
   .segmented { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
   .segmented button { white-space: nowrap; min-height: 2.4rem; }
   .chips.segmented { max-width: none; margin-inline: -.8rem; padding-inline: .8rem; }
+  .filters-bar { display: flex; } .filters[data-open] > .filters-bar { margin-bottom: .8rem; } .filters:not([data-open]) > :not(.filters-bar) { display: none; } .filters + .empty { margin-top: .8rem; }
 }
 /* טלפון עומד: ניווט למטה, המגרש לאורך, היריב למעלה ואני למטה. לטלפון שוכב יש קובץ משלו, landscape.css */
 @media (max-width: 559.98px), (max-width: 760px) and (min-height: 500.02px) {
@@ -68,8 +69,10 @@
   .strip { margin-inline: -.8rem; padding-inline: .8rem; }
   .arena { margin-inline: -.3rem; border-radius: 24px; }
   .stands { padding: 3.4rem .6rem .7rem; }
-  .scoreline { gap: .5rem; padding: .6rem .75rem .7rem; border-radius: 18px; }
+  .scoreline { column-gap: .5rem; padding: .6rem .75rem .7rem; border-radius: 18px; }
   .score { font-size: 3.5rem; }
+  .clock :is(p, small) { font-size: .8rem; } .clock p { gap: .7rem; } .clock b { font-size: 3.2rem; } .clock strong { font-size: .92rem; }
+  .todo a { padding-inline: .95rem; font-size: .95rem; } .arena .waiting { min-height: 29rem; }
   .team-head h2 { font-size: .92rem; }
   .team-head p { font-size: .76rem; }
   .progress { gap: 2px; } .progress i { height: 5px; }
@@ -92,7 +95,7 @@
   .team-head .mbadge { display: none; }
   .team-head h2 .named { gap: .3rem; }
   .plate small { font-size: .75rem; }
-  .mini { min-width: 0; }
+  .mini { min-width: 0; } .mini span { font-size: min(1rem, 4.1vw); }
   /* שם ארוך יורד לשורה שנייה, לא יותר */
   .team-head h2 bdi, .mini small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
   .next-step { padding: .75rem .9rem; } .next-step p small { display: block; }

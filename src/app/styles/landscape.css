@@ -12,7 +12,7 @@
   .top-id strong, .mini small { display: none; }
   .top-id, .mini { padding-inline-start: .45rem; }
   .top-id small { font-size: .78rem; font-weight: 700; }
-  .mini { gap: .2rem; } .mini b { font-size: 1.35rem; } .mini i { font-size: 1.05rem; }
+  .mini { gap: .2rem; } .mini b { font-size: 1.35rem; } .mini i { font-size: 1.05rem; } .mini span { font-size: .68rem; line-height: 1.1; }
   .top nav { grid-area: 2 / 1; align-self: stretch; min-height: 0; flex-direction: column; gap: 1px; padding: 0; background: none; border-radius: 0; }
   .top nav a { flex: 1 1 0; min-height: 0; gap: .4rem; padding: 0 .45rem; font-size: .85rem; border-radius: 12px; }
   .top nav .icon { display: block; width: 1.15rem; }
@@ -50,6 +50,9 @@
   .stands { padding: .35rem .5rem; }
   .scoreline { max-width: none; width: 100%; padding: .2rem .9rem .25rem; gap: 1rem; border-radius: 13px; }
   .score { font-size: 2.3rem; }
+  /* השעון בשורה אחת. השוק והיריבים כבר בסרגל, אז אין צורך גם בכפתורים. */
+  .clock, .clock p, .clock span { display: flex; align-items: center; gap: .35rem; } .clock { gap: .6rem; } .clock b { font-size: 2.1rem; } .clock small, .todo { display: none; }
+  .arena > header { padding: .25rem 1rem; } .arena .waiting { min-height: 20.5rem; }
   .team-head h2 { font-size: 1rem; } .team-head h2 .named { gap: .4rem; } .team-head p { display: none; }
   .team-head .mbadge { width: 1.35rem; height: 1.35rem; font-size: .66rem; }
   .progress { margin-top: .2rem; } .progress i { height: 4px; }

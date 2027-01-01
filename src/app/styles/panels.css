@@ -1,6 +1,8 @@
 /* ---------- שני טורים: תוכן ופאנל צד ---------- */
 .split { display: grid; grid-template-columns: minmax(0, 1fr) 25rem; gap: 2rem; align-items: start; padding-top: .8rem; }
 .split h1 { margin-bottom: .6rem; }
+/* הסינונים של הטלפון, כשהם מקופלים: responsive.css */
+.filters-bar { display: none; align-items: center; gap: .8rem; } .filters-bar b { font-weight: 500; } .filters-bar .link { padding: .5rem .2rem; } .filters-bar .ghost .icon { width: 1.15rem; }
 .toolbar { display: flex; flex-wrap: wrap; gap: .7rem; margin-bottom: 1rem; }
 :not(h2) + .cards { margin-top: .8rem; }
 .card p { margin-top: .4rem; font-size: .93rem; }

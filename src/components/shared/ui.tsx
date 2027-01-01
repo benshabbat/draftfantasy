@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, type ComponentProps, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { Icon, type IconName } from "./icons";
+import { Joined } from "./text";
 
 /** count: כמה יש בבחירה הזאת. apart: מכאן מתחילות אפשרויות מסוג אחר. */
 export interface Option<T> { id: T; label: ReactNode; count?: number; apart?: boolean }
@@ -13,6 +14,23 @@ export function Segmented<T extends string | number | null>({ label, options, va
   return (
     <div className={chips ? "segmented chips" : "segmented"} role="group" aria-label={label}>
       {options.map((o) => <button key={String(o.id)} aria-pressed={value === o.id} data-apart={o.apart || undefined} onClick={(e) => { onChange(o.id); e.currentTarget.scrollIntoView({ inline: "center", block: "nearest" }); }}>{o.label}{o.count !== undefined && <> <small>{o.count}</small></>}</button>)}
+    </div>
+  );
+}
+
+/** מה נבחר בסינון, כשזה לא "הכול" */
+export const chosen = <T,>(options: readonly Option<T>[], value: T) => options.filter((o) => o.id === value && o.id !== "all").map((o) => o.label);
+
+/** כמה סינונים יחד. בטלפון הם מתקפלים לשורה אחת: כפתור שפותח אותם, מה שנבחר (picked) וניקוי. במסך רחב תמיד רואים את כולם. */
+export function Filters({ picked, onClear, children }: { picked: ReactNode[]; onClear: () => void; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="filters" data-open={open || undefined}>
+      <div className="filters-bar">
+        <button className="ghost" aria-expanded={open} onClick={() => setOpen(!open)}><Icon name="filter" />סינון</button>
+        {picked.length > 0 && <><b><Joined list={picked} /></b><button className="link" onClick={onClear}>ניקוי</button></>}
+      </div>
+      {children}
     </div>
   );
 }

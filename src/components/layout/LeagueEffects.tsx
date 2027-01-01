@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { changeTitle } from "@/lib/league/changes";
 import { myDuel } from "@/lib/league/duel";
+import { betweenRounds } from "@/lib/league/round";
 import { MINUTE, SEC } from "@/lib/time";
 import { unseen } from "@/lib/transfers/signings";
 import type { Signing } from "@/lib/types";
@@ -20,6 +21,8 @@ const SLOW_MS = 5 * MINUTE;
 export function LeagueEffects() {
   const store = useLeagueApi();
   const title = useLeague((s) => {
+    const next = betweenRounds(s.data);
+    if (next) return next.opponent ? `מחזור ${next.gw} מול ${next.opponent}` : `מחזור ${next.gw}`;
     const d = myDuel(s.data);
     return d ? `${d.a.projected}:${d.b.projected} מול ${d.b.manager}` : null;
   });

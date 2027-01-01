@@ -22,27 +22,32 @@ export const counts = (list: [n: number, one: string, many: string][], sep = ", 
 export const inCount = (n: number, one: string, many: string) => (n === 1 ? `ב${one}` : `ב-${n} ${many}`);
 /** מספר עם פסיק לאלפים ומספר קבוע של ספרות אחרי הנקודה */
 export const fmtNum = (n: number, digits = 0) => n.toLocaleString("en", { minimumFractionDigits: digits, maximumFractionDigits: digits });
-/** בעברית גם לשניים יש צורה משלהם */
-const hours = (n: number) => (n === 2 ? "שעתיים" : count(n, "שעה", "שעות"));
-const days = (n: number) => (n === 2 ? "יומיים" : count(n, "יום", "ימים"));
+/** יחידות זמן: אחת, הרבה, ולשעות ולימים יש בעברית צורה גם לשניים */
+type Unit = readonly [one: string, many: string, two?: string];
+const MINUTES: Unit = ["דקה", "דקות"], HOURS: Unit = ["שעה", "שעות", "שעתיים"], DAYS: Unit = ["יום", "ימים", "יומיים"];
+const inWords = (n: number, [one, many, two]: Unit) => (n === 2 && two ? two : count(n, one, many));
 
 export function fmtAgo(iso: string, now = Date.now()): string {
   const m = Math.max(0, Math.round((now - Date.parse(iso)) / MINUTE));
   if (m < 1) return "עכשיו";
-  if (m < 60) return `לפני ${count(m, "דקה", "דקות")}`;
+  if (m < 60) return `לפני ${inWords(m, MINUTES)}`;
   const h = Math.round(m / 60);
-  if (h < 24) return `לפני ${hours(h)}`;
+  if (h < 24) return `לפני ${inWords(h, HOURS)}`;
   const d = Math.round(h / 24);
-  return d === 1 ? "אתמול" : `לפני ${days(d)}`;
+  return d === 1 ? "אתמול" : `לפני ${inWords(d, DAYS)}`;
 }
 
-/** כמה זמן נשאר, או null כשהמועד עבר */
-export function fmtIn(iso: string, now = Date.now()): string | null {
+/** חלק מהזמן שנשאר: המספר והיחידה בנפרד לשעון הגדול, ו-text לתוך משפט */
+export interface Left { n: number; unit: string; text: string }
+
+/** כמה זמן נשאר, בשתי היחידות הגדולות: ימים ושעות, או שעות ודקות. בשעה האחרונה רק דקות. null כשהמועד עבר. */
+export function timeLeft(iso: string, now: number): [Left, Left?] | null {
   const m = Math.floor((Date.parse(iso) - now) / MINUTE);
   if (!(m >= 0)) return null;
-  if (m < 60) return `עוד ${count(Math.max(1, m), "דקה", "דקות")}`;
   const h = Math.floor(m / 60);
-  return `עוד ${h < 48 ? hours(h) : days(Math.floor(h / 24))}`;
+  const part = (n: number, unit: Unit): Left => ({ n, unit: unit[n === 1 ? 0 : 1], text: inWords(n, unit) });
+  if (h < 1) return [part(Math.max(1, m), MINUTES)];
+  return h < 48 ? [part(h, HOURS), part(m % 60, MINUTES)] : [part(Math.floor(h / 24), DAYS), part(h % 24, HOURS)];
 }
 
 /** העמדות לפי הסדר על המגרש, והשמות ביחיד ובשורה */

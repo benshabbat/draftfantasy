@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { compose } from "@/lib/league/compose";
 import { demoBundle } from "@/lib/demo/demo";
-import { buildRound, nextWaiver, takeNow, waiverRan } from "@/lib/league/round";
+import { betweenRounds, buildRound, nextStop, nextWaiver, takeNow, waiverRan } from "@/lib/league/round";
 import { createLeagueStore } from "@/stores/league-store";
 
 const raw = demoBundle(0);
@@ -34,6 +34,27 @@ describe("מחזור עתידי", () => {
     expect(at("2026-12-30T20:00:00Z")).toEqual({ gw: 19, at: "2026-12-31T18:30:00Z" });
     expect(at("2027-01-01T10:00:00Z")).toEqual({ gw: 20, at: "2027-01-04T18:00:00Z" });
     expect(nextWaiver(b.bootstrap, "2027-01-04T18:00:00Z")).toBeNull();
+  });
+  it("המועד הקרוב: ה-waiver, אחריו הנעילה, ואחריה המשחק הראשון של אותו מחזור", () => {
+    const d = compose(raw, { entryId: 716077, now: "2026-12-30T20:00:00Z" });
+    expect(nextStop(d, "2026-12-31T18:29:59Z")).toEqual({ kind: "waiver", at: "2026-12-31T18:30:00Z" });
+    expect(nextStop(d, "2026-12-31T18:30:00Z")).toEqual({ kind: "lock", at: "2027-01-01T18:30:00Z" });
+    expect(nextStop(d, "2027-01-01T18:30:00Z")).toEqual({ kind: "kickoff", at: "2027-01-01T20:00:00Z" });
+    expect(nextStop(d, "2027-01-01T20:00:00Z")).toBeNull();
+    // בלי מועד ל-waiver עוברים ישר לנעילה, ובלי מחזור הבא אין למה לחכות
+    expect(nextStop({ ...d, next: { ...d.next!, waivers: null } }, "2026-12-30T20:00:00Z")?.kind).toBe("lock");
+    expect(nextStop({ ...d, next: null }, "2026-12-30T20:00:00Z")).toBeNull();
+    // משחק של מחזור אחר, גם אם הוא מוקדם יותר, לא נחשב
+    const [team, list] = Object.entries(d.upcoming)[0]!;
+    const moved = { ...d.upcoming, [team]: [{ ...list[0]!, gw: 20, kickoff: "2027-01-01T19:00:00Z" }, ...list] };
+    expect(nextStop({ ...d, upcoming: moved }, "2027-01-01T18:30:00Z")?.at).toBe("2027-01-01T20:00:00Z");
+  });
+  it("בין מחזורים: רק כשכל המשחקים נגמרו, FPL סגר, ויש מחזור הבא", () => {
+    const d = compose(raw, { entryId: 716077, now: "2026-12-30T20:00:00Z" });
+    const over = { ...d, fixtures: d.fixtures.map((f) => ({ ...f, phase: "done" as const })) };
+    const closed = { ...over, duels: d.duels.map((x) => ({ ...x, finished: true })) };
+    expect(betweenRounds(closed)).toBe(d.next);
+    expect([d, over, { ...closed, fixtures: d.fixtures }, { ...closed, next: null }, null].map(betweenRounds)).toEqual([null, null, null, null, null]);
   });
   it("אפשר להתקדם עד המחזור האחרון שיש לו משחקים", () => {
     expect(compose(raw, { entryId: 716077, now: "2026-12-30T20:00:00Z" })).toMatchObject({ gw: 18, lastGw: 21 });

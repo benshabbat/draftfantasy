@@ -8,7 +8,7 @@ import { newMoves } from "@/lib/league/moves";
 import { unseen } from "@/lib/transfers/signings";
 import { useLeague } from "@/stores/league-provider";
 import { settingsStore, useSettings } from "@/stores/settings-store";
-import { MiniScore } from "@/components/duel/Score";
+import { Mini } from "@/components/duel/Score";
 import { Icon } from "@/components/shared/icons";
 import { IconButton } from "@/components/shared/ui";
 import { ThemePicker } from "./ThemePicker";
@@ -38,7 +38,7 @@ export function Header() {
             <strong dir="auto">{name ?? "FPL Draft"}</strong>
             {gw && <small>מחזור {gw}</small>}
           </div>
-          <MiniScore />
+          <Mini />
           <nav aria-label="ראשי">
             {NAV.map((n) => (
               <Link key={n.href} href={n.href} aria-current={path === n.href ? "page" : undefined}>

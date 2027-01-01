@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useLeague, useLive, useMyDuel } from "@/stores/league-provider";
+import { useBetween, useLeague, useLive, useMyDuel } from "@/stores/league-provider";
 import { benchTab } from "@/components/duel/BenchOrder";
 import { DuelPitch } from "@/components/duel/DuelPitch";
 import { Changes, DuelList, NextUp, Stakes, TopScorers, Watching } from "@/components/duel/Panels";
@@ -11,23 +11,30 @@ import { Tabs } from "@/components/shared/Tabs";
 import { LatestNews } from "@/components/transfers/News";
 import { NewSignings } from "@/components/transfers/Signings";
 import { UpdateList } from "@/components/transfers/Updates";
+import { LastRound, NextDuel } from "./NextDuel";
 import { NextStep } from "./NextStep";
 
 export function HomeView() {
   const mine = useMyDuel();
   const told = useLeague((s) => Object.values(s.timelines).some((l) => l.length > 0));
   const duels = useLive((d) => d.duels);
+  const next = useBetween();
   return (
     <div className="stage">
       <div className="stage-main">
         <NewSignings />
-        <NextStep />
-        <FixtureStrip />
-        {mine ? <DuelPitch duel={mine} /> : <p className="empty">אין לך עימות במחזור הזה.</p>}
+        {next ? <><NextDuel next={next} />{mine && <LastRound duel={mine} />}</> : (
+          <>
+            <NextStep />
+            <FixtureStrip />
+            {mine ? <DuelPitch duel={mine} /> : <p className="empty">אין לך עימות במחזור הזה.</p>}
+          </>
+        )}
       </div>
       <aside className="stage-side">
         <Tabs
           label="מידע על המחזור"
+          first={next ? "updates" : undefined}
           tabs={[
             { id: "now", label: "עכשיו", content: <>{told ? <><h2>מה קורה במגרשים</h2><LiveFeed start="league" step={6} /></> : <><h2>שערים ובישולים</h2><Changes /></>}{mine && <><h2>מה עוד יכול להשתנות</h2><Stakes duel={mine} /></>}</> },
             benchTab(mine),
