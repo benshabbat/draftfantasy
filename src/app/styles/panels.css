@@ -12,9 +12,9 @@
 .card > header { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .45rem .8rem; }
 .card > header .shirt { width: 1.8rem; }
 .card > header > :is(.tag, .held) { justify-self: end; }
-.tag:is([data-stage="agreed"], [data-stage="official"], [data-kind="back"], [data-kind="new"]) { background: var(--live); color: var(--live-ink); }
+.tag:is([data-stage="agreed"], [data-stage="official"], [data-kind="back"], [data-kind="new"], [data-start="yes"]) { background: var(--live); color: var(--live-ink); }
 .tag[data-stage="talks"] { background: var(--mine); color: var(--mine-ink); }
-.tag:is([data-stage="wants_out"], [data-stage="for_sale"], [data-kind="out"], [data-kind="left"], [data-con]) { background: var(--down-soft); color: var(--down); }
+.tag:is([data-stage="wants_out"], [data-stage="for_sale"], [data-kind="out"], [data-kind="left"], [data-start="no"], [data-con]) { background: var(--down-soft); color: var(--down); }
 .route { font-weight: 500; }
 .route:last-child { grid-column: 1 / -1; }
 .route .named { gap: .4rem; } .route .crest { width: 1.6rem; }

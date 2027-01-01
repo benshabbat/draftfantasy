@@ -152,5 +152,5 @@
   .grid :is(thead, tbody) th:first-child { padding-inline-start: .7rem; } .grid tbody th { width: 11.8rem; gap: .4rem; overflow: hidden; }
   .grid tbody th :is(.named, button, small > bdi) { min-width: 0; } .grid tbody th :is(.named > bdi, strong, small > bdi) { overflow: hidden; text-overflow: ellipsis; } .grid tbody th strong { display: block; } .grid .who { grid-template-columns: minmax(0, 1fr); }
   .grid tbody th > small { min-width: 1rem; flex: none; } .grid tbody th .pos { flex: none; } .grid tbody th .shirt { width: 1.8rem; }
-  .why { padding-inline: 1rem; } .why .tags { margin-inline-start: 0; }
+  .why { padding-inline: 1rem; } .why dl { margin-inline-start: 0; } .why dl > div { display: block; } .why dt, .why dd:not(.tags), .why dd > p:first-child { display: inline; } .why dt::after { content: ": "; } .why dt:has(+ .tags) { display: block; height: 0; overflow: hidden; }
 }

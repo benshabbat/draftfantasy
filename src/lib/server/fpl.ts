@@ -15,6 +15,7 @@ import { HOUR, MINUTE, SEC } from "@/lib/time";
 import type { Lineups, LiveState, LiveTransfer, Market, PlayerDetails, PlayerLive, RawBootstrap, RawBundle, RawClassicElement, RawGame, RawHistory, RawLeague, RawLive, RawNextFixture, RawOwnership, RawPicks, RawTransaction, RecentRound, Round, RoundPicks, Stats, Timelines } from "@/lib/types";
 import { loadMatches, loadShots, loadSpots } from "./espn";
 import { cached, fetchJson } from "./http";
+import { getTeamNews } from "./team-news";
 
 export const getBootstrap = () => cached<RawBootstrap>("/bootstrap-static", 5 * MINUTE);
 export const getOwnership = () => cached<RawOwnership>(`/league/${LEAGUE_ID}/element-status`, MINUTE);
@@ -108,8 +109,8 @@ export async function getAllPlayers(): Promise<PlayerLive[]> {
 
 /** המלצות ועדכונים, יחד עם פרטי השחקנים שמופיעים בהם. transfers: נטענים במקביל, כדי לא לחכות פעמיים. */
 export async function getMarket(transfers?: Promise<LiveTransfer[] | undefined>): Promise<{ market: Market; players: PlayerLive[] }> {
-  const [raw, known] = await Promise.all([bundle(), transfers]);
-  const market = buildMarket(raw, ENTRY_ID, { known });
+  const [raw, known, lineups] = await Promise.all([bundle(), transfers, getTeamNews()]);
+  const market = buildMarket(raw, ENTRY_ID, { known, lineups });
   const ids = [...new Set([
     ...[...market.recommended, ...market.mine].map((r) => r.id),
     ...market.updates.map((u) => u.playerId),
@@ -124,10 +125,10 @@ export async function getMarket(transfers?: Promise<LiveTransfer[] | undefined>)
 
 /** ההכנה למחזור אחד. שלושת הקרובים כבר בשוק, ולרחוקים יותר מביאים את המשחקים. */
 export async function getPlan(gw: number, transfers?: Promise<LiveTransfer[] | undefined>): Promise<{ plan: RoundPicks; players: PlayerLive[] }> {
-  const [raw, known] = await Promise.all([bundle(), transfers]);
+  const [raw, known, lineups] = await Promise.all([bundle(), transfers, getTeamNews()]);
   const games = raw.bootstrap.fixtures ?? {};
   const list = games[gw] ?? (DEMO ? [] : await getFixtures(gw));
-  const plan = buildMarket({ ...raw, bootstrap: { ...raw.bootstrap, fixtures: { ...games, [gw]: list } } }, ENTRY_ID, { known, only: gw }).byRound[0]!;
+  const plan = buildMarket({ ...raw, bootstrap: { ...raw.bootstrap, fixtures: { ...games, [gw]: list } } }, ENTRY_ID, { known, lineups, only: gw }).byRound[0]!;
   return { plan, players: playersOf(raw, plan.free.map((r) => r.id)) };
 }
 

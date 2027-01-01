@@ -10,7 +10,8 @@ import * as D from "./demo-data";
 const rows = (s: string, sep: string | RegExp) => s.split(sep).map((r) => r.split("|"));
 const PLAYED = new Map(D.PLAYED.split(" ").map((r) => {
   const [id, season, rounds] = r.split(":") as [string, string, string];
-  return [id, { season: season.split(",").map(Number), rounds: rounds.split(",") }] as const;
+  const values = season.split(",");
+  return [id, { season: Object.fromEntries(D.SEASON.map((k, i) => [k, k.startsWith("expected") ? values[i] || "0" : Number(values[i] ?? 0)])), rounds: rounds.split(",") }] as const;
 }));
 let startedAt: number | null = null;
 const sinceFirstVisit = () => Date.now() - (startedAt ??= Date.now());
@@ -28,7 +29,7 @@ export function demoBundle(elapsed = sinceFirstVisit()): RawBundle {
     id: Number(r[0]), code: D.PLAYER_CODES[Number(r[0])], web_name: r[1]!,
     first_name: D.FIRST_NAMES[Number(r[0])] ?? "", second_name: r[1]!.replace(/^[A-Z]\./, ""),
     team: Number(r[2]), element_type: Number(r[3]), status: r[4]!, news: D.STATUS_NEWS[Number(r[0])]?.[0] ?? "", news_added: D.STATUS_NEWS[Number(r[0])]?.[1] ?? null, form: r[5]!, total_points: Number(r[6]),
-    minutes: PLAYED.get(r[0]!)?.season[0], starts: PLAYED.get(r[0]!)?.season[1],
+    ...PLAYED.get(r[0]!)?.season,
   }));
   const teamOf = new Map(elements.map((e) => [String(e.id), e.team]));
 
@@ -81,6 +82,7 @@ export function demoBundle(elapsed = sinceFirstVisit()): RawBundle {
         ],
       },
       strength: D.STRENGTH,
+      chances: D.CHANCES,
       fixtures: Object.fromEntries(
         Object.entries(D.UPCOMING).map(([gw, list]) => [
           gw,

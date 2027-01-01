@@ -17,7 +17,7 @@ export interface RawElement {
   minutes?: number;
   starts?: number;
   goals_scored?: number; assists?: number; clean_sheets?: number; goals_conceded?: number; saves?: number; bonus?: number; yellow_cards?: number;
-  expected_goals?: string; expected_assists?: string; defensive_contribution?: number; tackles?: number;
+  expected_goals?: string; expected_assists?: string; expected_goals_conceded?: string; defensive_contribution?: number; tackles?: number;
   chance_of_playing_next_round?: number | null;
   news_added?: string | null;
   /** מתי השחקן נוסף למשחק */
@@ -25,6 +25,8 @@ export interface RawElement {
 }
 
 export interface Strength { attack: Record<number, number>; defence: Record<number, number> }
+/** xG למשחק: כמה כל קבוצה מייצרת, כמה היא נותנת ליריבות, והממוצע בליגה */
+export interface Chances { made: Record<number, number>; given: Record<number, number>; average: number }
 
 export interface RawTeam { id: number; code?: number; name: string; short_name: string }
 
@@ -36,6 +38,7 @@ export interface RawBootstrap {
   events: { current: number | null; next: number | null; data: RawEvent[] };
   /** רק בהדגמה, שבה אין את כל שחקני הליגה לחישוב */
   strength?: Strength;
+  chances?: Chances;
   /** רק מחזורים עתידיים, לפי מספר מחזור */
   fixtures?: Record<string, RawNextFixture[]>;
 }

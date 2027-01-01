@@ -8,24 +8,27 @@ import { buildRound, waiverRan } from "@/lib/league/round";
 import { easeFor, upcomingByTeam } from "@/lib/league/strength";
 import { sumOf } from "@/lib/math";
 import { canPlay, isBack } from "@/lib/player/availability";
-import { recentGames, recentShare } from "@/lib/player/role";
+import { expecter } from "@/lib/player/expected";
+import { benchChance, recentGames, recentShare, startChance } from "@/lib/player/role";
 import { dutiesByPlayer, dutyValue, setPieceTeams } from "@/lib/player/set-pieces";
 import { liveTransfers } from "@/lib/transfers/live-transfers";
 import { isRisky, loanedFrom } from "@/lib/transfers/transfers";
-import { HIGH_FORM, reasonsFor } from "./reasons";
-import type { LiveTransfer, Market, Pos, Rated, RawBundle, RawElement, Recommendation, RoundPicks, Upcoming } from "@/lib/types";
+import { caseOf, HIGH_FORM, withNews } from "./reasons";
+import type { LiveTransfer, Market, Pos, Rated, RawBundle, RawElement, Recommendation, RoundPicks, TeamNews, Upcoming } from "@/lib/types";
 
-/** מתחת לזה זה מילוי ספסל, לא המלצה */
+/** מתחת לזה זה מילוי ספסל, לא המלצה. למחזור אחד זה בנקודות צפויות, ומי שפותח מביא לפחות כך. */
 const MIN_SCORE = 1;
+const MIN_POINTS = 2;
 const PER_POSITION = 6;
 const PER_ROUND = 4;
 
 /**
- * ציון לשחקן: בעיקר הכושר של החודש האחרון, אחר כך הממוצע העונתי,
- * ועוד קצת למי שבועט כדורים נייחים, לפי כמה הוא על הדשא. מתוקן לפי כמה הוא משחק ולפי שלושת המשחקים הבאים.
- * only: מחזור אחד רחוק יותר, שהמשחקים שלו נטענו בנפרד.
+ * למחזור אחד, וגם להרכב: כמה נקודות כל שחקן צפוי להביא. קודם מי יפתח, לפי החדשות, ואז הסטטיסטיקה שלו ושל היריבה.
+ * לחילופים, לשלושה משחקים: בעיקר הכושר של החודש האחרון, אחר כך הממוצע העונתי,
+ * ועוד קצת למי שבועט כדורים נייחים, לפי כמה הוא על הדשא. מתוקן לפי כמה הוא משחק ולפי היריבות.
+ * only: מחזור אחד רחוק יותר, שהמשחקים שלו נטענו בנפרד. lineups: מי צפוי לפתוח לפי החדשות.
  */
-export function buildMarket(raw: RawBundle, entryId: number, { known, only, now = new Date().toISOString() }: { known?: LiveTransfer[]; only?: number; now?: string } = {}): Market {
+export function buildMarket(raw: RawBundle, entryId: number, { known, lineups, only, now = new Date().toISOString() }: { known?: LiveTransfer[]; lineups?: TeamNews; only?: number; now?: string } = {}): Market {
   const { bootstrap, ownership } = raw;
   const owner = ownerMap(ownership);
   const games = Math.max(1, Math.round(Math.max(0, ...bootstrap.elements.map((e) => e.minutes ?? 0)) / 90));
@@ -36,6 +39,8 @@ export function buildMarket(raw: RawBundle, entryId: number, { known, only, now 
   const parents = new Map(bootstrap.elements.flatMap((e) => { const from = loanedFrom(named(e)); return from ? [[e.id, from] as const] : []; }));
   const nextGw = raw.game.next_event;
   const recent = recentGames(raw);
+  const { inGame, typical } = expecter(bootstrap, recent);
+  const told = new Map(lineups && lineups.gw === nextGw ? lineups.players.map((p) => [p.id, p] as const) : []);
 
   const active = bootstrap.elements.filter((e) => !hasLeft(e));
   const isFree = (e: RawElement) => owner.has(e.id) && owner.get(e.id) === null;
@@ -72,16 +77,23 @@ export function buildMarket(raw: RawBundle, entryId: number, { known, only, now 
     return { score: quality * mean((u) => worth(e, u), 1) * available, form: Number(e.form), ease: mean((u) => easeFor(e.element_type, u), 0) };
   };
 
-  /** רק המחזור הבא, להרכב. בלי משחק: אפס, שני משחקים: סכום. */
-  const rateRound = (e: RawElement, gw: number | null): Rated => {
+  /** מה צפוי ממנו במשחק אחד. FPL קובע אם הוא כשיר, החדשות אם הוא בהרכב, ובלי חדשות המשחקים האחרונים. */
+  const outlook = (e: RawElement, u: Upcoming) => {
+    const near = u.gw === nextGw;
     // הספק הוא לגבי המשחק הקרוב. למחזור מאוחר יותר סומכים על תאריך החזרה, אם יש.
-    const available = (u: Upcoming) => (gw === nextGw ? { a: 1, d: doubt(e) }[e.status] ?? 0 : { a: 1, d: 0.9, n: 1 }[e.status] ?? (isBack(e, u.kickoff) ? 0.8 : 0));
-    return { id: e.id, type: e.element_type as Pos, score: base(e).quality * sumOf(inRound(e, gw), (u) => available(u) * worth(e, u)) };
+    const fit = blocked(e, u) ? 0 : near ? { a: 1, d: (e.chance_of_playing_next_round ?? 75) / 100 }[e.status] ?? 0 : { a: 1, d: 0.9, n: 1 }[e.status] ?? (isBack(e, u.kickoff) ? 0.8 : 0);
+    const last = recent(e);
+    const usual = startChance(last, Math.min(1, (e.starts ?? 0) / games), near ? "next" : "later");
+    const start = fit * withNews(near ? told.get(e.id)?.starts : undefined, usual);
+    const x = inGame(e, u);
+    return { ...x, u, start, points: start * x.full + (fit - start) * benchChance(last) * x.cameo };
   };
+  /** רק מחזור אחד, להרכב. בלי משחק: אפס, שני משחקים: סכום. */
+  const rateRound = (e: RawElement, gw: number | null): Rated => ({ id: e.id, type: e.element_type as Pos, score: sumOf(inRound(e, gw), (u) => outlook(e, u).points) });
 
   /** מי שמגיע לסף, הטוב ראשון, וכמה מהם בכל עמדה */
-  const best = <T extends Rated>(list: T[], perLine: number) => {
-    const good = list.filter((r) => r.score >= MIN_SCORE).sort(byScore);
+  const best = <T extends Rated>(list: T[], perLine: number, min: number) => {
+    const good = list.filter((r) => r.score >= min).sort(byScore);
     return LINES.flatMap((type) => good.filter((r) => r.type === type).slice(0, perLine));
   };
   const notes = { form: "בכושר גבוה", doubt: "בספק", moving: "עלול לעבור קבוצה" };
@@ -121,7 +133,7 @@ export function buildMarket(raw: RawBundle, entryId: number, { known, only, now 
       gw, rivalId, waivers, deadline,
       rival: rivalId === null ? [] : squadOf(rivalId).map((e) => rateRound(e, gw)),
       games: Object.fromEntries(Object.entries(next).map(([team, list]) => [team, list.filter((u) => u.gw === gw)])),
-      free: best(free, PER_ROUND),
+      free: best(free, PER_ROUND, MIN_POINTS),
       mine: squadOf(entryId).map(rated),
     };
   };
@@ -134,19 +146,23 @@ export function buildMarket(raw: RawBundle, entryId: number, { known, only, now 
     if (entry) (squads[entry] ??= []).push(rateRound(e, nextGw));
   }
 
-  const reasons: Market["reasons"] = Object.fromEntries(squadOf(entryId).map((e) => [e.id, reasonsFor({
-    e, games: inRound(e, nextGw), parent: parents.get(e.id) ?? null,
-    average: e.total_points / games, recent: recent(e), duties: duties.get(e.id) ?? [], moving: moving(e),
-  })]));
+  const cases: Market["cases"] = Object.fromEntries(squadOf(entryId).map((e) => {
+    const list = inRound(e, nextGw).map((u) => outlook(e, u));
+    return [e.id, caseOf({
+      e, games: list, start: list[0]?.start ?? 0, parent: parents.get(e.id) ?? null, recent: recent(e), duties: duties.get(e.id) ?? [],
+      told: told.get(e.id), transfer: moving(e) ? transfers.get(e.id) : undefined, typical: typical(e),
+    })];
+  }));
 
   return {
     byRound: gws.map(picksFor),
     calendar: [...new Set([...raw.league.matches.map((m) => m.event), ...gws])].filter((gw) => nextGw !== null && gw >= nextGw).sort((x, y) => x - y)
       .map((gw) => ({ gw, rivalId: round(gw).opponentEntryId })),
-    recommended: best(active.filter(isFree).map(recommend), PER_POSITION),
+    recommended: best(active.filter(isFree).map(recommend), PER_POSITION, MIN_SCORE),
     mine: squadOf(entryId).map((e) => ({ id: e.id, type: e.element_type as Pos, score: rate(e).score })),
     squads,
-    reasons,
+    cases,
+    newsAt: told.size ? lineups!.at : null,
     transferIds: Object.fromEntries([...transfers].map(([id, t]) => [t.name, id])),
     updates: buildUpdates(raw, owner, transfers, [entryId, nextGw === null ? null : round(nextGw).opponentEntryId]),
     race: buildRace(raw, owner),

@@ -50,9 +50,9 @@
 .booking { border-radius: 5px; padding: 0 .4rem; font-size: .75rem; font-weight: 700; background: #ffe23d; color: var(--navy); } .booking[data-red] { background: #d92f2f; color: #fff; }
 /* ההרכב למחזור הבא */
 .lineup { --light: 70% 60% at 50% 40%; --band: 3.5rem; border-radius: 24px; overflow: hidden; box-shadow: var(--lift); }
-.lineup > div { display: flex; justify-content: space-evenly; gap: .3rem; padding: .9rem .5rem .1rem; }
+.lineup > div { display: flex; justify-content: space-evenly; align-items: start; gap: .3rem; padding: .9rem .5rem .1rem; }
 .lineup > .lineup-bench { margin-top: .9rem; padding-bottom: .8rem; background: var(--dug); box-shadow: var(--dugout); }
-.lineup .plate small { color: #fff; } .lineup .plate [data-level="easy"] { color: #8ff5b8; } .lineup .plate :is([data-level="hard"], [data-level="barred"]) { color: #ffb9ab; }
+.lineup .plate small { color: #fff; } .lineup .plate [data-level="easy"] { color: #8ff5b8; } .lineup .plate :is([data-level="hard"], [data-level="barred"], [data-start="no"]) { color: #ffb9ab; } .lineup .plate [data-start] { display: block; white-space: normal; }
 .plan > .swap { margin-top: .9rem; } .plan > .warn { margin: .5rem 0 0; }
 .forecast h2 .named { vertical-align: middle; }
 .forecast-row { display: grid; grid-template-columns: 6.5rem 1fr 6.5rem; align-items: center; gap: .2rem .8rem; padding-top: .7rem; }

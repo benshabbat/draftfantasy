@@ -88,7 +88,7 @@ export function RivalProfileView() {
         </Panel>
       </div>
 
-      {r.lineup && gw && <section><h2>ההרכב הצפוי שלו למחזור {gw}</h2><LineupPitch lineup={r.lineup} gw={gw} side="rival" /><p className="how">זה ההרכב הכי חזק שהוא יכול להעמיד לפי הציונים שלנו. מה שהוא באמת בחר מתפרסם רק אחרי הנעילה.</p></section>}
+      {r.lineup && gw && <section><h2>ההרכב הצפוי שלו למחזור {gw}</h2><LineupPitch lineup={r.lineup} gw={gw} side="rival" /><p className="how">זה מה שכדאי לו להעמיד לפי אותו חישוב: מי צפוי לפתוח, ומה אומרת הסטטיסטיקה. מה שהוא באמת בחר מתפרסם רק אחרי הנעילה.</p></section>}
       {mine && gw && <Forecast mine={mine} squad={market.squads[id]} rivalId={id} meId={me} title={id === next ? "מולך במחזור הבא:" : "אילו נפגשתם במחזור הבא:"} />}
     </div>
   );

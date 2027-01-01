@@ -1,6 +1,6 @@
 import { venue } from "@/lib/format";
-import { meanOf } from "@/lib/math";
-import type { RawBootstrap, Strength, Upcoming } from "@/lib/types";
+import { meanOf, sumOf } from "@/lib/math";
+import type { Chances, RawBootstrap, Strength, Upcoming } from "@/lib/types";
 import { shortNames } from "./raw";
 
 /** ממוצע 0, סטיית תקן 1 */
@@ -24,6 +24,25 @@ export function teamStrength(b: RawBootstrap): Strength {
     m[e.team] = (m[e.team] ?? 0) + e.total_points;
   }
   return { attack: normalize(attack), defence: normalize(defence) };
+}
+
+/** כמה משחקים של קבוצה ממוצעת מוסיפים לכל קבוצה, כדי שכמה משחקים בתחילת העונה לא יטעו */
+const STEADY = 3;
+
+/**
+ * כמה מצבים כל קבוצה מייצרת וכמה היא נותנת, ב-xG למשחק. שערים תלויים יותר במזל.
+ * מה שהיא נותנת רשום אצל השוערים שלה, כי תמיד יש אחד על הדשא.
+ */
+export function teamChances(b: RawBootstrap): Chances {
+  if (b.chances) return b.chances;
+  const sums = b.teams.map((t) => {
+    const squad = b.elements.filter((e) => e.team === t.id);
+    const keepers = squad.filter((e) => e.element_type === 1);
+    return { id: t.id, games: sumOf(keepers, (e) => (e.minutes ?? 0) / 90), made: sumOf(squad, (e) => Number(e.expected_goals ?? 0)), given: sumOf(keepers, (e) => Number(e.expected_goals_conceded ?? 0)) };
+  });
+  const average = sumOf(sums, (t) => t.made) / Math.max(1, sumOf(sums, (t) => t.games)) || 1;
+  const perGame = (pick: "made" | "given") => Object.fromEntries(sums.map((t) => [t.id, (t[pick] + STEADY * average) / (t.games + STEADY)]));
+  return { made: perGame("made"), given: perGame("given"), average };
 }
 
 /** בערך בין 1- ל-1 */

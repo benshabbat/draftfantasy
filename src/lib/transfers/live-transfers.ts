@@ -1,3 +1,4 @@
+import { FPL_SOURCE } from "@/lib/config";
 import { sumOf } from "@/lib/math";
 import { hasLeft, namedIn } from "@/lib/league/raw";
 import { joinedClub } from "@/lib/player/availability";
@@ -118,7 +119,7 @@ function card(c: { id: number | null; name: string; from: string; to: string | n
     photos: c.espn ? { espn: c.espn } : undefined,
     note: c.auto === "fpl" ? "FPL מאשר שהוא עזב את הליגה." : `נוסף לבד לפי ${c.count} כותרות ב-3 הימים האחרונים.`,
     draft: c.auto === "fpl" ? "מי שמחזיק בו צריך להחליף אותו." : c.type ? "עוד לא ב-FPL. אם יחתום, אפשר יהיה לבקש אותו ב-waiver." : "",
-    source: c.source ?? { name: "FPL", url: "https://draft.premierleague.com/" },
+    source: c.source ?? FPL_SOURCE,
     id: c.id, auto: c.auto, at: c.at,
   };
 }

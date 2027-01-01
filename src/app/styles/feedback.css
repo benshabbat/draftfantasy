@@ -6,7 +6,7 @@
 .next-step > a { flex: none; white-space: nowrap; padding-block: .6rem; }
 
 /* ---------- מתאר בלי רקע: מי שלא משחק, ומה שלא סגור ---------- */
-.tags [data-plain], .owned [data-off], .earned [data-off] > b, .tag:is([data-stage="unlikely"], [data-stage="stays"], [data-kind="doubt"]) { background: transparent; box-shadow: var(--outline); color: var(--mute); }
+.tags [data-plain], .owned [data-off], .earned [data-off] > b, .tag:is([data-stage="unlikely"], [data-stage="stays"], [data-kind="doubt"], [data-start="doubt"]) { background: transparent; box-shadow: var(--outline); color: var(--mute); }
 
 /* ---------- שם שלוחצים עליו: קו תחתון כשהעכבר מעליו ---------- */
 :is(.claims, .xi-benches) button:enabled:hover bdi, .earned button:hover .earned-who > bdi, .club dd button:hover > span > bdi,

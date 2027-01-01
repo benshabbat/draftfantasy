@@ -1,6 +1,6 @@
 /** האם הוא פותח קבוע. קודם לפי המשחקים האחרונים, כי סך העונה מטעה אחרי פציעה או מעבר. */
 import { isOver } from "@/lib/league/raw";
-import { sumOf } from "@/lib/math";
+import { meanOf, sumOf } from "@/lib/math";
 import type { PlayerLive, RawBundle, RawElement, RawLive, RecentGame, RecentRound } from "@/lib/types";
 
 export const RECENT_ROUNDS = 5;
@@ -54,3 +54,23 @@ export const partIn = (g: RecentGame): { on: "start" | "sub" | undefined; text: 
 
 /** חלק הדקות שהוא משחק עכשיו, 0 עד 1 */
 export const recentShare = (games: RecentGame[]) => Math.min(1, sumOf(games, (g) => g.minutes) / (games.length * 90));
+
+/** כמה כל דבר שווה בסיכוי לפתוח. נמדד על כל שחקני הליגה במחזורים 6 עד 18. ככל שהמחזור רחוק, המשחק האחרון אומר פחות והעונה יותר. */
+const WEIGHTS = {
+  next: { base: 0.01, started: 0.46, came: 0.18, before: 0.11, season: 0.33 },
+  later: { base: 0.03, started: 0.31, came: 0.19, before: 0.08, season: 0.45 },
+};
+
+/** הסיכוי שיפתח כשאין עליו חדשות: המשחק האחרון, השניים שלפניו, ובכמה מהמשחקים פתח העונה (0 עד 1) */
+export function startChance(games: RecentGame[] | null, season: number, when: keyof typeof WEIGHTS = "next"): number {
+  const last = games?.at(-1);
+  const w = WEIGHTS[when];
+  const chance = last ? w.base + (last.started ? w.started : last.minutes ? w.came : 0) + w.before * meanOf(games!.slice(-3, -1), (g) => Number(g.started)) + w.season * season : season;
+  return Math.min(0.95, Math.max(0.02, chance));
+}
+
+/** הסיכוי שייכנס מהספסל אם הוא לא פותח, לפי המשחק האחרון */
+export function benchChance(games: RecentGame[] | null): number {
+  const last = games?.at(-1);
+  return last?.started ? 0.5 : last?.minutes ? 0.6 : 0.1;
+}

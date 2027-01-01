@@ -1,5 +1,6 @@
 import type { MoveRound } from "./league";
 import type { Pos, SetPieceTeam, Upcoming } from "./player";
+import type { Source } from "./transfers";
 
 export interface Recommendation {
   id: number;
@@ -24,11 +25,31 @@ export interface RoundPicks {
   games: Record<number, Upcoming[]>;
 }
 
-/** ציון של שחקן למשחק הקרוב או לכמה משחקים */
+/** ציון של שחקן. למחזור אחד אלה הנקודות שהוא צפוי להביא (ראו expected.ts), ולכמה משחקים זה ציון להשוואה. */
 export interface Rated { id: number; type: Pos; score: number }
 
-/** סיבה אחת לציון: בעד, נגד, או סתם עובדה */
+/** סיבה אחת: בעד, נגד, או סתם עובדה */
 export interface Reason { text: string; tone: "pro" | "con" | "plain" }
+
+/** ממה באות הנקודות הצפויות של מי שפותח, מעבר לשתיים על הדקות */
+export interface Parts { attack: number; sheet: number; saves: number; actions: number; bonus: number }
+
+/** למה שחקן שלי פותח או יושב: הסיכוי שיפתח, מה אומרות החדשות ומה אומרים המספרים */
+export interface Case {
+  start: number;
+  parts: Parts;
+  news: (Reason & { sources?: Source[] })[];
+  numbers: Reason[];
+}
+
+/** האם הוא צפוי לפתוח לפי החדשות. doubt: הדיווחים חלוקים, או שזה תלוי במישהו אחר. */
+export type Starts = "yes" | "doubt" | "no";
+/** מי צפוי לפתוח במחזור אחד, לפי דיווחים על ההרכבים. at: מתי זה נבדק. */
+export interface TeamNews {
+  gw: number;
+  at: string;
+  players: { id: number; starts: Starts; text: string; sources: Source[] }[];
+}
 
 export interface Market {
   /** פנויים לפי עמדה, הטוב ראשון */
@@ -39,10 +60,12 @@ export interface Market {
   byRound: RoundPicks[];
   /** נגד מי אני בכל מחזור שנשאר */
   calendar: { gw: number; rivalId: number | null }[];
-  /** ציון למחזור הבא בלבד, לכל סגל בליגה לפי entry_id */
+  /** הנקודות הצפויות במחזור הבא בלבד, לכל סגל בליגה לפי entry_id */
   squads: Record<number, Rated[]>;
-  /** למה כל שחקן שלי קיבל את הציון שלו למחזור הבא */
-  reasons: Record<number, Reason[]>;
+  /** למה כל שחקן שלי פותח או יושב במחזור הבא */
+  cases: Record<number, Case>;
+  /** מתי נבדק מי צפוי לפתוח במחזור הבא. null: אין עליו חדשות, ואז קובעים המשחקים האחרונים. */
+  newsAt: string | null;
   /** שם השחקן ברשימת המעברים, אל המספר שלו ב-FPL */
   transferIds: Record<string, number>;
   /** מה חדש אצל כל מי שבליגה. פצועים וספקות קודם: שלי, של היריב הבא, ואז כל השאר. בכל חלק האחרון ראשון. */

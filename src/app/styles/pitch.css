@@ -31,7 +31,7 @@
 .clock b { font: 700 4rem/.95 var(--num); color: var(--mine); } .clock [data-soon] b { color: var(--down); }
 .todo { grid-column: 1 / -1; display: flex; justify-content: center; gap: .6rem; } .todo a { white-space: nowrap; }
 .arena > header { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: .8rem 1.2rem .6rem; color: #fff; }
-.arena > header h2 { font-size: 1.05rem; } .arena > header a { font-size: .92rem; }
+.arena > header > div { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .7rem; } .arena > header small { color: inherit; } .arena > header h2 { font-size: 1.05rem; } .arena > header a { font-size: .92rem; white-space: nowrap; }
 .arena .lineup { border-radius: 0; box-shadow: none; }
 /* אותו גובה כמו ההרכב, כדי שמה שמתחת לא יקפוץ כשהוא נטען */
 .arena .waiting { display: grid; place-items: center; min-height: 31.5rem; } .waiting :is(.empty, .link) { color: inherit; }

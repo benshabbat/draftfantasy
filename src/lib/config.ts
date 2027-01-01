@@ -4,9 +4,14 @@ export const ENTRY_ID = Number(process.env.FPL_ENTRY_ID ?? 716077);
 export const DEMO = process.env.DEMO === "1";
 
 export const FPL_API = "https://draft.premierleague.com/api";
+/** המקור שכתוב ליד מה ש-FPL עצמו מפרסם */
+export const FPL_SOURCE = { name: "FPL", url: "https://draft.premierleague.com/" };
 
 /** ה-FPL הרגיל. רק משם מגיעה רשימת הבועטים. */
 export const FPL_CLASSIC = "https://fantasy.premierleague.com/api/bootstrap-static/";
+
+/** מי צפוי לפתוח במחזור הקרוב. מתעדכן בענף נפרד, בלי לפרוס את האתר מחדש. */
+export const TEAM_NEWS_FEED = "https://raw.githubusercontent.com/benshabbat/draftfantasy/team-news/team-news.json";
 
 /** משם מגיעים הדקה, התיאור והחילופים. FPL לא מפרסם אותם. */
 export const ESPN = "https://site.api.espn.com/apis";

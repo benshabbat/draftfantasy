@@ -56,7 +56,7 @@ function Suggested({ gw }: { gw: number }) {
   const best = market && bestLineup(market.squads[me] ?? []);
   return (
     <>
-      <header><h2>ההרכב המומלץ</h2><Link href={LINEUP}>הסיבות ומה להחליף</Link></header>
+      <header><div><h2>ההרכב המומלץ</h2><small>לפי החדשות והסטטיסטיקה</small></div><Link href={LINEUP}>הסיבות ומה להחליף</Link></header>
       {best ? <LineupPitch lineup={best} gw={gw} side="mine" />
         : <div className="arena-empty waiting">{market ? <p>הסגל לא מאפשר עכשיו הרכב חוקי.</p> : <MarketPending loading="מחשב הרכב" failed="ההרכב לא חושב." />}</div>}
     </>
