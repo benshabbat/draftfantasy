@@ -3,8 +3,10 @@
 
     python3 save.py new.json
 
-new.json holds {"gw": 20, "players": [{"id": 82, "name": "Kelleher", "starts": "yes",
+new.json holds {"gw": 20, "players": [{"id": 82, "name": "Kelleher", "club": "BRE", "starts": "yes",
 "text": "<one Hebrew sentence>", "sources": [{"name": "Sports Mole", "url": "https://..."}]}]}.
+The id can be left out when the name and the club lead to one player. Players already saved for the same
+gameweek stay, and a row about one of them replaces the old one.
 
 The site silently drops a row that breaks its rules (src/lib/market/team-news.ts on main) and ignores a file
 about another gameweek, so here both are refused with a reason. When anything is wrong, nothing is written.
@@ -50,18 +52,27 @@ def read_fpl():
     return later[0], players
 
 
-def same_player(name, player):
-    given = {w for w in words(name) if len(w) > 2} or words(name)
-    return bool(given & player["words"])
+def find_player(row, players):
+    """The id of the player this row is about. Without an id, the name and the club must lead to one player."""
+    given, name, club = row.get("id"), str(row.get("name") or ""), row.get("club")
+    clubs = sorted({p["club"] for p in players.values()})
+    if club and club not in clubs:
+        raise ValueError(f"club must be one of {', '.join(clubs)}")
+    if given is not None and not isinstance(given, int):
+        raise ValueError("id must be a number")
 
+    called = {w for w in words(name) if len(w) > 2} or words(name)
+    near = [i for i, p in players.items() if called & p["words"] and club in (None, "", p["club"])]
+    if given in near:
+        return given
+    exact = [i for i in near if words(name) <= players[i]["words"]]
+    if given is None and len(exact) == 1:
+        return exact[0]
 
-def identity_problem(row, players):
-    name, player = str(row.get("name") or ""), players.get(row.get("id"))
-    if player and same_player(name, player):
-        return None
-    found = [f"{i} = {p['name']} ({p['club']})" for i, p in players.items() if words(name) and words(name) <= p["words"]]
-    actual = f"id {row.get('id')} is {player['name']} ({player['club']})" if player else f"there is no player with id {row.get('id')}"
-    return f"{actual}. Players called {name!r}: {', '.join(found[:5]) or 'none'}"
+    label = lambda i: f"{i} = {players[i]['name']} ({players[i]['club']})"
+    options = ", ".join(map(label, (exact or near)[:5])) or "nobody"
+    wrong = "" if given is None else f"{label(given)}. " if given in players else f"there is no id {given}. "
+    raise ValueError(f"{wrong}Called {name!r}{f' in {club}' if club else ''}: {options}")
 
 
 def source_problem(source):
@@ -73,30 +84,34 @@ def source_problem(source):
     return None
 
 
-def problems(row, players):
+def check(row, players):
+    """The row as the site reads it, or None and everything that is wrong with it."""
     if not isinstance(row, dict):
-        return ["not a player row"]
+        return None, ["not a player row"]
+    wrong, player = [], None
+    try:
+        player = find_player(row, players)
+    except ValueError as error:
+        wrong.append(str(error))
+
     text, sources = row.get("text"), row.get("sources")
-    found = [identity_problem(row, players)]
     if row.get("starts") not in STARTS:
-        found.append(f"starts must be one of {', '.join(STARTS)}")
+        wrong.append(f"starts must be one of {', '.join(STARTS)}")
     if not isinstance(text, str) or not 0 < len(text.strip()) <= 200 or not re.search("[א-ת]", text):
-        found.append("text must be a Hebrew sentence of at most 200 characters")
+        wrong.append("text must be a Hebrew sentence of at most 200 characters")
     if not isinstance(sources, list) or not 1 <= len(sources) <= 4:
-        found.append("1 to 4 sources are needed")
+        wrong.append("1 to 4 sources are needed")
     else:
-        found += map(source_problem, sources)
-    return [p for p in found if p]
-
-
-def clean(row, players):
+        wrong += filter(None, map(source_problem, sources))
+    if wrong:
+        return None, wrong
     return {
-        "id": row["id"],
-        "name": players[row["id"]]["name"],
+        "id": player,
+        "name": players[player]["name"],
         "starts": row["starts"],
-        "text": row["text"].strip(),
-        "sources": [{"name": s["name"].strip(), "url": s["url"]} for s in row["sources"]],
-    }
+        "text": text.strip(),
+        "sources": [{"name": s["name"].strip(), "url": s["url"]} for s in sources],
+    }, []
 
 
 def dump(gw, at, rows):
@@ -117,15 +132,16 @@ def main(path):
     if not isinstance(given, list) or not given:
         raise SystemExit("Not saved. There are no players in the list.")
 
-    wrong = [f"- {row.get('name') if isinstance(row, dict) else row}: {p}" for row in given for p in problems(row, players)]
-    ids = [row.get("id") for row in given if isinstance(row, dict)]
-    wrong += [f"- id {i} appears more than once" for i in sorted({i for i in ids if isinstance(i, int) and ids.count(i) > 1})]
+    checked = [(row, *check(row, players)) for row in given]
+    wrong = [f"- {row.get('name') if isinstance(row, dict) else row}: {p}" for row, _, found in checked for p in found]
+    rows = [row for _, row, _ in checked if row]
+    ids = [row["id"] for row in rows]
+    wrong += [f"- {players[i]['name']} ({i}) appears more than once" for i in sorted(set(ids)) if ids.count(i) > 1]
     if wrong:
         raise SystemExit("Not saved. Fix these, or leave the player out:\n" + "\n".join(wrong))
 
     old = json.loads(TARGET.read_text("utf-8"))
     before = {row["id"]: row for row in old["players"]} if old["gw"] == gw else {}
-    rows = [clean(row, players) for row in given]
     after = before | {row["id"]: row for row in rows}
     TARGET.write_text(dump(gw, datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), after.values()), "utf-8")
 
