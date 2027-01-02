@@ -46,6 +46,14 @@ describe("חתימות ינואר", () => {
     const e = el(1, "Old Boy", "EVE");
     expect(findSignings([item("Old Boy joins Ajax on loan", inFpl(e))], base(e), [], before)).toEqual([]);
   });
+  it("שתי קבוצות בכותרת: רק כשברור מי חותמת, ורק אם היא מהליגה", () => {
+    const o = (team: string) => ({ names: [{ espn: 5, name: "Test Winger", team, type: 3 as const }] });
+    const to = (title: string, extra: Partial<NewsItem>) => findSignings([item(title, extra)], base(), [], before).map((s) => s.to);
+    expect(to("Test Winger chooses between Arsenal and PSG with January deal AGREED", o("Juventus"))).toEqual([]);
+    expect(to("Arsenal blow as PSG agree Test Winger deal", o("Juventus"))).toEqual([]);
+    expect(to("Real Madrid agree deal with Man Utd to sign 16-year-old Test Winger", {})).toEqual([]);
+    expect(to("Chelsea sign Test Winger ahead of Spurs", o("Juventus"))).toEqual(["CHE"]);
+  });
   it("כותרת על חתימה שנסגרה מול כוונה, שאלה, מרוץ או חוזה חדש", () => {
     for (const t of ["Chelsea sign Test Winger", "Here we go! Winger to Spurs", "Winger completes Everton move", "Leeds announce signing of Winger", "Winger undergoes medical at Forest"]) expect([t, isDone(t)]).toEqual([t, true]);
     for (const t of ["Chelsea want to sign Winger", "Should Arsenal sign Winger?", "Spurs join race to sign Winger", "Winger signs new contract", "Chelsea set to complete signing of Winger", "Everton sign new kit deal", "Winger rejects Spurs", "Man Utd could sign Winger"]) expect([t, isDone(t)]).toEqual([t, false]);

@@ -2,8 +2,9 @@ import { fullName, hasLeft, shortNames } from "@/lib/league/raw";
 import { fold } from "@/lib/text";
 import { newestFirst } from "@/lib/time";
 import type { LiveTransfer, NewsItem, Pos, RawBootstrap, Signing } from "@/lib/types";
-import { clubsIn, isDone, isPremier, isSolo, namesIn } from "./headlines";
+import { goalsIn, isDone, namesIn } from "./headlines";
 import { SQUADS_BEFORE } from "./squads-before";
+import { isSolo, ownersOf } from "./transfers";
 
 const sourceOf = (i: NewsItem | undefined) => i && { name: i.source, url: i.url, title: i.title };
 
@@ -47,9 +48,10 @@ export function findSignings(items: NewsItem[], bootstrap: Pick<RawBootstrap, "e
     // כבר אושר תחת השם שלו ב-FPL
     if (!p && words.some((w) => fold(name).split(/[^a-z]+/).every((x) => w.has(x)))) continue;
     const from = p?.team ?? o?.team ?? null;
-    const clubs = clubsIn(i.title).filter((c) => c.team !== from && isPremier(c.team) && teams.has(c.team));
-    const to = (clubs.find((c) => c.direct) ?? clubs[0])?.team;
-    if (!to) continue;
+    // שתי קבוצות בלי לדעת מי מהן חותמת זו עוד לא חתימה
+    const { teams: goals } = goalsIn(i.title, from ? ownersOf({ name, from }) : []);
+    const to = goals.length === 1 ? goals[0]! : null;
+    if (!to || !teams.has(to)) continue;
     const key = `news-${fold(name)}-${to}`;
     if (!groups.has(key)) groups.set(key, { key, id: p?.id ?? null, name, from, to, type: p?.type ?? o?.type ?? null, official: false, unsure: false, at: i.at, source: sourceOf(i) });
   }

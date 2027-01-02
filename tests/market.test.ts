@@ -7,7 +7,7 @@ import { buildMarket } from "@/lib/market/market";
 import { dutiesByPlayer } from "@/lib/player/set-pieces";
 import { easeLevel, easeOf, teamStrength } from "@/lib/league/strength";
 import { byStage, groupOf, inStage, loanedFrom, readSignal, sourcesOf, stageOptions, track, transferFor, trending } from "@/lib/transfers/transfers";
-import type { NewsItem } from "@/lib/types";
+import type { NewsItem, Stage } from "@/lib/types";
 import { hotPicks, replacementFor, roundReplacement, roundSwaps } from "@/lib/market/swaps";
 
 const raw = demoBundle(0);
@@ -109,7 +109,7 @@ describe("המלצות לפי מחזור", () => {
     expect(score(true)).toBeGreaterThan(score(false));
   });
   it("לא מוציאים שחקן טוב בגלל שבוע אחד", () => {
-    const rec = { id: 1, type: 3 as const, score: 5, overall: 3, pros: [], cons: [], later: false };
+    const rec = { id: 1, type: 3 as const, score: 5, overall: 3, pros: [], cons: [], later: false, leaving: false };
     expect(roundReplacement(rec, [{ id: 2, type: 3, score: 2, overall: 6 }], [])).toBeNull();
     expect(roundReplacement(rec, [{ id: 2, type: 3, score: 2, overall: 6 }, { id: 3, type: 3, score: 3, overall: 2 }], [])).toBe(3);
     expect(roundReplacement(rec, [{ id: 3, type: 3, score: 3, overall: 2 }], [3])).toBeNull();
@@ -157,6 +157,22 @@ describe("המלצות לפי מחזור", () => {
     expect(ids(late.m).some((id) => locked.has(id))).toBe(false);
     expect(ids(late.m).some((id) => !ids(early.m).includes(id))).toBe(true);
   });
+  it("מי שעלול לעזוב את הליגה: נשאר ברשימה עם אזהרה, ולא מוצע כחילוף", () => {
+    const star = hotPicks(market, 716077, []).find((h) => market.byRound.some((r) => roundSwaps(r, []).swaps.some((s) => s.rec.id === h.rec.id)))!.rec.id;
+    const at = (to: string, stage: Stage = "talks") => {
+      const m = buildMarket(raw, 716077, { known: [{ dir: "move", name: "Star", find: "star", from: "IPS", to, stage, note: "", draft: "", source: { name: "", url: "" }, id: star, auto: null, at: "2027-01-02T16:05:00Z" }] });
+      return { rec: m.recommended.find((r) => r.id === star), offered: [...hotPicks(m, 716077, []), ...m.byRound.flatMap((r) => roundSwaps(r, []).swaps)].some((s) => s.rec.id === star) };
+    };
+    expect(at("Fenerbahçe")).toMatchObject({ rec: { leaving: true, cons: expect.arrayContaining(["עלול לעזוב את הליגה"]) }, offered: false });
+    expect(at("Fenerbahçe", "agreed")).toMatchObject({ rec: { leaving: true, cons: expect.arrayContaining(["עלול לעזוב את הליגה"]) }, offered: false });
+    expect(at("Fenerbahçe", "official")).toMatchObject({ rec: { leaving: true, cons: expect.arrayContaining(["עוזב את הליגה"]) }, offered: false });
+    expect(at("Fenerbahçe", "interest")).toMatchObject({ rec: { leaving: false }, offered: true });
+    expect(at("EVE")).toMatchObject({ rec: { leaving: false, cons: expect.arrayContaining(["עלול לעבור קבוצה"]) }, offered: true });
+    // מי שכבר עבר: FPL כבר מציג אותו בקבוצה החדשה, ואין ממה להזהיר
+    const team = raw.bootstrap.teams.find((t) => t.id === raw.bootstrap.elements.find((e) => e.id === star)!.team)!.short_name;
+    expect(at(team, "official")).toMatchObject({ rec: { leaving: false }, offered: true });
+    expect(at(team, "official").rec!.cons.join()).not.toContain("קבוצה");
+  });
   it("חילופים: רק מי שמחזק את ההרכב, כל שחקן פעם אחת, ולא על חשבון מי ששומרים", () => {
     for (const r of market.byRound) {
       const { swaps, squad } = roundSwaps(r, []);
@@ -172,7 +188,7 @@ describe("המלצות לפי מחזור", () => {
     const line = (type: 1 | 2 | 3 | 4, ids: number[], score: number) => ids.map((id) => ({ id, type, score, overall: 2 }));
     const mine = [...line(1, [1, 2], 3), ...line(2, [3, 4, 5, 6, 7], 3), ...line(3, [8, 9, 10, 11, 12], 3), ...line(4, [13, 14, 15], 3)];
     mine.find((m) => m.id === 12)!.overall = 1;
-    const rec = (id: number, score: number, overall: number) => ({ id, type: 3 as const, score, overall, pros: [], cons: [], later: false });
+    const rec = (id: number, score: number, overall: number) => ({ id, type: 3 as const, score, overall, pros: [], cons: [], later: false, leaving: false });
     const plan = (free: ReturnType<typeof rec>[]) => roundSwaps({ ...market.byRound[0]!, mine, free }, [], 1).swaps.map((s) => [s.rec.id, s.out]);
     expect(plan([rec(90, 4.2, 2), rec(91, 4, 4)])).toEqual([[91, 12]]);
     expect(plan([rec(90, 5, 2), rec(91, 4, 4)])).toEqual([[90, 12]]);

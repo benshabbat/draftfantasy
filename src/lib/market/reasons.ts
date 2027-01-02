@@ -6,7 +6,7 @@ import { canPlay, whyOut } from "@/lib/player/availability";
 import { per90, type Expected } from "@/lib/player/expected";
 import { roleOf } from "@/lib/player/role";
 import { DUTY_NAME } from "@/lib/player/set-pieces";
-import { sourcesOf, STAGE_NAME } from "@/lib/transfers/transfers";
+import { riskOf, sourcesOf, STAGE_NAME } from "@/lib/transfers/transfers";
 import type { Case, Duty, LiveTransfer, Parts, Pos, RawElement, Reason, RecentGame, Starts, TeamNews, Upcoming } from "@/lib/types";
 
 /** ממוצע נקודות בחודש האחרון שנחשב כושר גבוה */
@@ -59,7 +59,7 @@ function newsOf({ e, games, parent, told, transfer }: Facts): Case["news"] {
   if (e.status !== "a") out.push({ text: whyOut(e), tone: "con", sources: [FPL_SOURCE] });
   if (parent && games.some((g) => g.u.opponent === parent)) out.push({ text: `מושאל מ-${parent}, אז לא משחק נגדה`, tone: "con" });
   if (told && canPlay(e.status)) out.push({ text: told.text, tone: told.starts === "no" ? "con" : told.starts === "yes" ? "pro" : "plain", sources: told.sources });
-  if (transfer) out.push({ text: `עלול לעבור קבוצה: ${STAGE_NAME[transfer.stage]}`, tone: "plain", sources: sourcesOf(transfer) });
+  if (transfer) out.push({ text: `${riskOf(transfer)}: ${STAGE_NAME[transfer.stage]}`, tone: "plain", sources: sourcesOf(transfer) });
   return out;
 }
 

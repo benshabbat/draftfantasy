@@ -5,9 +5,9 @@ import { joinedClub } from "@/lib/player/availability";
 import { fold } from "@/lib/text";
 import { DAY, newestFirst } from "@/lib/time";
 import type { LiveTransfer, NewsItem, Outsider, Pos, RawBootstrap, RawElement, Stage, Transfer } from "@/lib/types";
-import { clubsIn, isPremier, isSolo, readStage } from "./headlines";
+import { clubsIn, goalsIn, isPremier, readMove, readStage } from "./headlines";
 import { inWindow, UPDATED, TRANSFERS } from "./january";
-import { recent, sameName, track, transferFor } from "./transfers";
+import { isSolo, ownersOf, recent, sameName, track, transferFor } from "./transfers";
 
 /** אחרי שבוע בלי מחקר ובלי אף כותרת, עניין כבר לא נחשב פעיל */
 const STALE = 7 * DAY;
@@ -16,10 +16,10 @@ const STALE = 7 * DAY;
 const winner = <T,>(votes: Map<T, number>) => [...votes].sort((a, b) => b[1] - a[1])[0] ?? [];
 
 /** השלב שרוב הכותרות מסכימות עליו, ובשוויון האחרונה. פחות משתי כותרות לא מספיקות. */
-export function consensus(items: NewsItem[]): { stage: Stage; count: number } | null {
+export function consensus(items: NewsItem[], read: (title: string) => Stage | null = readStage): { stage: Stage; count: number } | null {
   const votes = new Map<Stage, number>();
   for (const i of items.toSorted(newestFirst).slice(0, 6)) {
-    const s = readStage(i.title);
+    const s = read(i.title);
     if (s) votes.set(s, (votes.get(s) ?? 0) + 1);
   }
   const [stage, count] = winner(votes);
@@ -31,13 +31,12 @@ export function consensus(items: NewsItem[]): { stage: Stage; count: number } | 
 }
 
 /** לאן, לפי הכותרות: יעד מפורש קודם, אחר כך הקבוצה שחוזרת הכי הרבה */
-export function destination(items: NewsItem[], from: string, only: (team: string) => boolean = () => true): { team: string; votes: number } | null {
+function destination(items: NewsItem[], own: (string | null)[], arriving: boolean): { team: string; votes: number } | null {
   const votes = new Map<string, number>();
   for (const i of items) {
     if (["unlikely", "stays"].includes(readStage(i.title) ?? "")) continue;
-    const clubs = clubsIn(i.title).filter((c) => c.team !== from && only(c.team));
-    const pick = clubs.filter((c) => c.direct);
-    for (const team of new Set((pick.length ? pick : clubs).map((c) => c.team))) votes.set(team, (votes.get(team) ?? 0) + (pick.length ? 2 : 1));
+    const { teams, direct } = goalsIn(i.title, own);
+    for (const team of teams) if (!arriving || isPremier(team)) votes.set(team, (votes.get(team) ?? 0) + (direct ? 2 : 1));
   }
   const [team, n] = winner(votes);
   return team && n ? { team, votes: n } : null;
@@ -74,8 +73,9 @@ export function liveTransfers(items: NewsItem[], bootstrap: Pick<RawBootstrap, "
 
     const all = track(t, e?.id ?? null, fresh, now).headlines.filter(isSolo);
     const since = all.filter((i) => i.at !== null && Date.parse(i.at) > Date.parse(noted));
-    const said = consensus(since);
-    const goal = destination(since, t.from, t.dir === "in" ? isPremier : undefined);
+    const own = ownersOf(t); const arriving = t.dir === "in";
+    const said = consensus(since, (title) => readMove(title, own, arriving));
+    const goal = destination(since, own, arriving);
     const to = goal && goal.votes >= 2 ? goal.team : t.to;
     // "עניין" הוא המעט שכותרת אומרת, אז הוא לא מבטל שלב מתקדם יותר
     const moved = said && said.stage !== t.stage && !(said.stage === "interest" && !["unlikely", "stays"].includes(t.stage));
@@ -101,11 +101,12 @@ export function liveTransfers(items: NewsItem[], bootstrap: Pick<RawBootstrap, "
     (groups.get(key) ?? groups.set(key, { person, list: [] }).get(key)!).list.push(i);
   }
   for (const { person, list } of groups.values()) {
-    const said = consensus(list);
+    const own = ownersOf(person); const arriving = !!person.out;
+    const said = consensus(list, (title) => readMove(title, own, arriving));
     // "נשאר" ו"לא סביר" על מי שלא עקבנו אחריו הם לא חדשות
     if (!said || said.stage === "stays" || said.stage === "unlikely") continue;
-    const to = destination(list, person.from, person.out ? isPremier : undefined)?.team ?? null;
-    if (person.out && !to) continue;
+    const to = destination(list, own, arriving)?.team ?? null;
+    if (arriving && !to) continue;
     const last = list.toSorted(newestFirst)[0]!;
     out.push(card({ ...person, to, stage: said.stage, auto: "new", at: last.at!, type: person.out?.type, espn: person.out?.espn, count: list.length, source: { name: last.source, url: last.url } }));
   }

@@ -12,7 +12,7 @@ import { expecter } from "@/lib/player/expected";
 import { benchChance, recentGames, recentShare, startChance } from "@/lib/player/role";
 import { dutiesByPlayer, dutyValue, setPieceTeams } from "@/lib/player/set-pieces";
 import { liveTransfers } from "@/lib/transfers/live-transfers";
-import { isRisky, loanedFrom } from "@/lib/transfers/transfers";
+import { isLeaving, isRisky, loanedFrom, riskOf } from "@/lib/transfers/transfers";
 import { caseOf, HIGH_FORM, withNews } from "./reasons";
 import type { LiveTransfer, Market, Pos, Rated, RawBundle, RawElement, Recommendation, RoundPicks, TeamNews, Upcoming } from "@/lib/types";
 
@@ -50,8 +50,8 @@ export function buildMarket(raw: RawBundle, entryId: number, { known, lineups, o
   /** שלושת המשחקים הבאים של הקבוצה, והמשחקים שלה במחזור אחד */
   const soon = (e: RawElement) => (next[e.team] ?? []).slice(0, 3);
   const inRound = (e: RawElement, gw: number | null) => (next[e.team] ?? []).filter((u) => u.gw === gw);
-  /** יש דיווח שהוא עלול לעבור קבוצה */
-  const moving = (e: RawElement) => { const t = transfers.get(e.id); return !!t && isRisky(t.stage); };
+  /** המעבר שעוד לפניו, אם יש. מי שכבר בקבוצה החדשה סיים לעבור. */
+  const moving = (e: RawElement) => { const t = transfers.get(e.id); return t && isRisky(t.stage) && t.to !== named(e).team ? t : undefined; };
 
   /** כמה הוא טוב כשהוא משחק, בלי קשר ליריבות */
   const base = (e: RawElement) => {
@@ -96,7 +96,12 @@ export function buildMarket(raw: RawBundle, entryId: number, { known, lineups, o
     const good = list.filter((r) => r.score >= min).sort(byScore);
     return LINES.flatMap((type) => good.filter((r) => r.type === type).slice(0, perLine));
   };
-  const notes = { form: "בכושר גבוה", doubt: "בספק", moving: "עלול לעבור קבוצה" };
+  const notes = { form: "בכושר גבוה", doubt: "בספק" };
+  /** המלצה, עם מה שתלוי בנעילה ובמעבר קבוצה */
+  const offer = <T extends Rated>(e: RawElement, rated: T, pros: string[], cons: string[]) => {
+    const t = moving(e);
+    return { ...rated, pros, cons: t ? [...cons, riskOf(t)] : cons, later: locked.has(e.id), leaving: !!t && isLeaving(t) };
+  };
 
   const recommend = (e: RawElement): Recommendation => {
     const r = rate(e);
@@ -109,8 +114,7 @@ export function buildMarket(raw: RawBundle, entryId: number, { known, lineups, o
     const barred = soon(e).find((u) => blocked(e, u));
     if (barred) cons.push(`לא משחק במחזור ${barred.gw}, מושאל מ-${barred.opponent}`);
     else if (e.status === "n") cons.push("לא משחק במחזור הבא");
-    if (moving(e)) cons.push(notes.moving);
-    return { id: e.id, type: e.element_type as Pos, score: r.score, pros, cons, later: locked.has(e.id) };
+    return offer(e, { id: e.id, type: e.element_type as Pos, score: r.score }, pros, cons);
   };
 
   /** מי הכי כדאי במחזור מסוים, לפי היריבה שלו באותו שבוע */
@@ -125,8 +129,7 @@ export function buildMarket(raw: RawBundle, entryId: number, { known, lineups, o
       if (Number(e.form) >= HIGH_FORM) pros.push(notes.form);
       if (e.status === "d" && gw === nextGw) cons.push(notes.doubt);
       if (!canPlay(e.status) && e.status !== "n") cons.push("אמור לחזור עד אז");
-      if (moving(e)) cons.push(notes.moving);
-      return { ...rated(e), pros, cons, later: locked.has(e.id) };
+      return offer(e, rated(e), pros, cons);
     });
     const { opponentEntryId: rivalId, waivers, deadline } = round(gw);
     return {
@@ -150,7 +153,7 @@ export function buildMarket(raw: RawBundle, entryId: number, { known, lineups, o
     const list = inRound(e, nextGw).map((u) => outlook(e, u));
     return [e.id, caseOf({
       e, games: list, start: list[0]?.start ?? 0, parent: parents.get(e.id) ?? null, recent: recent(e), duties: duties.get(e.id) ?? [],
-      told: told.get(e.id), transfer: moving(e) ? transfers.get(e.id) : undefined, typical: typical(e),
+      told: told.get(e.id), transfer: moving(e), typical: typical(e),
     })];
   }));
 

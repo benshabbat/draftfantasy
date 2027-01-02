@@ -61,7 +61,7 @@ export function SigningList() {
   return (
     <div className="parts">
       <p className="how">כל מי שחתם בקבוצה מהליגה בינואר, גם מי שלא היה במעקב. &quot;לפי הכותרות&quot;: דווח שנסגר או שהוא כבר בבדיקות, ו-FPL עוד לא עדכן.</p>
-      {sure.length ? <ul className="feed signings lined">{sure.map(row)}</ul> : <p className="empty">עוד אף קבוצה מהליגה לא החתימה שחקן בינואר. כל חתימה תופיע כאן לבד.</p>}
+      {sure.length ? <ul className="feed signings lined">{sure.map(row)}</ul> : <p className="empty">עוד אין חתימה חדשה ב-FPL או בכותרות. כל חתימה תופיע כאן לבד.</p>}
       {rest.length > 0 && <details><summary>נוספו ל-FPL בלי דיווח, כנראה מהנוער ({rest.length})</summary><ul className="feed signings lined">{rest.map(row)}</ul></details>}
       {others.length > 0 && <><h3>מעברים אחרים שאושרו ({others.length})</h3><ul className="feed signings lined">{others.map((t) => <Other key={t.name} t={t} />)}</ul></>}
     </div>
@@ -82,12 +82,12 @@ function Move({ id, name, type, from, to, kind, fresh, children }: { id: number 
   );
 }
 
-/** מי שעזב את הליגה, או הגיע ו-FPL עוד לא הוסיף. המועד לא מוצג, כי ידוע רק מתי זה נבדק. */
+/** מי שעוזב את הליגה, או מצטרף ו-FPL עוד לא הוסיף. המועד לא מוצג, כי ידוע רק מתי זה נבדק. */
 function Other({ t }: { t: LiveTransfer }) {
   const p = usePlayer(t.id);
   const here = t.to !== null && isPremier(t.to);
   return (
-    <Move id={p ? t.id : null} name={t.name} type={p?.type ?? t.type} from={t.from} to={t.to} kind={<FeedKind kind={here ? "back" : "left"}>{here ? "הגיע" : "עזב"}</FeedKind>}>
+    <Move id={p ? t.id : null} name={t.name} type={p?.type ?? t.type} from={t.from} to={t.to} kind={<FeedKind kind={here ? "back" : "left"}>{here ? "מצטרף" : "עוזב"}</FeedKind>}>
       {t.auto === "fpl" ? "אושר ב-FPL." : t.note} <span><Sources list={sourcesOf(t)} /></span>
     </Move>
   );

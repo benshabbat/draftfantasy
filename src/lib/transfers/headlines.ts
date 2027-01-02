@@ -1,5 +1,5 @@
 import { fold } from "@/lib/text";
-import type { NewsItem, Stage } from "@/lib/types";
+import type { Stage } from "@/lib/types";
 
 /* קריאת כותרת באנגלית: אילו קבוצות מוזכרות, באיזה שלב המעבר, ואילו שמות של אנשים מופיעים בה. */
 
@@ -16,41 +16,64 @@ const ALIASES: Record<string, string> = {
 const CLUBS = Object.entries(ALIASES).map(([team, names]) => ({ team, re: new RegExp(`(?<![\\p{L}\\p{N}])(?:${names})(?![\\p{L}\\p{N}])`, "gu") }));
 export const isPremier = (team: string) => /^[A-Z]{3}$/.test(team) && team !== "PSG";
 
-/** הקבוצות בכותרת לפי הסדר. direct: כתוב במפורש שזה היעד, כמו "to Chelsea" */
+/** "to Chelsea" לפני השם, או "Chelsea sign" אחריו */
+const TOWARDS = /\b(?:to|joins?|joining|signs? for|move to)\s+$/;
+const BUYS = /^\s+(?:have |has )?(?:signs?|signed|agrees?|agreed|completes?|completed|announces?|announced|confirms?|confirmed|unveils?|unveiled|seals?|sealed)\b/;
+
+/** הקבוצות בכותרת לפי הסדר. direct: כתוב במפורש שזה היעד */
 export function clubsIn(title: string): { team: string; direct: boolean }[] {
   let text = fold(title);
   const found: { team: string; at: number; direct: boolean }[] = [];
   // Inter Milan לפני Milan, ומוחקים מה שכבר נמצא
   for (const { team, re } of [...CLUBS].sort((a, b) => Number(b.team === "Inter") - Number(a.team === "Inter"))) {
     text = text.replace(re, (hit, at: number) => {
-      found.push({ team, at, direct: /\b(?:to|joins?|joining|signs? for|move to)\s+$/.test(text.slice(0, at)) });
+      found.push({ team, at, direct: TOWARDS.test(text.slice(0, at)) || BUYS.test(text.slice(at + hit.length)) });
       return " ".repeat(hit.length);
     });
   }
   return found.sort((a, b) => a.at - b.at).map(({ team, direct }) => ({ team, direct }));
 }
 
+/** לאן הכותרת מכוונת: מה שכתוב במפורש, ואם אין כזה כל מי שמוזכר חוץ מהקבוצות שהוא כבר שלהן */
+export function goalsIn(title: string, own: (string | null)[]): { teams: string[]; direct: boolean } {
+  const clubs = clubsIn(title).filter((c) => !own.includes(c.team));
+  const direct = clubs.some((c) => c.direct);
+  return { teams: [...new Set(clubs.filter((c) => c.direct === direct).map((c) => c.team))], direct };
+}
+
 /** לפני הפועל: "to complete", "could join". זה עוד לא קרה. */
 const HAPPENED = String.raw`(?<!\b(?:to|could|should|would|will|may|might|can|must|not|if|of|before|after|or) )`;
-const AGREED = new RegExp(String.raw`\b(?:here we go|medical|completes? (?:move|signing|transfer|deal)|${HAPPENED}completes? (?:\S+ ){1,4}(?:move|switch|signing|transfer|deal)|completed|confirm(?:s|ed) (?:signing|deal|transfer)|officially|signs for|deal (?:done|agreed)|agree(?:s|d)? (?:a )?(?:deal|fee)|fully agreed|unveil(?:s|ed)?)\b`);
+const AGREED = new RegExp(String.raw`\b(?:here we go|medical|completes? (?:move|signing|transfer|deal)|${HAPPENED}completes? (?:\S+ ){1,4}(?:move|switch|signing|transfer|deal)|completed|confirm(?:s|ed) (?:signing|deal|transfer)|officially|signs for|deal (?:done|agreed)|${HAPPENED}agree(?:s|d)? (?:\S+ ){0,3}(?:deal|fee|transfer|move)|fully agreed|unveil(?:s|ed)?)\b`);
 
 const STAGES: [Stage, RegExp][] = [
-  ["stays", /\b(?:new (?:\S+ )?(?:contract|deal)|contract extension|extends? (?:his )?contract|to stay|stays|staying|will stay|not leaving|going nowhere|won.?t leave|commits? (?:his )?future)\b/],
+  ["stays", /\b(?:new (?:\S+ )?(?:contract|deal)|first pro(?:fessional)? (?:\S+ )?(?:contract|deal)|contract extension|extends? (?:his )?contract|to stay|stays|staying|will stay|not leaving|going nowhere|won.?t leave|commits? (?:his )?future)\b/],
   ["unlikely", /\b(?:rul(?:e|ed|es|ing) out|reject(?:s|ed)?|snub(?:s|bed)?|not for sale|won.?t (?:sell|join|sign)|turn(?:s|ed) down|blocked|collaps(?:e|es|ed)|off the table|not on the table|no deal|pull(?:s|ed)? out|wait until (?:the )?summer)\b/],
   ["agreed", AGREED],
   ["for_sale", /\b(?:for sale|transfer[- ]list(?:ed)?|open to offers|price tag|asking price|willing to sell|ready to sell|surplus|demand(?:s|ing)? [£€])/],
   ["wants_out", /\b(?:wants? (?:out|to leave|to go|away)|push(?:es|ing)? (?:for|to leave)|considering (?:his )?(?:\S+ ){0,3}future|asks? to leave|unhappy)\b/],
-  ["talks", /\b(?:talks|negotiat\w*|bids?|offer(?:s|ed)?|advanced|close to|closing in|set to (?:join|sign)|personal terms)\b/],
+  ["talks", /\b(?:talks|negotiat\w*|bids?|offer(?:s|ed)?|advanced|close to|closing in|set to (?:join|sign|agree|seal)|personal terms)\b/],
   ["interest", /\b(?:eye(?:s|d|ing)?|target(?:s|ed|ing)?|wants?|interest(?:ed)?|monitor\w*|keen|link(?:s|ed)?|race|enquir\w*|contact(?:s|ed)?|shortlist\w*|swoop|battle|plot(?:s|ting)?|pursu\w*|approach(?:es|ed)?|exit|move|sign(?:s|ing)?|join(?:s|ing)?|leav(?:e|ing)|transfer)\b/],
 ];
 
-/** כותרת על שחקן אחד לכל היותר. כשיש כמה, אי אפשר לדעת על מי מהם מדובר. */
-export const isSolo = (i: Pick<NewsItem, "players" | "names">) => i.players.length + (i.names?.length ?? 0) <= 1;
+/** דעה של פרשן, לא דיווח */
+const OPINION = /\b(?:tipped|urged) (?:to|for)\b/;
 
 /** מה הכותרת אומרת על השלב. "אל תשללו" זו לא שלילה. */
 export function readStage(title: string): Stage | null {
   const text = fold(title).replace(/\b(?:don.?t|can.?t|not) rule out\b/g, " ");
-  return STAGES.find(([, re]) => re.test(text))?.[0] ?? null;
+  return OPINION.test(text) ? null : STAGES.find(([, re]) => re.test(text))?.[0] ?? null;
+}
+
+/**
+ * מה הכותרת אומרת על מעבר של שחקן שידוע למי הוא שייך. "סוכם" נחשב רק כשברור עם מי.
+ * arriving: מי שאמור להגיע לליגה. מגעים עם קבוצה בחו"ל לא מקרבים אותו לכאן, ומי שסיכם איתה כבר לא בדרך.
+ */
+export function readMove(title: string, own: (string | null)[], arriving: boolean): Stage | null {
+  const stage = readStage(title);
+  if (stage !== "agreed" && stage !== "talks" && stage !== "interest") return stage;
+  const { teams } = goalsIn(title, own);
+  if (arriving && teams.length && !teams.some(isPremier)) return stage === "agreed" ? "unlikely" : null;
+  return stage === "agreed" && teams.length > 1 ? "interest" : stage;
 }
 
 /** "Chelsea sign X", "X joins Spurs on loan". לא "want to sign" ולא שאלה. */

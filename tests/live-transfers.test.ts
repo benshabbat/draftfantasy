@@ -1,15 +1,16 @@
 import { describe, expect, it, vi } from "vitest";
 import { demoBundle } from "@/lib/demo/demo";
-import { clubsIn, namesIn, readStage } from "@/lib/transfers/headlines";
+import { clubsIn, goalsIn, namesIn, readMove, readStage } from "@/lib/transfers/headlines";
 import { consensus, liveTransfers } from "@/lib/transfers/live-transfers";
 import { buildMarket } from "@/lib/market/market";
 import { createMatcher } from "@/lib/match/match-players";
 import type { NewsItem, Outsider, RawElement } from "@/lib/types";
 vi.mock("server-only", () => ({}));
-// כרטיס קבוע ל-Gakpo: הרשימה האמיתית משתנה כל יום, והבדיקות כאן על הלוגיקה ולא עליה
+// כרטיסים קבועים: הרשימה האמיתית משתנה כל יום, והבדיקות כאן על הלוגיקה ולא עליה
 vi.mock("@/lib/transfers/january", async (original) => {
   const real = await original<typeof import("@/lib/transfers/january")>();
-  return { ...real, TRANSFERS: real.TRANSFERS.map((t) => (t.name === "Cody Gakpo" ? { ...t, stage: "interest", to: "TOT", checked: undefined } : t.name === "Lamine Camara" ? { ...t, stage: "talks", checked: "2026-12-31T07:35:00Z" } : t)) };
+  const loan = { dir: "move", name: "Loan Striker", find: "loan striker", from: "AVL", to: null, stage: "interest", note: "", draft: "", source: { name: "x", url: "https://x.com" } };
+  return { ...real, LOANS: [...real.LOANS, { find: "loan striker", team: "AVL", parent: "CHE" }], TRANSFERS: [loan, ...real.TRANSFERS].map((t) => (t.name === "Cody Gakpo" ? { ...t, stage: "interest", to: "TOT", checked: undefined } : t.name === "Lamine Camara" ? { ...t, stage: "talks", checked: "2026-12-31T07:35:00Z" } : t)) };
 });
 
 const { bootstrap } = demoBundle(0);
@@ -32,8 +33,28 @@ describe("קריאת כותרת", () => {
     expect(clubsIn("Sporting director leaves; Inter Miami sign")).toEqual([]);
   });
   it("שלב, כולל שלילה כפולה", () => {
-    const list = ["Star signs new five-year contract", "Newcastle offer rejected", "Here we go! Deal agreed", "Man Utd open to offers for him", "He wants to leave", "Forest submit £40m bid", "Spurs keen on him", "Don't rule out him leaving", "Derby ends in draw"];
-    expect(list.map(readStage)).toEqual(["stays", "unlikely", "agreed", "for_sale", "wants_out", "talks", "interest", "interest", null]);
+    const list = ["Star signs new five-year contract", "Newcastle offer rejected", "Here we go! Deal agreed", "Man Utd open to offers for him", "He wants to leave", "Forest submit £40m bid", "Spurs keen on him", "Don't rule out him leaving", "Derby ends in draw", "Spurs agree Winger deal", "Man Utd set to agree Winger deal"];
+    expect(list.map(readStage)).toEqual(["stays", "unlikely", "agreed", "for_sale", "wants_out", "talks", "interest", "interest", null, "agreed", "talks"]);
+  });
+  it("דעה של פרשן היא לא דיווח, וחוזה ראשון הוא לא מעבר", () => {
+    expect(["Arsenal tipped to sign Vinicius Junior", "Tottenham urged to sell first-team star"].map(readStage)).toEqual([null, null]);
+    expect(["Dowman signs first professional Arsenal contract after turning 17", "Star celebrates birthday with first pro deal"].map(readStage)).toEqual(["stays", "stays"]);
+  });
+  it("לאן: מי שחותם או מי שכתוב במפורש, ולא הקבוצה שהוא כבר שלה", () => {
+    const teams = (title: string, ...own: string[]) => goalsIn(title, own).teams;
+    expect(teams("Chelsea sign winger ahead of Spurs")).toEqual(["CHE"]);
+    expect(teams("Arsenal blow as PSG agree Yildiz deal", "Juventus")).toEqual(["PSG"]);
+    expect(teams("Yildiz chooses between Arsenal and PSG", "Juventus")).toEqual(["ARS", "PSG"]);
+    expect(teams("Villa latest: Chelsea feel onus on Villa to sort Garnacho future amid Roma interest", "AVL", "CHE")).toEqual(["Roma"]);
+  });
+  it("סוכם רק כשברור עם מי, ומי שסיכם בחו\"ל לא בדרך לליגה", () => {
+    const read = (title: string) => readMove(title, ["Juventus"], true);
+    expect(read("Kenan Yildiz chooses between Arsenal and PSG with January deal AGREED")).toBe("interest");
+    expect(read("PSG agree Yildiz deal")).toBe("unlikely");
+    expect(read("PSG open talks for Yildiz")).toBeNull();
+    expect(read("Arsenal agree deal for Yildiz")).toBe("agreed");
+    expect(read("Yildiz medical booked")).toBe("agreed");
+    expect(readMove("PSG agree Yildiz deal", ["MUN"], false)).toBe("agreed");
   });
   it("שמות בלי קבוצות ובלי מילים כלליות", () => {
     expect(namesIn("Fabrizio Romano: Man Utd want Igor Matanović")).toEqual(["Igor Matanović"]);
@@ -66,6 +87,17 @@ describe("רשימת מעברים שמתעדכנת לבד", () => {
   it("כותרת על שני שחקנים לא נספרת", () => {
     const two = { ...item("deal agreed", 367), players: [367, 144].map((id) => ({ id, name: "p", team: "LIV", type: 3 as const, ownerId: null })) };
     expect(get("Cody Gakpo", [two, { ...two, id: "b" }]).auto).toBeNull();
+  });
+  it("שני שחקנים מחוץ לליגה בכותרת אחת, כשכתוב רק שם המשפחה", () => {
+    const both = item("Arsenal: Ornstein drops bombshell on Nusa, Camara transfers with deal agreed");
+    expect(get("Lamine Camara", [both, { ...both, id: "b" }]).auto).toBeNull();
+  });
+  it("הקבוצה שהשאילה אותו היא לא יעד", () => {
+    const team = bootstrap.teams.find((t) => t.short_name === "AVL")!.id;
+    const loaned = { ...bootstrap, elements: [...bootstrap.elements, { ...bootstrap.elements[0]!, id: 9002, first_name: "Loan", second_name: "Striker", web_name: "Striker", team, status: "a", news: "" }] };
+    const goal = (club: string) => get("Loan Striker", [item(`${club} want Striker`, 9002), item(`Striker to ${club}`, 9002)], loaned).to;
+    expect(goal("Everton")).toBe("EVE");
+    expect(goal("Chelsea")).toBeNull();
   });
   it("רק FPL קובע רשמי: עזב את הליגה, החליף קבוצה, או נוסף למשחק", () => {
     expect(get("Cody Gakpo", [], patch(367, { status: "u", news: "Has joined AC Milan permanently" }))).toMatchObject({ stage: "official", to: "Milan", auto: "fpl" });

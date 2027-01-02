@@ -48,7 +48,7 @@ function Pick({ rec, out, games }: Offer & { games?: Games }) {
     <li className="pick">
       <PlayerButton id={p.id} className="pick-main"><PlayerIcon player={p} /><PickTitle p={p} /><PickTags rec={rec} p={p} /></PlayerButton>
       <NextFixtures player={p} games={games && (games[p.teamId] ?? [])} />
-      <p className="swap">{out !== null ? <>במקום <PlayerName id={out} /></> : "לא עדיף על מי שיש לך"}</p>
+      <p className="swap">{rec.leaving ? "לא כדאי כרגע" : out !== null ? <>במקום <PlayerName id={out} /></> : "לא עדיף על מי שיש לך"}</p>
       <IconButton icon="star" filled={watched} aria-pressed={watched} label={`${label} אחרי ${p.name}`} title={label} onClick={toggle} />
     </li>
   );
